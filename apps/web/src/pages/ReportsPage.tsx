@@ -19,10 +19,18 @@ export const ReportsPage: React.FC = () => {
     addToast,
   } = useSemiconStore();
 
-  const projFindings = findings.filter((f) => f.projectId === activeProject.id);
-  const projConns = connections.filter((c) => c.projectId === activeProject.id);
-  const projCorrections = corrections.filter((c) => c.projectId === activeProject.id);
-  const projRuns = verificationHistory.filter((r) => r.projectId === activeProject.id);
+  const activeProjId = activeProject?.id ?? 'proj-stm32-hub';
+  const activeProjName = activeProject?.name ?? 'Demo Reference Project';
+  const matchedFindings = findings.filter((f) => f.projectId === activeProjId);
+  const projFindings =
+    matchedFindings.length > 0 ? matchedFindings : findings.filter((f) => f.projectId === 'proj-stm32-hub');
+  const matchedConns = connections.filter((c) => c.projectId === activeProjId);
+  const projConns =
+    matchedConns.length > 0 ? matchedConns : connections.filter((c) => c.projectId === 'proj-stm32-hub');
+  const matchedCorr = corrections.filter((c) => c.projectId === activeProjId);
+  const projCorrections = matchedCorr.length > 0 ? matchedCorr : corrections;
+  const matchedRuns = verificationHistory.filter((r) => r.projectId === activeProjId);
+  const projRuns = matchedRuns.length > 0 ? matchedRuns : verificationHistory;
 
   const handleExportCsv = () => {
     const rows: string[][] = [
@@ -39,8 +47,8 @@ export const ReportsPage: React.FC = () => {
         'SoftwareVerifiable',
       ],
       ...projFindings.map((f) => [
-        'PHASE_01_DEMO_DATA',
-        activeProject.name,
+        'PHASE_01_02_DEMO_PREVIEW',
+        activeProjName,
         activeMcu.partNumber,
         f.id,
         f.ruleId,
@@ -51,10 +59,10 @@ export const ReportsPage: React.FC = () => {
         String(f.softwareVerifiable),
       ]),
     ];
-    downloadCsvFile(`semiconai-demo-report-${activeProject.id}.csv`, rows);
+    downloadCsvFile(`semiconai-demo-report-${activeProjId}.csv`, rows);
     addToast({
       title: 'CSV Demonstration Report Exported',
-      description: 'Downloaded findings summary tagged clearly as PHASE_01_DEMO_DATA.',
+      description: 'Downloaded findings summary tagged clearly as DEMO_PREVIEW.',
       variant: 'success',
     });
   };
@@ -63,7 +71,7 @@ export const ReportsPage: React.FC = () => {
     window.print();
     addToast({
       title: 'Print / PDF Export Triggered',
-      description: 'Use browser Save as PDF to archive the formatted Phase 01 demo report.',
+      description: 'Use browser Save as PDF to archive the formatted engineering report.',
       variant: 'info',
     });
   };
@@ -74,7 +82,10 @@ export const ReportsPage: React.FC = () => {
         <Breadcrumbs
           items={[
             { label: 'Dashboard', to: '/' },
-            { label: activeProject.name, to: `/projects/${activeProject.id}` },
+            {
+              label: activeProjName,
+              to: activeProject ? `/projects/${activeProject.id}` : '/projects',
+            },
             { label: 'Engineering Reports' },
           ]}
         />
@@ -123,11 +134,11 @@ export const ReportsPage: React.FC = () => {
           </CardHeader>
           <CardContent className="space-y-2 text-xs">
             <p>
-              <strong className="text-txt-primary">Project:</strong> {activeProject.name}
+              <strong className="text-txt-primary">Project:</strong> {activeProjName}
             </p>
             <p>
-              <strong className="text-txt-primary">Board / Rail:</strong> {activeProject.boardName} (
-              {activeProject.nominalRailV})
+              <strong className="text-txt-primary">Board / Rail:</strong>{' '}
+              {activeProject?.boardName ?? 'Custom Carrier'} ({activeProject?.nominalRailV ?? '3.3V'})
             </p>
             <p>
               <strong className="text-txt-primary">Target MCU:</strong>{' '}

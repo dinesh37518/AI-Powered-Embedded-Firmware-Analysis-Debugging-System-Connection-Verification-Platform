@@ -15,12 +15,13 @@ export const FirmwareWorkspacePage: React.FC = () => {
   const navigate = useNavigate();
   const { activeProject, firmwareArtifacts, findings, editorFontSize } = useSemiconStore();
 
+  const activeProjId = activeProject?.id ?? '';
   const projectFiles = useMemo(() => {
-    const matched = firmwareArtifacts.filter((f) => f.projectId === activeProject.id);
-    return matched.length > 0 ? matched : firmwareArtifacts.slice(0, 1);
-  }, [firmwareArtifacts, activeProject.id]);
+    const matched = firmwareArtifacts.filter((f) => f.projectId === activeProjId);
+    return matched.length > 0 ? matched : firmwareArtifacts.slice(0, 3);
+  }, [firmwareArtifacts, activeProjId]);
 
-  const usingFallbackDemo = !firmwareArtifacts.some((f) => f.projectId === activeProject.id);
+  const usingFallbackDemo = !firmwareArtifacts.some((f) => f.projectId === activeProjId);
 
   const [selectedFileId, setSelectedFileId] = useState<string>(projectFiles[0].id);
   const [severityFilter, setSeverityFilter] = useState<'ALL' | SeverityLevel>('ALL');
@@ -31,7 +32,8 @@ export const FirmwareWorkspacePage: React.FC = () => {
     projectFiles.find((f) => f.id === selectedFileId) ?? projectFiles[0];
 
   const projectFindings = useMemo(() => {
-    const base = findings.filter((f) => f.projectId === activeProject.id);
+    const matched = findings.filter((f) => f.projectId === activeProjId);
+    const base = matched.length > 0 ? matched : findings.filter((f) => f.projectId === 'proj-stm32-hub');
     return base.filter((f) => {
       if (severityFilter !== 'ALL' && f.severity !== severityFilter) return false;
       if (!findingQuery.trim()) return true;
@@ -42,7 +44,7 @@ export const FirmwareWorkspacePage: React.FC = () => {
         f.id.toLowerCase().includes(q)
       );
     });
-  }, [findings, activeProject.id, severityFilter, findingQuery]);
+  }, [findings, activeProjId, severityFilter, findingQuery]);
 
   const [selectedFindingId, setSelectedFindingId] = useState<string>(
     projectFindings[0]?.id ?? ''
@@ -66,7 +68,10 @@ export const FirmwareWorkspacePage: React.FC = () => {
       <Breadcrumbs
         items={[
           { label: 'Dashboard', to: '/' },
-          { label: activeProject.name, to: `/projects/${activeProject.id}` },
+          {
+            label: activeProject?.name ?? 'Project Workspace',
+            to: activeProject ? `/projects/${activeProject.id}` : '/projects',
+          },
           { label: 'Firmware Analysis Workspace' },
         ]}
       />
@@ -120,8 +125,8 @@ export const FirmwareWorkspacePage: React.FC = () => {
           <CardContent className="p-2.5 space-y-1">
             {projectFiles.map((file) => {
               const selected = file.id === activeFile.id;
-              const fileIssues = findings.filter(
-                (f) => f.projectId === activeProject.id && f.filePath === file.path
+              const fileIssues = projectFindings.filter(
+                (f) => f.filePath === file.path
               ).length;
               return (
                 <button

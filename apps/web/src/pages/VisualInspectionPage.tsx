@@ -11,7 +11,8 @@ export const VisualInspectionPage: React.FC = () => {
   const { activeProject, hardwareImages, addCustomHardwareImage, addToast } = useSemiconStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const projectImages = hardwareImages.filter((i) => i.projectId === activeProject.id);
+  const activeProjId = activeProject?.id ?? 'proj-stm32-hub';
+  const projectImages = hardwareImages.filter((i) => i.projectId === activeProjId);
   const currentImg = projectImages[0] ?? hardwareImages[0];
 
   const [selectedBoxId, setSelectedBoxId] = useState<string>(
@@ -39,7 +40,7 @@ export const VisualInspectionPage: React.FC = () => {
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        addCustomHardwareImage(activeProject.id, file.name, reader.result, 'Client Preview');
+        addCustomHardwareImage(activeProjId, file.name, reader.result, 'Client Preview');
       }
     };
     reader.readAsDataURL(file);
@@ -51,7 +52,10 @@ export const VisualInspectionPage: React.FC = () => {
       <Breadcrumbs
         items={[
           { label: 'Dashboard', to: '/' },
-          { label: activeProject.name, to: `/projects/${activeProject.id}` },
+          {
+            label: activeProject?.name ?? 'Project Workspace',
+            to: activeProject ? `/projects/${activeProject.id}` : '/projects',
+          },
           { label: 'Visual Hardware Inspection' },
         ]}
       />

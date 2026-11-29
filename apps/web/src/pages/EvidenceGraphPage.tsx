@@ -97,15 +97,16 @@ export const EvidenceGraphPage: React.FC = () => {
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | EvidenceNodeCategory>('ALL');
   const [stateFilter, setStateFilter] = useState<'ALL' | EpistemicState>('ALL');
 
+  const activeProjId = activeProject?.id ?? '';
   const projectNodes = useMemo(() => {
-    const base = evidenceNodes.filter((n) => n.projectId === activeProject.id);
+    const base = evidenceNodes.filter((n) => n.projectId === activeProjId);
     const sourceNodes = base.length > 0 ? base : evidenceNodes;
     return sourceNodes.filter((n) => {
       if (categoryFilter !== 'ALL' && n.category !== categoryFilter) return false;
       if (stateFilter !== 'ALL' && n.state !== stateFilter) return false;
       return true;
     });
-  }, [evidenceNodes, activeProject.id, categoryFilter, stateFilter]);
+  }, [evidenceNodes, activeProjId, categoryFilter, stateFilter]);
 
   const [selectedNodeId, setSelectedNodeId] = useState<string>(projectNodes[0]?.id ?? '');
 
@@ -149,7 +150,10 @@ export const EvidenceGraphPage: React.FC = () => {
       <Breadcrumbs
         items={[
           { label: 'Dashboard', to: '/' },
-          { label: activeProject.name, to: `/projects/${activeProject.id}` },
+          {
+            label: activeProject?.name ?? 'Project Workspace',
+            to: activeProject ? `/projects/${activeProject.id}` : '/projects',
+          },
           { label: 'Engineering Evidence Graph' },
         ]}
       />

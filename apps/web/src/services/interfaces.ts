@@ -11,16 +11,31 @@ import type {
 } from '@/types/semiconai';
 
 export interface BackendIntegrationStatus {
-  service: 'FastAPI Orchestrator' | 'Supabase Persistence' | 'Google Gemini Adapter' | 'Clang Sandbox Worker';
+  service:
+    | 'Supabase Auth & RLS Projects'
+    | 'FastAPI Orchestrator'
+    | 'Google Gemini Adapter'
+    | 'Clang Sandbox Worker';
   configured: boolean;
   phaseTarget: string;
   notes: string;
 }
 
 export interface ProjectRepositoryPort {
-  listProjects(): Promise<Project[]>;
-  getProjectById(id: string): Promise<Project | null>;
-  createProject(project: Omit<Project, 'id' | 'lastModified'>): Promise<Project>;
+  listProjects(ownerId: string): Promise<Project[]>;
+  getProjectById(projectId: string, ownerId: string): Promise<Project>;
+  createProject(
+    ownerId: string,
+    input: {
+      name: string;
+      description: string;
+      mcuId: string;
+      boardName: string;
+      nominalRailV: '3.3V' | '5V' | 'Mixed (3.3V/5V)';
+      framework: Project['framework'];
+      projectDomain?: string;
+    }
+  ): Promise<Project>;
 }
 
 export interface McuCatalogPort {
@@ -39,10 +54,6 @@ export interface EvidenceVerificationPort {
   getVerificationHistory(projectId: string): Promise<VerificationResult[]>;
 }
 
-/**
- * Contract for future FastAPI -> Google Gemini grounded assistant endpoint.
- * API keys MUST remain server-side only; frontend communicates via backend route.
- */
 export interface AiAssistantServicePort {
   readonly isLiveConnected: boolean;
   askContextualQuestion(params: {
@@ -53,29 +64,33 @@ export interface AiAssistantServicePort {
   }): Promise<AssistantMessage>;
 }
 
-export const PHASE_01_INTEGRATION_STATUS: BackendIntegrationStatus[] = [
-  {
-    service: 'FastAPI Orchestrator',
-    configured: false,
-    phaseTarget: 'Phase 02–04',
-    notes: 'Interface contracts defined; Phase 01 runs local demonstration repositories only.',
-  },
-  {
-    service: 'Supabase Persistence',
-    configured: false,
-    phaseTarget: 'Phase 02–03',
-    notes: 'Public env placeholders prepared in .env.example; service_role keys stay server-side.',
-  },
-  {
-    service: 'Google Gemini Adapter',
-    configured: false,
-    phaseTarget: 'Phase 07–11',
-    notes: 'Grounded adapter interface ready; Phase 01 Assistant uses local demo responses.',
-  },
-  {
-    service: 'Clang Sandbox Worker',
-    configured: false,
-    phaseTarget: 'Phase 04',
-    notes: 'No static analysis or compilation claims are made on uploaded files in Phase 01.',
-  },
-];
+export function getIntegrationStatuses(supabaseConfigured: boolean): BackendIntegrationStatus[] {
+  return [
+    {
+      service: 'Supabase Auth & RLS Projects',
+      configured: supabaseConfigured,
+      phaseTarget: 'Phase 02 (Active Architecture)',
+      notes: supabaseConfigured
+        ? 'Connected via public URL + anon key; private project ownership enforced via PostgreSQL RLS.'
+        : 'Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local to connect live Supabase Auth and project storage.',
+    },
+    {
+      service: 'FastAPI Orchestrator',
+      configured: false,
+      phaseTarget: 'Phase 04–09',
+      notes: 'Backend orchestration API endpoints connect in later phases.',
+    },
+    {
+      service: 'Google Gemini Adapter',
+      configured: false,
+      phaseTarget: 'Phase 07–11',
+      notes: 'Grounded adapter interface ready; Assistant uses Phase 01 local demo responses (keys stay server-side).',
+    },
+    {
+      service: 'Clang Sandbox Worker',
+      configured: false,
+      phaseTarget: 'Phase 04',
+      notes: 'Isolated static firmware analysis worker is not connected yet.',
+    },
+  ];
+}

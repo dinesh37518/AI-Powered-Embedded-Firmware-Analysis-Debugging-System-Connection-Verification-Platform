@@ -39,11 +39,12 @@ export const CommandPaletteModal: React.FC = () => {
   }, [commandOpen, setCommandOpen]);
 
   const results = useMemo<SearchResult[]>(() => {
+    const projId = activeProject?.id;
     const screens: SearchResult[] = [
       { id: 'sc-1', group: 'Screens', title: 'Dashboard', subtitle: 'Analytics, Hero & Shortcuts', route: '/' },
       { id: 'sc-2', group: 'Screens', title: 'My Projects', subtitle: 'Browse & filter workspaces', route: '/projects' },
       { id: 'sc-3', group: 'Screens', title: 'Create Project Wizard', subtitle: '5-step guided setup', route: '/projects/new' },
-      { id: 'sc-4', group: 'Screens', title: 'Engineering File Upload', subtitle: 'Firmware, schematics, photos', route: `/projects/${activeProject.id}/upload` },
+      { id: 'sc-4', group: 'Screens', title: 'Engineering File Upload', subtitle: 'Firmware, schematics, photos', route: projId ? `/projects/${projId}/upload` : '/projects/new' },
       { id: 'sc-5', group: 'Screens', title: 'Firmware Analysis Workspace', subtitle: 'Monaco IDE & Findings', route: '/workspace/firmware' },
       { id: 'sc-6', group: 'Screens', title: 'MCU Device Library', subtitle: '6 approved MCU profiles', route: '/mcu-library' },
       { id: 'sc-7', group: 'Screens', title: 'System Connection Workspace', subtitle: 'Pin mapping & conflicts', route: '/workspace/connections' },
@@ -94,7 +95,7 @@ export const CommandPaletteModal: React.FC = () => {
           item.group.toLowerCase().includes(q)
       )
       .slice(0, 16);
-  }, [query, projects, mcuProfiles, findings, activeProject.id]);
+  }, [query, projects, mcuProfiles, findings, activeProject?.id]);
 
   useEffect(() => {
     setActiveIndex(0);

@@ -9,8 +9,9 @@ import { useSemiconStore } from '@/state/SemiconStore';
 
 export const SchematicsPage: React.FC = () => {
   const { activeProject, schematics, findings } = useSemiconStore();
+  const activeProjId = activeProject?.id ?? 'proj-stm32-hub';
   const activeSchematic =
-    schematics.find((s) => s.projectId === activeProject.id) ?? schematics[0];
+    schematics.find((s) => s.projectId === activeProjId) ?? schematics[0];
 
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -19,16 +20,23 @@ export const SchematicsPage: React.FC = () => {
   const [selectedComp, setSelectedComp] = useState(activeSchematic.components[0]);
   const [showNetLabels, setShowNetLabels] = useState(true);
 
-  const schFindings = findings.filter(
-    (f) => f.projectId === activeProject.id && (f.netName || f.category === 'CROSS_DOMAIN')
+  const matchedFindings = findings.filter(
+    (f) => f.projectId === activeProjId && (f.netName || f.category === 'CROSS_DOMAIN')
   );
+  const schFindings =
+    matchedFindings.length > 0
+      ? matchedFindings
+      : findings.filter((f) => f.projectId === 'proj-stm32-hub' && (f.netName || f.category === 'CROSS_DOMAIN'));
 
   return (
     <div className="space-y-5">
       <Breadcrumbs
         items={[
           { label: 'Dashboard', to: '/' },
-          { label: activeProject.name, to: `/projects/${activeProject.id}` },
+          {
+            label: activeProject?.name ?? 'Project Workspace',
+            to: activeProject ? `/projects/${activeProject.id}` : '/projects',
+          },
           { label: 'Schematic Inspection' },
         ]}
       />

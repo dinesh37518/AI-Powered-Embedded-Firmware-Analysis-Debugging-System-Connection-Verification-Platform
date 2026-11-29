@@ -12,7 +12,7 @@ import type { VerificationCheckItem } from '@/types/semiconai';
 export const VerificationCentrePage: React.FC = () => {
   const { activeProject, verificationHistory } = useSemiconStore();
 
-  const runs = verificationHistory.filter((v) => v.projectId === activeProject.id);
+  const runs = verificationHistory.filter((v) => v.projectId === (activeProject?.id ?? ''));
   const displayRuns = runs.length > 0 ? runs : verificationHistory;
   const latestRun = displayRuns[0];
 
@@ -98,7 +98,10 @@ export const VerificationCentrePage: React.FC = () => {
       <Breadcrumbs
         items={[
           { label: 'Dashboard', to: '/' },
-          { label: activeProject.name, to: `/projects/${activeProject.id}` },
+          {
+            label: activeProject?.name ?? 'Project Workspace',
+            to: activeProject ? `/projects/${activeProject.id}` : '/projects',
+          },
           { label: 'Verification Centre & History' },
         ]}
       />

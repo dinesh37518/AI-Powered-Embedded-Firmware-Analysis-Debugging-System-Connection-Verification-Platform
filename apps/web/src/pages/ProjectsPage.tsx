@@ -1,33 +1,61 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Cpu, Grid3x3, List, Plus, Search } from 'lucide-react';
+import { useAuth } from '@/auth/useAuth';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
-import { DemoNoticeBanner, ProjectStatusBadge } from '@/components/ui/Badges';
+import { ProjectStatusBadge } from '@/components/ui/Badges';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
-import { EmptyState } from '@/components/ui/States';
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
 import { DataTable, type ColumnDef } from '@/components/ui/DataTable';
+import { Tabs } from '@/components/ui/Tabs';
+import {
+  ArchiveProjectModal,
+  DeleteProjectModal,
+  ProjectActionsMenu,
+  RenameProjectModal,
+} from '@/components/projects/ProjectActionsModals';
+import { formatProjectTimestamp } from '@/services/projectService';
 import { useSemiconStore } from '@/state/SemiconStore';
 import type { Project, ProjectStatus } from '@/types/semiconai';
 
 export const ProjectsPage: React.FC = () => {
   const navigate = useNavigate();
-  const { projects, setActiveProjectId } = useSemiconStore();
+  const { user } = useAuth();
+  const {
+    projects,
+    projectsLoading,
+    projectsError,
+    refreshProjects,
+    setActiveProjectId,
+  } = useSemiconStore();
 
+  const [lifecycleTab, setLifecycleTab] = useState<'ACTIVE' | 'ARCHIVED' | 'ALL'>('ACTIVE');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | ProjectStatus>('ALL');
-  const [sortBy, setSortBy] = useState<'modified' | 'name' | 'mcu'>('modified');
+  const [sortBy, setSortBy] = useState<'updated' | 'name' | 'mcu'>('updated');
+
+  const [renameTarget, setRenameTarget] = useState<Project | null>(null);
+  const [archiveTarget, setArchiveTarget] = useState<Project | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Project | null>(null);
+
+  const activeCount = projects.filter((p) => !p.archivedAt && p.status !== 'ARCHIVED').length;
+  const archivedCount = projects.filter((p) => Boolean(p.archivedAt || p.status === 'ARCHIVED')).length;
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = projects.filter((p) => {
+      const isArchived = Boolean(p.archivedAt || p.status === 'ARCHIVED');
+      if (lifecycleTab === 'ACTIVE' && isArchived) return false;
+      if (lifecycleTab === 'ARCHIVED' && !isArchived) return false;
       if (statusFilter !== 'ALL' && p.status !== statusFilter) return false;
       if (!q) return true;
       return (
         p.name.toLowerCase().includes(q) ||
         p.mcuId.toLowerCase().includes(q) ||
         p.boardName.toLowerCase().includes(q) ||
+        p.projectDomain.toLowerCase().includes(q) ||
         p.framework.toLowerCase().includes(q)
       );
     });
@@ -35,9 +63,9 @@ export const ProjectsPage: React.FC = () => {
     return [...list].sort((a, b) => {
       if (sortBy === 'name') return a.name.localeCompare(b.name);
       if (sortBy === 'mcu') return a.mcuId.localeCompare(b.mcuId);
-      return a.lastModified.localeCompare(b.lastModified);
+      return b.updatedAt.localeCompare(a.updatedAt);
     });
-  }, [projects, search, statusFilter, sortBy]);
+  }, [projects, lifecycleTab, search, statusFilter, sortBy]);
 
   const openProject = (proj: Project) => {
     setActiveProjectId(proj.id);
@@ -47,11 +75,13 @@ export const ProjectsPage: React.FC = () => {
   const columns: ColumnDef<Project>[] = [
     {
       key: 'name',
-      header: 'Project',
+      header: 'Project & Domain',
       render: (p) => (
         <div>
           <p className="font-semibold text-txt-primary">{p.name}</p>
-          <p className="text-xs text-txt-secondary">{p.boardName}</p>
+          <p className="text-xs text-txt-secondary">
+            {p.projectDomain} • {p.boardName}
+          </p>
         </div>
       ),
     },
@@ -71,30 +101,43 @@ export const ProjectsPage: React.FC = () => {
       render: (p) => <ProjectStatusBadge status={p.status} />,
     },
     {
-      key: 'modified',
-      header: 'Last Modified',
-      render: (p) => <span className="text-xs text-txt-secondary">{p.lastModified}</span>,
+      key: 'updated',
+      header: 'Last Updated',
+      render: (p) => (
+        <span className="text-xs text-txt-secondary">{formatProjectTimestamp(p.updatedAt)}</span>
+      ),
     },
     {
       key: 'actions',
-      header: 'Action',
+      header: 'Actions',
       render: (p) => (
-        <Button variant="cyan" size="sm" onClick={() => openProject(p)}>
-          Open Project
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="cyan" size="sm" onClick={() => openProject(p)}>
+            Open Project
+          </Button>
+          <ProjectActionsMenu
+            project={p}
+            onOpen={() => openProject(p)}
+            onRename={() => setRenameTarget(p)}
+            onArchiveOrRestore={() => setArchiveTarget(p)}
+            onDelete={() => setDeleteTarget(p)}
+          />
+        </div>
       ),
     },
   ];
 
   return (
     <div className="space-y-5">
-      <Breadcrumbs items={[{ label: 'Dashboard', to: '/' }, { label: 'My Projects' }]} />
+      <Breadcrumbs items={[{ label: 'Dashboard', to: '/' }, { label: 'Project Workspace' }]} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-txt-primary">My Engineering Projects</h1>
+          <h1 className="text-xl font-bold tracking-tight text-txt-primary">
+            Engineering Project Workspace
+          </h1>
           <p className="mt-0.5 text-xs text-txt-secondary">
-            Manage embedded firmware &amp; hardware verification workspaces
+            Private Supabase workspaces owned by <span className="font-mono text-accent-cyan">{user?.email}</span>
           </p>
         </div>
         <Button
@@ -106,7 +149,17 @@ export const ProjectsPage: React.FC = () => {
         </Button>
       </div>
 
-      <DemoNoticeBanner description="Projects below include Phase 01 demonstration baselines plus any projects you create locally during this browser session." />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Tabs
+          activeTab={lifecycleTab}
+          onChange={(id) => setLifecycleTab(id as typeof lifecycleTab)}
+          tabs={[
+            { id: 'ACTIVE', label: 'Active Projects', count: activeCount },
+            { id: 'ARCHIVED', label: 'Archived', count: archivedCount },
+            { id: 'ALL', label: 'All', count: projects.length },
+          ]}
+        />
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-3.5 shadow-panel">
         <div className="flex flex-1 flex-wrap items-center gap-2.5">
@@ -115,7 +168,7 @@ export const ProjectsPage: React.FC = () => {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by project name, MCU, board..."
+              placeholder="Search by project name, MCU, domain..."
               aria-label="Search projects"
               className="semicon-input pl-8"
             />
@@ -128,19 +181,20 @@ export const ProjectsPage: React.FC = () => {
             className="semicon-select"
           >
             <option value="ALL">All Statuses</option>
+            <option value="DRAFT_SETUP">Draft Setup</option>
             <option value="ISSUES_DETECTED">Issues Detected</option>
             <option value="NEEDS_CLARIFICATION">Needs Clarification</option>
             <option value="READY_FOR_REVIEW">Ready for Review</option>
-            <option value="DRAFT_SETUP">Draft Setup</option>
+            <option value="ARCHIVED">Archived</option>
           </select>
 
           <select
             aria-label="Sort projects"
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as 'modified' | 'name' | 'mcu')}
+            onChange={(e) => setSortBy(e.target.value as 'updated' | 'name' | 'mcu')}
             className="semicon-select"
           >
-            <option value="modified">Sort: Last Modified</option>
+            <option value="updated">Sort: Last Updated</option>
             <option value="name">Sort: Project Name</option>
             <option value="mcu">Sort: Target MCU</option>
           </select>
@@ -174,14 +228,30 @@ export const ProjectsPage: React.FC = () => {
         </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {projectsLoading ? (
+        <LoadingState label="Loading your engineering projects from Supabase..." lines={4} />
+      ) : projectsError ? (
+        <ErrorState
+          title="Unable to Load Projects"
+          message={projectsError}
+          onRetry={() => void refreshProjects()}
+        />
+      ) : projects.length === 0 ? (
+        <EmptyState
+          title="No engineering projects yet."
+          description="Create your first project to begin firmware, connection and evidence analysis."
+          actionLabel="Create Project"
+          onAction={() => navigate('/projects/new')}
+        />
+      ) : filtered.length === 0 ? (
         <EmptyState
           title="No matching verification projects"
-          description="Adjust your search query or status filter, or create a new SemiconAI project targeting one of the 6 approved MCU profiles."
+          description="Adjust your search query, lifecycle tab, or status filter."
           actionLabel="Reset Filters"
           onAction={() => {
             setSearch('');
             setStatusFilter('ALL');
+            setLifecycleTab('ALL');
           }}
         />
       ) : viewMode === 'list' ? (
@@ -200,7 +270,16 @@ export const ProjectsPage: React.FC = () => {
                       <Cpu className="h-3 w-3" />
                       {proj.mcuId.toUpperCase()}
                     </span>
-                    <ProjectStatusBadge status={proj.status} />
+                    <div className="flex items-center gap-1.5">
+                      <ProjectStatusBadge status={proj.status} />
+                      <ProjectActionsMenu
+                        project={proj}
+                        onOpen={() => openProject(proj)}
+                        onRename={() => setRenameTarget(proj)}
+                        onArchiveOrRestore={() => setArchiveTarget(proj)}
+                        onDelete={() => setDeleteTarget(proj)}
+                      />
+                    </div>
                   </div>
                   <h2 className="mt-3 text-base font-semibold tracking-tight text-txt-primary">
                     {proj.name}
@@ -210,29 +289,20 @@ export const ProjectsPage: React.FC = () => {
                   </p>
                   <div className="mt-3.5 grid grid-cols-2 gap-2 rounded-xl border border-border-subtle bg-canvas/65 p-3 text-[11px]">
                     <div>
-                      <span className="text-txt-muted">Board / Target</span>
-                      <p className="truncate font-medium text-txt-primary">{proj.boardName}</p>
+                      <span className="text-txt-muted">Domain</span>
+                      <p className="truncate font-medium text-txt-primary">{proj.projectDomain}</p>
                     </div>
                     <div>
                       <span className="text-txt-muted">Framework</span>
                       <p className="truncate font-medium text-txt-primary">{proj.framework}</p>
                     </div>
                   </div>
-                  <div className="mt-2.5 flex flex-wrap gap-1.5 font-mono text-[10px] text-txt-secondary">
-                    <span className="rounded border border-border-subtle bg-surface-elevated px-2 py-0.5">
-                      FW: {proj.artifactCounts.firmware}
-                    </span>
-                    <span className="rounded border border-border-subtle bg-surface-elevated px-2 py-0.5">
-                      SCH: {proj.artifactCounts.schematics}
-                    </span>
-                    <span className="rounded border border-border-subtle bg-surface-elevated px-2 py-0.5">
-                      IMG: {proj.artifactCounts.photos}
-                    </span>
-                  </div>
                 </div>
 
                 <div className="mt-4 flex items-center justify-between border-t border-border-subtle pt-3">
-                  <span className="text-[11px] text-txt-muted">Updated {proj.lastModified}</span>
+                  <span className="text-[11px] text-txt-muted">
+                    Updated {formatProjectTimestamp(proj.updatedAt)}
+                  </span>
                   <Button variant="cyan" size="sm" onClick={() => openProject(proj)}>
                     Open Project
                   </Button>
@@ -242,6 +312,10 @@ export const ProjectsPage: React.FC = () => {
           ))}
         </div>
       )}
+
+      <RenameProjectModal project={renameTarget} onClose={() => setRenameTarget(null)} />
+      <ArchiveProjectModal project={archiveTarget} onClose={() => setArchiveTarget(null)} />
+      <DeleteProjectModal project={deleteTarget} onClose={() => setDeleteTarget(null)} />
     </div>
   );
 };

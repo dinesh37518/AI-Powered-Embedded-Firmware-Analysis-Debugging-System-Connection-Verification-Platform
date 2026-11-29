@@ -1,7 +1,13 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from '@/auth/AuthProvider';
+import { ProtectedRoute, PublicOnlyRoute } from '@/auth/ProtectedRoute';
 import { SemiconProvider } from '@/state/SemiconStore';
 import { AppShell } from '@/components/layout/AppShell';
+import { SignInPage } from '@/pages/auth/SignInPage';
+import { SignUpPage } from '@/pages/auth/SignUpPage';
+import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
+import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { ProjectsPage } from '@/pages/ProjectsPage';
 import { CreateProjectPage } from '@/pages/CreateProjectPage';
@@ -20,35 +26,74 @@ import { ReportsPage } from '@/pages/ReportsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 
 export const AppRoutes: React.FC = () => (
-  <AppShell>
-    <Routes>
-      <Route path="/" element={<DashboardPage />} />
-      <Route path="/projects" element={<ProjectsPage />} />
-      <Route path="/projects/new" element={<CreateProjectPage />} />
-      <Route path="/projects/:projectId" element={<ProjectOverviewPage />} />
-      <Route path="/projects/:projectId/upload" element={<UploadPage />} />
-      <Route path="/mcu-library" element={<McuLibraryPage />} />
-      <Route path="/workspace/firmware" element={<FirmwareWorkspacePage />} />
-      <Route path="/workspace/connections" element={<ConnectionsPage />} />
-      <Route path="/workspace/schematics" element={<SchematicsPage />} />
-      <Route path="/workspace/visual" element={<VisualInspectionPage />} />
-      <Route path="/workspace/evidence-graph" element={<EvidenceGraphPage />} />
-      <Route path="/workspace/clarification" element={<ClarificationPage />} />
-      <Route path="/workspace/corrections" element={<CorrectionStudioPage />} />
-      <Route path="/workspace/verification" element={<VerificationCentrePage />} />
-      <Route path="/workspace/reports" element={<ReportsPage />} />
-      <Route path="/settings" element={<SettingsPage />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
-  </AppShell>
+  <Routes>
+    {/* Public Authentication Routes */}
+    <Route
+      path="/auth/sign-in"
+      element={
+        <PublicOnlyRoute>
+          <SignInPage />
+        </PublicOnlyRoute>
+      }
+    />
+    <Route
+      path="/auth/sign-up"
+      element={
+        <PublicOnlyRoute>
+          <SignUpPage />
+        </PublicOnlyRoute>
+      }
+    />
+    <Route
+      path="/auth/forgot-password"
+      element={
+        <PublicOnlyRoute>
+          <ForgotPasswordPage />
+        </PublicOnlyRoute>
+      }
+    />
+    <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
+
+    {/* Protected SemiconAI Engineering Workspace Routes */}
+    <Route
+      path="/*"
+      element={
+        <ProtectedRoute>
+          <AppShell>
+            <Routes>
+              <Route path="/" element={<DashboardPage />} />
+              <Route path="/projects" element={<ProjectsPage />} />
+              <Route path="/projects/new" element={<CreateProjectPage />} />
+              <Route path="/projects/:projectId" element={<ProjectOverviewPage />} />
+              <Route path="/projects/:projectId/upload" element={<UploadPage />} />
+              <Route path="/mcu-library" element={<McuLibraryPage />} />
+              <Route path="/workspace/firmware" element={<FirmwareWorkspacePage />} />
+              <Route path="/workspace/connections" element={<ConnectionsPage />} />
+              <Route path="/workspace/schematics" element={<SchematicsPage />} />
+              <Route path="/workspace/visual" element={<VisualInspectionPage />} />
+              <Route path="/workspace/evidence-graph" element={<EvidenceGraphPage />} />
+              <Route path="/workspace/clarification" element={<ClarificationPage />} />
+              <Route path="/workspace/corrections" element={<CorrectionStudioPage />} />
+              <Route path="/workspace/verification" element={<VerificationCentrePage />} />
+              <Route path="/workspace/reports" element={<ReportsPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </AppShell>
+        </ProtectedRoute>
+      }
+    />
+  </Routes>
 );
 
 export const App: React.FC = () => (
-  <SemiconProvider>
-    <BrowserRouter>
-      <AppRoutes />
-    </BrowserRouter>
-  </SemiconProvider>
+  <AuthProvider>
+    <SemiconProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </SemiconProvider>
+  </AuthProvider>
 );
 
 export default App;

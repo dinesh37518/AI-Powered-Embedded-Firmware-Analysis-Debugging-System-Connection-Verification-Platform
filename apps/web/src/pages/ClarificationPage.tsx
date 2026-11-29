@@ -10,7 +10,7 @@ import { useSemiconStore } from '@/state/SemiconStore';
 export const ClarificationPage: React.FC = () => {
   const { activeProject, clarifications, findings, answerClarification } = useSemiconStore();
 
-  const items = clarifications.filter((c) => c.projectId === activeProject.id);
+  const items = clarifications.filter((c) => c.projectId === (activeProject?.id ?? ''));
   const displayItems = items.length > 0 ? items : clarifications;
 
   const [selectedId, setSelectedId] = useState(displayItems[0]?.id ?? '');
@@ -37,7 +37,10 @@ export const ClarificationPage: React.FC = () => {
       <Breadcrumbs
         items={[
           { label: 'Dashboard', to: '/' },
-          { label: activeProject.name, to: `/projects/${activeProject.id}` },
+          {
+            label: activeProject?.name ?? 'Project Workspace',
+            to: activeProject ? `/projects/${activeProject.id}` : '/projects',
+          },
           { label: 'AI Clarification Workspace' },
         ]}
       />

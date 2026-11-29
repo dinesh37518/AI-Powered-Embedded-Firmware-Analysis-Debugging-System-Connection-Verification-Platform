@@ -24,14 +24,17 @@ export const ConnectionsPage: React.FC = () => {
   const [railV, setRailV] = useState('3.3V');
   const [pullConfig, setPullConfig] = useState<ConnectionMapping['pullConfig']>('NONE');
 
+  const activeProjId = activeProject?.id ?? 'proj-stm32-hub';
   const projectConns = useMemo(
     () =>
       connections.filter((c) => {
-        if (c.projectId !== activeProject.id) return false;
+        const hasProjectConns = connections.some((item) => item.projectId === activeProjId);
+        const matchId = hasProjectConns ? activeProjId : 'proj-stm32-hub';
+        if (c.projectId !== matchId) return false;
         if (busFilter !== 'ALL' && c.peripheralBus !== busFilter) return false;
         return true;
       }),
-    [connections, activeProject.id, busFilter]
+    [connections, activeProjId, busFilter]
   );
 
   const conflicts = projectConns.filter((c) => Boolean(c.conflictSummary));
@@ -40,7 +43,7 @@ export const ConnectionsPage: React.FC = () => {
     e.preventDefault();
     if (!mcuPin.trim() || !extComp.trim() || !netName.trim()) return;
     addConnection({
-      projectId: activeProject.id,
+      projectId: activeProjId,
       mcuPin: mcuPin.trim(),
       peripheralBus: bus,
       firmwareSignal: fwSignal.trim() || 'GPIO',
@@ -122,7 +125,10 @@ export const ConnectionsPage: React.FC = () => {
       <Breadcrumbs
         items={[
           { label: 'Dashboard', to: '/' },
-          { label: activeProject.name, to: `/projects/${activeProject.id}` },
+          {
+            label: activeProject?.name ?? 'Project Workspace',
+            to: activeProject ? `/projects/${activeProject.id}` : '/projects',
+          },
           { label: 'System Connections' },
         ]}
       />

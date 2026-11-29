@@ -1,14 +1,18 @@
 import React from 'react';
 import { RotateCcw, Server } from 'lucide-react';
+import { useAuth } from '@/auth/useAuth';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
-import { PHASE_01_INTEGRATION_STATUS } from '@/services/interfaces';
+import { getIntegrationStatuses } from '@/services/interfaces';
 import { useSemiconStore } from '@/state/SemiconStore';
 
 export const SettingsPage: React.FC = () => {
+  const { isConfigured } = useAuth();
   const { theme, setTheme, editorFontSize, setEditorFontSize, resetDemoState } =
     useSemiconStore();
+
+  const statuses = getIntegrationStatuses(isConfigured);
 
   return (
     <div className="space-y-5">
@@ -17,7 +21,7 @@ export const SettingsPage: React.FC = () => {
       <div>
         <h1 className="text-xl font-bold tracking-tight text-txt-primary">Workspace Settings</h1>
         <p className="mt-0.5 text-xs text-txt-secondary">
-          Configure surface theme, Monaco editor typography, and inspect Phase 01 backend integration readiness
+          Configure surface theme, Monaco editor typography, and inspect Phase 02 integration readiness
         </p>
       </div>
 
@@ -76,7 +80,7 @@ export const SettingsPage: React.FC = () => {
                 icon={<RotateCcw className="h-3.5 w-3.5" />}
                 onClick={resetDemoState}
               >
-                Reset Local Demonstration State
+                Reset Local Demonstration Fixtures
               </Button>
             </div>
           </CardContent>
@@ -86,19 +90,25 @@ export const SettingsPage: React.FC = () => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Server className="h-4 w-4 text-accent-cyan" />
-              Backend &amp; AI Adapter Readiness (Phase 01)
+              Backend &amp; AI Adapter Readiness (Phase 02)
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2.5 text-xs">
-            {PHASE_01_INTEGRATION_STATUS.map((svc) => (
+            {statuses.map((svc) => (
               <div
                 key={svc.service}
                 className="rounded-xl border border-border-subtle bg-canvas/65 p-3.5 space-y-1"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-txt-primary">{svc.service}</span>
-                  <span className="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-300">
-                    Not Connected ({svc.phaseTarget})
+                  <span
+                    className={`rounded border px-2 py-0.5 font-mono text-[10px] ${
+                      svc.configured
+                        ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-300'
+                        : 'border-amber-500/35 bg-amber-500/10 text-amber-300'
+                    }`}
+                  >
+                    {svc.configured ? 'Connected' : `Not Connected (${svc.phaseTarget})`}
                   </span>
                 </div>
                 <p className="text-txt-secondary leading-relaxed">{svc.notes}</p>

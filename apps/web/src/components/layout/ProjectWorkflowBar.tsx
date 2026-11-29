@@ -6,9 +6,11 @@ import { useSemiconStore } from '@/state/SemiconStore';
 export const ProjectWorkflowBar: React.FC = () => {
   const { activeProject } = useSemiconStore();
 
+  const projId = activeProject?.id;
+
   const stages = [
-    { step: 1, label: 'Overview', to: `/projects/${activeProject.id}` },
-    { step: 2, label: 'Upload', to: `/projects/${activeProject.id}/upload` },
+    { step: 1, label: 'Overview', to: projId ? `/projects/${projId}` : '/projects' },
+    { step: 2, label: 'Upload', to: projId ? `/projects/${projId}/upload` : '/projects/new' },
     { step: 3, label: 'Firmware', to: '/workspace/firmware' },
     { step: 4, label: 'Connections', to: '/workspace/connections' },
     { step: 5, label: 'Schematics', to: '/workspace/schematics' },

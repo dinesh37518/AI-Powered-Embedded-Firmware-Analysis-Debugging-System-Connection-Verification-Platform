@@ -10,7 +10,8 @@ export type ProjectStatus =
   | 'READY_FOR_REVIEW'
   | 'NEEDS_CLARIFICATION'
   | 'ISSUES_DETECTED'
-  | 'DRAFT_SETUP';
+  | 'DRAFT_SETUP'
+  | 'ARCHIVED';
 
 export type ArtifactCategory =
   | 'firmware'
@@ -304,14 +305,19 @@ export interface StagedUploadFile {
 
 export interface Project {
   id: string;
+  ownerId?: string;
   name: string;
   description: string;
   mcuId: string;
   boardName: string;
   nominalRailV: '3.3V' | '5V' | 'Mixed (3.3V/5V)';
   framework: FirmwareFramework;
+  projectDomain: string;
   status: ProjectStatus;
+  createdAt: string;
+  updatedAt: string;
   lastModified: string;
+  archivedAt: string | null;
   author: string;
   workflowStep: number; // 1..6
   artifactCounts: {

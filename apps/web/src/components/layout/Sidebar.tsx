@@ -52,7 +52,7 @@ export const SemiconLogo: React.FC<{ collapsed?: boolean }> = ({ collapsed }) =>
         <div className="flex items-center gap-1.5">
           <span className="text-sm font-bold tracking-tight text-txt-primary">SemiconAI</span>
           <span className="rounded border border-cyan-400/30 bg-cyan-500/12 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-accent-cyan">
-            EDA Studio
+            Phase 02
           </span>
         </div>
         <p className="truncate text-[10px] text-txt-secondary">Firmware ↔ Hardware Verifier</p>
@@ -74,10 +74,13 @@ export const Sidebar: React.FC = () => {
   } = useSemiconStore();
   const location = useLocation();
 
-  const pendingClarifications = clarifications.filter(
-    (c) => c.projectId === activeProject.id && c.status === 'PENDING'
-  ).length;
-  const projectFindingsCount = findings.filter((f) => f.projectId === activeProject.id).length;
+  const activeProjId = activeProject?.id;
+  const pendingClarifications = activeProjId
+    ? clarifications.filter((c) => c.projectId === activeProjId && c.status === 'PENDING').length
+    : 0;
+  const projectFindingsCount = activeProjId
+    ? findings.filter((f) => f.projectId === activeProjId).length
+    : 0;
 
   const primaryNav: NavEntry[] = [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -87,8 +90,16 @@ export const Sidebar: React.FC = () => {
   ];
 
   const workspaceNav: NavEntry[] = [
-    { to: `/projects/${activeProject.id}`, label: 'Project Overview', icon: PanelLeftClose },
-    { to: `/projects/${activeProject.id}/upload`, label: 'Engineering Upload', icon: UploadCloud },
+    {
+      to: activeProjId ? `/projects/${activeProjId}` : '/projects',
+      label: 'Project Overview',
+      icon: PanelLeftClose,
+    },
+    {
+      to: activeProjId ? `/projects/${activeProjId}/upload` : '/projects/new',
+      label: 'Engineering Upload',
+      icon: UploadCloud,
+    },
     {
       to: '/workspace/firmware',
       label: 'Analysis Workspace',
@@ -203,10 +214,12 @@ export const Sidebar: React.FC = () => {
           <div className="flex items-center justify-between">
             <span className="font-mono font-semibold text-accent-cyan">{activeMcu.partNumber}</span>
             <span className="rounded bg-surface-elevated px-1.5 py-0.5 font-mono text-[10px] text-txt-secondary">
-              {activeProject.nominalRailV}
+              {activeProject?.nominalRailV ?? '3.3V'}
             </span>
           </div>
-          <p className="mt-1 truncate text-[10px] text-txt-muted">Software-Only Mode • Demo</p>
+          <p className="mt-1 truncate text-[10px] text-txt-muted">
+            {activeProject ? 'Authenticated Workspace' : 'No Active Project'}
+          </p>
         </div>
       )}
 

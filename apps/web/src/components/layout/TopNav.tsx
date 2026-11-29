@@ -4,13 +4,18 @@ import {
   Bell,
   Bot,
   Cpu,
+  FolderGit2,
   HelpCircle,
+  LogOut,
   Menu,
   Moon,
   Search,
+  Settings,
   ShieldAlert,
+  ShieldCheck,
   User,
 } from 'lucide-react';
+import { useAuth } from '@/auth/useAuth';
 import { Dropdown } from '@/components/ui/Dropdown';
 import { Modal } from '@/components/ui/Modal';
 import { EpistemicBadge } from '@/components/ui/Badges';
@@ -18,6 +23,7 @@ import { useSemiconStore } from '@/state/SemiconStore';
 
 export const TopNav: React.FC = () => {
   const navigate = useNavigate();
+  const { user, signOut } = useAuth();
   const {
     projects,
     activeProject,
@@ -31,15 +37,43 @@ export const TopNav: React.FC = () => {
     setTheme,
     findings,
     clarifications,
+    addToast,
   } = useSemiconStore();
 
   const [notifOpen, setNotifOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [accountModalOpen, setAccountModalOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
-  const openAlerts =
-    findings.filter((f) => f.projectId === activeProject.id && f.severity !== 'INFO').length +
-    clarifications.filter((c) => c.projectId === activeProject.id && c.status === 'PENDING').length;
+  const activeProjects = projects.filter((p) => !p.archivedAt && p.status !== 'ARCHIVED');
+  const openAlerts = activeProject
+    ? findings.filter((f) => f.projectId === activeProject.id && f.severity !== 'INFO').length +
+      clarifications.filter((c) => c.projectId === activeProject.id && c.status === 'PENDING').length
+    : 0;
+
+  const userEmail = user?.email ?? 'engineer@semiconai.local';
+  const displayName =
+    (user?.user_metadata?.full_name as string | undefined)?.trim() ||
+    userEmail.split('@')[0] ||
+    'Architect';
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOut();
+      setProfileOpen(false);
+      navigate('/auth/sign-in', { replace: true });
+    } catch {
+      addToast({
+        title: 'Sign Out Notice',
+        description: 'Could not cleanly notify remote auth; local session cleared.',
+        variant: 'warning',
+      });
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
   return (
     <header className="surface-glass flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border-subtle px-3 sm:px-5 no-print">
@@ -69,23 +103,40 @@ export const TopNav: React.FC = () => {
 
         <div className="hidden md:flex items-center gap-2">
           <Dropdown
-            triggerLabel={activeProject.name}
-            selectedId={activeProject.id}
+            triggerLabel={activeProject ? activeProject.name : 'No Active Project'}
+            selectedId={activeProject?.id}
             onSelect={(id) => {
+              if (id === '__create_new__') {
+                navigate('/projects/new');
+                return;
+              }
               setActiveProjectId(id);
               navigate(`/projects/${id}`);
             }}
-            items={projects.map((p) => ({
-              id: p.id,
-              label: p.name,
-              sublabel: `${p.mcuId.toUpperCase()} • ${p.framework}`,
-              icon: <Cpu className="h-3.5 w-3.5 text-accent-cyan" />,
-            }))}
+            items={
+              activeProjects.length > 0
+                ? activeProjects.map((p) => ({
+                    id: p.id,
+                    label: p.name,
+                    sublabel: `${p.mcuId.toUpperCase()} • ${p.framework}`,
+                    icon: <Cpu className="h-3.5 w-3.5 text-accent-cyan" />,
+                  }))
+                : [
+                    {
+                      id: '__create_new__',
+                      label: 'Create First Project',
+                      sublabel: 'No active projects yet',
+                      icon: <FolderGit2 className="h-3.5 w-3.5 text-accent-cyan" />,
+                    },
+                  ]
+            }
           />
-          <span className="hidden xl:inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-elevated/90 px-2.5 py-1.5 font-mono text-[11px] text-accent-cyan">
-            <Cpu className="h-3 w-3" />
-            {activeMcu.partNumber}
-          </span>
+          {activeProject && (
+            <span className="hidden xl:inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-elevated/90 px-2.5 py-1.5 font-mono text-[11px] text-accent-cyan">
+              <Cpu className="h-3 w-3" />
+              {activeMcu.partNumber}
+            </span>
+          )}
         </div>
       </div>
 
@@ -122,7 +173,7 @@ export const TopNav: React.FC = () => {
           {notifOpen && (
             <div className="surface-glass absolute right-0 z-40 mt-2 w-80 rounded-xl border border-border-strong p-3 shadow-elevated">
               <div className="flex items-center justify-between border-b border-border-subtle pb-2">
-                <span className="text-xs font-semibold text-txt-primary">Workspace Alerts (Demo)</span>
+                <span className="text-xs font-semibold text-txt-primary">Workspace Alerts</span>
                 <button
                   type="button"
                   onClick={() => setNotifOpen(false)}
@@ -140,23 +191,22 @@ export const TopNav: React.FC = () => {
                   }}
                   className="w-full rounded-lg border border-border-subtle bg-surface p-2.5 text-left transition-colors hover:border-cyan-400/40"
                 >
-                  <p className="font-medium text-txt-primary">Cross-Domain Demo Findings Ready</p>
+                  <p className="font-medium text-txt-primary">Illustrative Demo Findings Preview</p>
                   <p className="mt-0.5 text-[11px] text-txt-secondary">
-                    Inspect FND-001 &amp; FND-002 across Firmware IDE and Evidence Graph.
+                    Explore Phase 01 demo Evidence Graph &amp; Firmware IDE workflows.
                   </p>
                 </button>
                 <button
                   type="button"
                   onClick={() => {
                     setNotifOpen(false);
-                    navigate('/workspace/clarification');
+                    navigate('/projects');
                   }}
                   className="w-full rounded-lg border border-border-subtle bg-surface p-2.5 text-left transition-colors hover:border-cyan-400/40"
                 >
-                  <p className="font-medium text-txt-primary">Clarification Prompts Pending</p>
+                  <p className="font-medium text-txt-primary">Authenticated Projects Active</p>
                   <p className="mt-0.5 text-[11px] text-txt-secondary">
-                    {clarifications.filter((c) => c.projectId === activeProject.id && c.status === 'PENDING').length}{' '}
-                    ambiguous hardware items await demonstration review.
+                    {activeProjects.length} active project(s) scoped to {userEmail}.
                   </p>
                 </button>
               </div>
@@ -173,6 +223,7 @@ export const TopNav: React.FC = () => {
           <HelpCircle className="h-4 w-4" />
         </button>
 
+        {/* Account / Profile Menu */}
         <div className="relative">
           <button
             type="button"
@@ -181,36 +232,74 @@ export const TopNav: React.FC = () => {
               setProfileOpen((v) => !v);
             }}
             aria-label="User profile menu"
+            aria-expanded={profileOpen}
             className="inline-flex h-9 items-center gap-2 rounded-lg border border-border-subtle bg-surface-elevated px-2.5 text-xs text-txt-primary transition-colors hover:border-border-strong hover:bg-surface-hover"
           >
             <User className="h-3.5 w-3.5 text-accent-cyan" />
-            <span className="hidden sm:inline font-medium">Architect</span>
+            <span className="hidden sm:inline max-w-[140px] truncate font-medium">
+              {displayName}
+            </span>
           </button>
 
           {profileOpen && (
-            <div className="surface-glass absolute right-0 z-40 mt-2 w-60 rounded-xl border border-border-strong p-3 shadow-elevated text-xs">
-              <p className="font-semibold text-txt-primary">Dineshkumar M</p>
-              <p className="text-[11px] text-txt-secondary">Lead Embedded Architect (Demo Profile)</p>
-              <div className="mt-2.5 border-t border-border-subtle pt-2.5 flex flex-col gap-1">
+            <div
+              role="menu"
+              className="surface-glass absolute right-0 z-40 mt-2 w-64 rounded-xl border border-border-strong p-3 shadow-elevated text-xs"
+            >
+              <div className="border-b border-border-subtle pb-2.5">
+                <p className="truncate font-semibold text-txt-primary">{displayName}</p>
+                <p className="truncate font-mono text-[11px] text-accent-cyan">{userEmail}</p>
+              </div>
+
+              <div className="mt-2 flex flex-col gap-1">
                 <button
                   type="button"
+                  role="menuitem"
                   onClick={() => {
                     setProfileOpen(false);
-                    navigate('/settings');
+                    setAccountModalOpen(true);
                   }}
-                  className="rounded-lg px-2.5 py-1.5 text-left text-txt-secondary hover:bg-surface-hover hover:text-txt-primary"
+                  className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-txt-secondary hover:bg-surface-hover hover:text-txt-primary"
                 >
-                  Workspace Settings
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+                  <span>Account &amp; Session Profile</span>
                 </button>
                 <button
                   type="button"
+                  role="menuitem"
                   onClick={() => {
                     setProfileOpen(false);
                     navigate('/projects');
                   }}
-                  className="rounded-lg px-2.5 py-1.5 text-left text-txt-secondary hover:bg-surface-hover hover:text-txt-primary"
+                  className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-txt-secondary hover:bg-surface-hover hover:text-txt-primary"
                 >
-                  Switch Project
+                  <FolderGit2 className="h-3.5 w-3.5 text-accent-cyan" />
+                  <span>My Projects ({activeProjects.length})</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setProfileOpen(false);
+                    navigate('/settings');
+                  }}
+                  className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-txt-secondary hover:bg-surface-hover hover:text-txt-primary"
+                >
+                  <Settings className="h-3.5 w-3.5 text-txt-secondary" />
+                  <span>Workspace Settings</span>
+                </button>
+
+                <div className="my-1 border-t border-border-subtle" />
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={signingOut}
+                  onClick={() => void handleSignOut()}
+                  className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-medium text-red-300 hover:bg-red-500/15 disabled:opacity-50"
+                >
+                  <LogOut className="h-3.5 w-3.5 text-red-400" />
+                  <span>{signingOut ? 'Signing Out...' : 'Sign Out'}</span>
                 </button>
               </div>
             </div>
@@ -232,11 +321,47 @@ export const TopNav: React.FC = () => {
         </button>
       </div>
 
+      {/* Account Session Profile Modal */}
+      <Modal
+        open={accountModalOpen}
+        onClose={() => setAccountModalOpen(false)}
+        title="Authenticated Engineer Profile"
+        subtitle="Managed securely via Supabase Auth (RLS enforced)"
+        maxWidthClass="max-w-md"
+      >
+        <div className="space-y-3 text-xs">
+          <div className="rounded-xl border border-border-subtle bg-surface-elevated p-3.5 space-y-2">
+            <div className="flex justify-between gap-2">
+              <span className="text-txt-muted">Email</span>
+              <span className="font-mono font-medium text-accent-cyan">{userEmail}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-txt-muted">Name</span>
+              <span className="font-medium text-txt-primary">{displayName}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-txt-muted">User ID</span>
+              <span className="font-mono text-[11px] text-txt-secondary">
+                {user?.id ? `${user.id.slice(0, 8)}...${user.id.slice(-4)}` : 'N/A'}
+              </span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-txt-muted">Owned Projects</span>
+              <span className="font-mono text-txt-primary">{projects.length} total</span>
+            </div>
+          </div>
+          <p className="text-[11px] text-txt-muted leading-relaxed">
+            Database row-level security guarantees only projects with your authenticated{' '}
+            <span className="font-mono">owner_id</span> are accessible.
+          </p>
+        </div>
+      </Modal>
+
       <Modal
         open={helpOpen}
         onClose={() => setHelpOpen(false)}
         title="SemiconAI Epistemic States & Software-Only Scope"
-        subtitle="Phase 01 Frontend Architecture Reference"
+        subtitle="Engineering Verification Reference"
         maxWidthClass="max-w-xl"
       >
         <div className="space-y-4 text-xs leading-relaxed text-txt-secondary">

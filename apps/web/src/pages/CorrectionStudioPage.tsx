@@ -12,7 +12,7 @@ import { useSemiconStore } from '@/state/SemiconStore';
 export const CorrectionStudioPage: React.FC = () => {
   const { activeProject, corrections, reviewCorrection, editorFontSize } = useSemiconStore();
 
-  const items = corrections.filter((c) => c.projectId === activeProject.id);
+  const items = corrections.filter((c) => c.projectId === (activeProject?.id ?? ''));
   const displayItems = items.length > 0 ? items : corrections;
 
   const [selectedId, setSelectedId] = useState(displayItems[0]?.id ?? '');
@@ -25,7 +25,10 @@ export const CorrectionStudioPage: React.FC = () => {
       <Breadcrumbs
         items={[
           { label: 'Dashboard', to: '/' },
-          { label: activeProject.name, to: `/projects/${activeProject.id}` },
+          {
+            label: activeProject?.name ?? 'Project Workspace',
+            to: activeProject ? `/projects/${activeProject.id}` : '/projects',
+          },
           { label: 'Correction Studio' },
         ]}
       />

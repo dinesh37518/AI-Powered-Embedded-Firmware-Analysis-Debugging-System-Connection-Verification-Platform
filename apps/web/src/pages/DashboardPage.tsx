@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Activity,
+  Archive,
   ArrowRight,
   Bot,
   Cable,
@@ -11,10 +12,11 @@ import {
   GitBranch,
   Layers,
   Plus,
-  ShieldAlert,
+  ShieldCheck,
   Sparkles,
   UploadCloud,
 } from 'lucide-react';
+import { useAuth } from '@/auth/useAuth';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import {
@@ -23,45 +25,56 @@ import {
   ProjectStatusBadge,
   SeverityBadge,
 } from '@/components/ui/Badges';
-import { ProgressBar } from '@/components/ui/ProgressBar';
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
+import { formatProjectTimestamp } from '@/services/projectService';
 import { useSemiconStore } from '@/state/SemiconStore';
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const {
     projects,
+    projectsLoading,
+    projectsError,
+    refreshProjects,
     activeProject,
+    activeMcu,
     setActiveProjectId,
     findings,
-    verificationHistory,
     activities,
-    clarifications,
     setAssistantOpen,
     sendAssistantPrompt,
   } = useSemiconStore();
+
+  const activeProjects = projects.filter((p) => !p.archivedAt && p.status !== 'ARCHIVED');
+  const archivedProjects = projects.filter((p) => Boolean(p.archivedAt || p.status === 'ARCHIVED'));
 
   const verifiedCount = findings.filter((f) => f.epistemicState === 'VERIFIED').length;
   const suspectedCount = findings.filter((f) => f.epistemicState === 'SUSPECTED').length;
   const confirmedCount = findings.filter((f) => f.epistemicState === 'USER_CONFIRMED').length;
   const unknownCount = findings.filter((f) => f.epistemicState === 'UNKNOWN').length;
-  const pendingClarify = clarifications.filter((c) => c.status === 'PENDING').length;
+
+  const userDisplay =
+    (user?.user_metadata?.full_name as string | undefined)?.trim() ||
+    user?.email ||
+    'Architect';
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
+      {/* Authenticated Engineering Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-accent-cyan" />
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
             <p className="text-[11px] font-semibold uppercase tracking-[0.09em] text-accent-cyan">
               SemiconAI Engineering Command Center
             </p>
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-txt-primary">
-            Firmware ↔ Hardware Verification Workbench
+            Welcome, {userDisplay}
           </h1>
           <p className="mt-0.5 text-xs text-txt-secondary">
-            Software-only co-verification platform • Phase 01 UI Foundation (Demonstration Data)
+            Authenticated Supabase Workspace ({user?.email}) • Firmware ↔ Hardware Verification
           </p>
         </div>
 
@@ -75,17 +88,15 @@ export const DashboardPage: React.FC = () => {
           </Button>
           <Button
             variant="primary"
-            icon={<UploadCloud className="h-4 w-4" />}
-            onClick={() => navigate(`/projects/${activeProject.id}/upload`)}
+            icon={<Plus className="h-4 w-4" />}
+            onClick={() => navigate('/projects/new')}
           >
-            Start New Analysis
+            Create Project
           </Button>
         </div>
       </div>
 
-      <DemoNoticeBanner description="Analytics, findings, schematics, and evidence trails below use clearly labelled Phase 01 demonstration data. Real static analysis, Supabase storage, and Gemini reasoning connect in later phases." />
-
-      {/* Premium Semiconductor EDA Hero Banner */}
+      {/* Semiconductor EDA Hero Banner */}
       <section
         aria-label="SemiconAI Platform Hero"
         className="bg-eda-grid relative overflow-hidden rounded-2xl border border-border-strong bg-gradient-to-br from-[#0F1F3A] via-[#0B1528] to-[#080E1B] p-6 sm:p-8 shadow-elevated"
@@ -93,7 +104,7 @@ export const DashboardPage: React.FC = () => {
         <div className="grid gap-7 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7 space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/35 bg-cyan-500/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-accent-cyan">
-              <Cpu className="h-3.5 w-3.5" />
+              <ShieldCheck className="h-3.5 w-3.5" />
               Evidence-Driven Firmware ↔ Hardware Verification Platform
             </div>
 
@@ -102,9 +113,9 @@ export const DashboardPage: React.FC = () => {
             </h2>
 
             <p className="max-w-2xl text-xs sm:text-sm leading-relaxed text-txt-secondary">
-              Correlate embedded C/C++ initialization intent, microcontroller alternate-function
-              matrices, circuit schematics, manual pin wiring, and visual board evidence inside a
-              traceable Engineering Evidence Graph—without requiring physical bench hardware.
+              Your engineering projects are persisted privately via Supabase Row Level Security.
+              Create or open a project to manage silicon targets and preview the multi-stage
+              verification workbench.
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -112,7 +123,9 @@ export const DashboardPage: React.FC = () => {
                 variant="primary"
                 size="md"
                 icon={<UploadCloud className="h-4 w-4" />}
-                onClick={() => navigate(`/projects/${activeProject.id}/upload`)}
+                onClick={() =>
+                  navigate(activeProject ? `/projects/${activeProject.id}/upload` : '/projects/new')
+                }
               >
                 Start New Analysis
               </Button>
@@ -135,14 +148,16 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Precision Chip / Circuit Architecture Schematic Graphic */}
+          {/* Precision Chip / Circuit Preview (Explicitly Labelled Illustrative Reference) */}
           <div className="lg:col-span-5">
             <div className="rounded-xl border border-border-strong bg-[#070D19]/90 p-4 shadow-panel">
               <div className="mb-2.5 flex items-center justify-between text-[10px] font-mono">
                 <span className="uppercase tracking-wider text-accent-cyan">
-                  Co-Verification Topology (Demo)
+                  Verification Model Preview (Demo)
                 </span>
-                <span className="text-txt-muted">{activeProject.mcuId.toUpperCase()}</span>
+                <span className="text-txt-muted">
+                  {activeProject ? activeMcu.partNumber : 'STM32F401RE'}
+                </span>
               </div>
 
               <svg
@@ -151,7 +166,6 @@ export const DashboardPage: React.FC = () => {
                 role="img"
                 aria-label="SemiconAI chip package and firmware-hardware cross-check schematic"
               >
-                {/* Substrate Bus Lines */}
                 <path d="M 18 52 H 126" stroke="#1769E0" strokeWidth="1.6" />
                 <path d="M 18 92 H 126" stroke="#00D5FF" strokeWidth="1.6" />
                 <path d="M 18 132 H 126" stroke="#10B981" strokeWidth="1.6" />
@@ -159,7 +173,6 @@ export const DashboardPage: React.FC = () => {
                 <path d="M 254 92 H 362" stroke="#F59E0B" strokeWidth="1.6" />
                 <path d="M 254 132 H 362" stroke="#00D5FF" strokeWidth="1.6" />
 
-                {/* Left Firmware Domain Labels */}
                 <rect x="8" y="37" width="84" height="28" rx="5" fill="#101D32" stroke="#1E3354" />
                 <text x="50" y="55" textAnchor="middle" fill="#F2F7FF" fontSize="9.5" fontFamily="monospace">
                   FW: USART1
@@ -173,9 +186,7 @@ export const DashboardPage: React.FC = () => {
                   FW: GPIO_PA5
                 </text>
 
-                {/* Central Silicon Package Die */}
                 <rect x="126" y="22" width="128" height="140" rx="10" fill="#101D32" stroke="#2E4B78" strokeWidth="1.8" />
-                {/* Package Pins */}
                 <g fill="#00D5FF" opacity="0.85">
                   <rect x="119" y="47" width="7" height="10" rx="1" />
                   <rect x="119" y="87" width="7" height="10" rx="1" />
@@ -190,7 +201,6 @@ export const DashboardPage: React.FC = () => {
                   <rect x="185" y="162" width="10" height="7" rx="1" />
                   <rect x="212" y="162" width="10" height="7" rx="1" />
                 </g>
-                {/* Inner Silicon Core */}
                 <rect x="148" y="44" width="84" height="96" rx="6" fill="#080E1B" stroke="#00D5FF" strokeWidth="1.2" />
                 <circle cx="158" cy="54" r="2.5" fill="#00D5FF" />
                 <text x="190" y="82" textAnchor="middle" fill="#F2F7FF" fontSize="10.5" fontWeight="bold" fontFamily="monospace">
@@ -203,7 +213,6 @@ export const DashboardPage: React.FC = () => {
                   3.3V / FT GATE
                 </text>
 
-                {/* Right Hardware Domain Labels */}
                 <rect x="288" y="37" width="84" height="28" rx="5" fill="#101D32" stroke="#EF4444" />
                 <text x="330" y="55" textAnchor="middle" fill="#FCA5A5" fontSize="9.5" fontFamily="monospace">
                   NET: TX-TX!
@@ -218,7 +227,6 @@ export const DashboardPage: React.FC = () => {
                 </text>
               </svg>
 
-              {/* Epistemic 4-State Mini Telemetry */}
               <div className="mt-3 grid grid-cols-4 gap-1.5 border-t border-border-subtle pt-3 text-center">
                 <div className="rounded-lg bg-surface-elevated/70 py-1.5 px-1">
                   <p className="font-mono text-sm font-bold text-emerald-400">{verifiedCount}</p>
@@ -242,132 +250,151 @@ export const DashboardPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Compact Project Analytics Strip */}
-      <section aria-label="Dashboard Analytics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {/* Real User Workspace Analytics Strip */}
+      <section aria-label="Authenticated Workspace Metrics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="hover:border-border-strong">
           <CardContent className="p-4">
             <div className="flex items-center justify-between text-xs text-txt-secondary">
-              <span>Engineering Projects (Demo)</span>
+              <span>Your Supabase Projects</span>
               <FolderGit2 className="h-4 w-4 text-accent-cyan" />
             </div>
             <p className="mt-2 font-mono text-2xl font-bold text-txt-primary tabular-nums">
               {projects.length}
             </p>
-            <p className="mt-1 text-[11px] text-txt-muted">STM32, ESP32 &amp; RP2040 workspaces</p>
+            <p className="mt-1 text-[11px] text-txt-muted">Private to {user?.email}</p>
           </CardContent>
         </Card>
 
         <Card className="hover:border-border-strong">
           <CardContent className="p-4">
             <div className="flex items-center justify-between text-xs text-txt-secondary">
-              <span>Verification Runs (Demo)</span>
-              <Activity className="h-4 w-4 text-blue-400" />
+              <span>Active Workspaces</span>
+              <Activity className="h-4 w-4 text-emerald-400" />
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold text-txt-primary tabular-nums">
-              {verificationHistory.length}
+            <p className="mt-2 font-mono text-2xl font-bold text-emerald-400 tabular-nums">
+              {activeProjects.length}
             </p>
-            <p className="mt-1 text-[11px] text-txt-muted">Latest snapshot: Rev 02 (Demo)</p>
+            <p className="mt-1 text-[11px] text-txt-muted">Ready for workflow setup</p>
           </CardContent>
         </Card>
 
         <Card className="hover:border-border-strong">
           <CardContent className="p-4">
             <div className="flex items-center justify-between text-xs text-txt-secondary">
-              <span>Active Findings (Demo)</span>
-              <ShieldAlert className="h-4 w-4 text-amber-400" />
+              <span>Archived Projects</span>
+              <Archive className="h-4 w-4 text-txt-secondary" />
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold text-txt-primary tabular-nums">
-              {findings.length}
+            <p className="mt-2 font-mono text-2xl font-bold text-txt-secondary tabular-nums">
+              {archivedProjects.length}
+            </p>
+            <p className="mt-1 text-[11px] text-txt-muted">Recoverable anytime</p>
+          </CardContent>
+        </Card>
+
+        <Card className="hover:border-border-strong">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between text-xs text-txt-secondary">
+              <span>Active Target Silicon</span>
+              <Layers className="h-4 w-4 text-blue-400" />
+            </div>
+            <p className="mt-2 font-mono text-xl font-bold text-accent-cyan">
+              {activeProject ? activeMcu.partNumber : 'None Selected'}
             </p>
             <p className="mt-1 text-[11px] text-txt-muted">
-              {pendingClarify} pending clarification questions
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:border-border-strong">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between text-xs text-txt-secondary">
-              <span>Verification Coverage (Demo)</span>
-              <Layers className="h-4 w-4 text-emerald-400" />
-            </div>
-            <div className="mt-2.5">
-              <ProgressBar value={4} max={8} label="Demo Checks Passed" accent="emerald" />
-            </div>
-            <p className="mt-2 text-[11px] text-txt-muted">
-              Physical bench properties stay UNKNOWN
+              {activeProject ? `${activeMcu.architecture}` : 'Create a project to select MCU'}
             </p>
           </CardContent>
         </Card>
       </section>
 
       <div className="grid gap-6 xl:grid-cols-12">
-        {/* Left Main Column: Recent Projects + Recent Findings */}
+        {/* Left Main Column: Real Authenticated Projects + Clearly Separated Demo Preview */}
         <div className="space-y-6 xl:col-span-8">
           <Card>
             <CardHeader>
               <div>
-                <CardTitle>Recent Engineering Projects (Demo)</CardTitle>
+                <CardTitle>Your Engineering Projects (Supabase)</CardTitle>
                 <p className="text-[11px] text-txt-secondary">
-                  Select a workspace to inspect firmware, connections, and evidence trails
+                  Row Level Security isolated projects belonging to your authenticated account
                 </p>
               </div>
               <Button variant="ghost" size="sm" onClick={() => navigate('/projects')}>
-                View All →
+                Manage All →
               </Button>
             </CardHeader>
-            <CardContent className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-              {projects.map((proj) => {
-                const isSelected = proj.id === activeProject.id;
-                return (
-                  <div
-                    key={proj.id}
-                    className={`flex flex-col justify-between rounded-xl border p-4 transition-all duration-150 ${
-                      isSelected
-                        ? 'border-cyan-400/50 bg-surface-elevated shadow-accent'
-                        : 'border-border-subtle bg-canvas/55 hover:border-border-strong hover:bg-surface-elevated/60'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="rounded border border-blue-400/30 bg-accent-blue/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-blue-300">
-                          {proj.mcuId.toUpperCase()}
-                        </span>
-                        <ProjectStatusBadge status={proj.status} />
-                      </div>
-                      <h3 className="mt-3 text-sm font-semibold text-txt-primary line-clamp-2">
-                        {proj.name}
-                      </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-txt-secondary line-clamp-2">
-                        {proj.description}
-                      </p>
-                    </div>
-
-                    <div className="mt-4 flex items-center justify-between border-t border-border-subtle/80 pt-3 text-[11px]">
-                      <span className="font-mono text-txt-muted">{proj.nominalRailV}</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveProjectId(proj.id);
-                          navigate(`/projects/${proj.id}`);
-                        }}
-                        className="font-semibold text-accent-cyan hover:underline"
+            <CardContent>
+              {projectsLoading ? (
+                <LoadingState label="Loading your authenticated projects..." lines={3} />
+              ) : projectsError ? (
+                <ErrorState
+                  title="Unable to Load Projects"
+                  message={projectsError}
+                  onRetry={() => void refreshProjects()}
+                />
+              ) : activeProjects.length === 0 ? (
+                <EmptyState
+                  title="No engineering projects yet."
+                  description="Create your first project to begin firmware, connection and evidence analysis."
+                  actionLabel="Create Project"
+                  onAction={() => navigate('/projects/new')}
+                />
+              ) : (
+                <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {activeProjects.slice(0, 6).map((proj) => {
+                    const isSelected = proj.id === activeProject?.id;
+                    return (
+                      <div
+                        key={proj.id}
+                        className={`flex flex-col justify-between rounded-xl border p-4 transition-all duration-150 ${
+                          isSelected
+                            ? 'border-cyan-400/50 bg-surface-elevated shadow-accent'
+                            : 'border-border-subtle bg-canvas/55 hover:border-border-strong hover:bg-surface-elevated/60'
+                        }`}
                       >
-                        Open Project →
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="rounded border border-blue-400/30 bg-accent-blue/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-blue-300">
+                              {proj.mcuId.toUpperCase()}
+                            </span>
+                            <ProjectStatusBadge status={proj.status} />
+                          </div>
+                          <h3 className="mt-3 text-sm font-semibold text-txt-primary line-clamp-2">
+                            {proj.name}
+                          </h3>
+                          <p className="mt-1 text-xs leading-relaxed text-txt-secondary line-clamp-2">
+                            {proj.description}
+                          </p>
+                        </div>
+
+                        <div className="mt-4 flex items-center justify-between border-t border-border-subtle/80 pt-3 text-[11px]">
+                          <span className="text-txt-muted">
+                            {formatProjectTimestamp(proj.updatedAt)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveProjectId(proj.id);
+                              navigate(`/projects/${proj.id}`);
+                            }}
+                            className="font-semibold text-accent-cyan hover:underline"
+                          >
+                            Open →
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
               <div>
-                <CardTitle>Recent Findings &amp; Severity Indicators (Demo)</CardTitle>
+                <CardTitle>Illustrative Findings Preview (Phase 01 Demo Model)</CardTitle>
                 <p className="text-[11px] text-txt-secondary">
-                  Cross-domain discrepancies, visual ambiguities, and software-only scope flags
+                  Reference verification fixtures demonstrating future cross-domain analysis output
                 </p>
               </div>
               <Button variant="secondary" size="sm" onClick={() => navigate('/workspace/firmware')}>
@@ -375,7 +402,11 @@ export const DashboardPage: React.FC = () => {
               </Button>
             </CardHeader>
             <CardContent className="space-y-3">
-              {findings.slice(0, 4).map((f) => (
+              <DemoNoticeBanner
+                title="Illustrative Analysis Preview"
+                description="Real firmware analysis engines connect in Phase 04+. Findings below demonstrate SemiconAI's Evidence Graph model."
+              />
+              {findings.slice(0, 3).map((f) => (
                 <div
                   key={f.id}
                   className="flex flex-col gap-3 rounded-xl border border-border-subtle bg-surface-elevated/55 p-3.5 transition-colors hover:border-border-strong sm:flex-row sm:items-start sm:justify-between"
@@ -385,11 +416,6 @@ export const DashboardPage: React.FC = () => {
                       <span className="font-mono text-xs font-bold text-accent-cyan">{f.id}</span>
                       <SeverityBadge severity={f.severity} />
                       <EpistemicBadge state={f.epistemicState} />
-                      {(f.filePath || f.mcuPin) && (
-                        <span className="rounded border border-border-subtle bg-canvas px-2 py-0.5 font-mono text-[10px] text-txt-secondary">
-                          {f.filePath ? `${f.filePath}:${f.lineNumber ?? 1}` : `Pin ${f.mcuPin}`}
-                        </span>
-                      )}
                     </div>
                     <p className="text-sm font-medium text-txt-primary">{f.title}</p>
                     <p className="text-xs leading-relaxed text-txt-secondary">{f.explanation}</p>
@@ -397,14 +423,13 @@ export const DashboardPage: React.FC = () => {
                   <Button
                     variant="secondary"
                     size="sm"
-                    onClick={() => {
-                      setActiveProjectId(f.projectId);
+                    onClick={() =>
                       navigate(
                         f.category === 'VISUAL_AMBIGUITY'
                           ? '/workspace/clarification'
                           : '/workspace/evidence-graph'
-                      );
-                    }}
+                      )
+                    }
                   >
                     Inspect
                   </Button>
@@ -428,8 +453,8 @@ export const DashboardPage: React.FC = () => {
             </CardHeader>
             <CardContent className="space-y-3 text-xs">
               <p className="leading-relaxed text-txt-secondary">
-                Ask grounded questions about pin mismatches, pull-up warnings, or evidence provenance.
-                Live Google Gemini integration connects server-side in later phases.
+                Preview grounded engineering explanations. Live Google Gemini integration connects
+                via backend adapter in later phases.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -443,11 +468,7 @@ export const DashboardPage: React.FC = () => {
                 >
                   Ask About FND-001
                 </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setAssistantOpen(true)}
-                >
+                <Button variant="secondary" size="sm" onClick={() => setAssistantOpen(true)}>
                   Open Assistant Panel
                 </Button>
               </div>
@@ -461,20 +482,20 @@ export const DashboardPage: React.FC = () => {
             <CardContent className="space-y-2">
               {[
                 {
-                  label: '01. Stage Firmware & Schematics',
-                  sub: 'Validate C/C++, KiCad & photos locally',
-                  to: `/projects/${activeProject.id}/upload`,
-                  icon: UploadCloud,
+                  label: '01. Create or Select Project',
+                  sub: 'Persist target MCU & metadata in Supabase',
+                  to: '/projects/new',
+                  icon: Plus,
                 },
                 {
                   label: '02. Inspect MCU Silicon Library',
-                  sub: '6 approved targets (STM32, ESP32, RP2040, AVR)',
+                  sub: '6 initial targets (STM32, ESP32, RP2040, AVR)',
                   to: '/mcu-library',
                   icon: Cpu,
                 },
                 {
                   label: '03. Verify System Connections',
-                  sub: 'Pin mux, UART/I2C/SPI wiring & conflict check',
+                  sub: 'Pin mux & wiring preview workspace',
                   to: '/workspace/connections',
                   icon: Cable,
                 },
@@ -486,7 +507,7 @@ export const DashboardPage: React.FC = () => {
                 },
                 {
                   label: '05. Review Diffs & Export Report',
-                  sub: 'Monaco Diff Studio & CSV/Print PDF audit',
+                  sub: 'Monaco Diff Studio & CSV/Print PDF preview',
                   to: '/workspace/reports',
                   icon: FileSpreadsheet,
                 },
@@ -518,11 +539,8 @@ export const DashboardPage: React.FC = () => {
               <CardTitle>Engineering Activity Overview</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              {activities.map((act) => (
-                <div
-                  key={act.id}
-                  className="border-l-2 border-accent-blue/65 pl-3 text-xs"
-                >
+              {activities.slice(0, 4).map((act) => (
+                <div key={act.id} className="border-l-2 border-accent-blue/65 pl-3 text-xs">
                   <div className="flex items-center justify-between text-[11px] text-txt-muted">
                     <span className="font-semibold text-accent-cyan">{act.actor}</span>
                     <span>{act.timestamp}</span>

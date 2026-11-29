@@ -55,12 +55,14 @@ export const UploadPage: React.FC = () => {
   } = useSemiconStore();
 
   useEffect(() => {
-    if (projectId && projects.some((p) => p.id === projectId) && projectId !== activeProject.id) {
+    if (projectId && projects.some((p) => p.id === projectId) && projectId !== activeProject?.id) {
       setActiveProjectId(projectId);
     }
-  }, [projectId, projects, activeProject.id, setActiveProjectId]);
+  }, [projectId, projects, activeProject?.id, setActiveProjectId]);
 
-  const projectFiles = stagedUploads[activeProject.id] ?? [];
+  const targetProjId = activeProject?.id ?? projectId ?? 'staging-default';
+  const targetProjName = activeProject?.name ?? 'Active Workspace';
+  const projectFiles = stagedUploads[targetProjId] ?? [];
   const validCount = projectFiles.filter((f) => f.status === 'VALIDATED_LOCAL').length;
   const errorCount = projectFiles.filter((f) => f.status === 'UNSUPPORTED_ERROR').length;
 
@@ -69,7 +71,7 @@ export const UploadPage: React.FC = () => {
       <Breadcrumbs
         items={[
           { label: 'Dashboard', to: '/' },
-          { label: activeProject.name, to: `/projects/${activeProject.id}` },
+          { label: targetProjName, to: activeProject ? `/projects/${activeProject.id}` : '/projects' },
           { label: 'Engineering File Upload' },
         ]}
       />
@@ -81,7 +83,7 @@ export const UploadPage: React.FC = () => {
           <h1 className="text-xl font-bold tracking-tight text-txt-primary">Engineering File Upload</h1>
           <p className="mt-0.5 text-xs text-txt-secondary">
             Stage firmware, schematics, photographs, datasheets, and configuration files for{' '}
-            <span className="font-medium text-accent-cyan">{activeProject.name}</span>
+            <span className="font-medium text-accent-cyan">{targetProjName}</span>
           </p>
         </div>
         <Button
@@ -125,7 +127,7 @@ export const UploadPage: React.FC = () => {
             files={projectFiles.filter((f) => f.category === cfg.category)}
             onFilesStaged={(staged) => {
               staged.forEach((item) => {
-                addStagedFile(activeProject.id, item);
+                addStagedFile(targetProjId, item);
                 if (item.status === 'UNSUPPORTED_ERROR') {
                   addToast({
                     title: 'Unsupported File Rejected',
@@ -141,7 +143,7 @@ export const UploadPage: React.FC = () => {
                 }
               });
             }}
-            onRemoveFile={(fileId) => removeStagedFile(activeProject.id, fileId)}
+            onRemoveFile={(fileId) => removeStagedFile(targetProjId, fileId)}
           />
         ))}
       </div>

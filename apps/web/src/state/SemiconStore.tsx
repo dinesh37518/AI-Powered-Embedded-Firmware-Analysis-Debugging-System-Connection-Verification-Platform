@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   DEMO_ACTIVITIES,
   DEMO_CLARIFICATIONS,
@@ -9,11 +9,13 @@ import {
   DEMO_FINDINGS,
   DEMO_FIRMWARE_ARTIFACTS,
   DEMO_HARDWARE_IMAGES,
-  DEMO_PROJECTS,
   DEMO_SCHEMATICS,
   DEMO_VERIFICATION_HISTORY,
 } from '@/data/demoData';
 import { APPROVED_MCU_PROFILES } from '@/data/mcuProfiles';
+import { useAuth } from '@/auth/useAuth';
+import { AppServiceError, mapDatabaseError } from '@/auth/authErrors';
+import { projectService, type CreateProjectInput } from '@/services/projectService';
 import type {
   ActivityEvent,
   ArtifactCategory,
@@ -57,11 +59,20 @@ interface SemiconStoreContextValue {
   setCommandOpen: (v: boolean) => void;
 
   projects: Project[];
+  projectsLoading: boolean;
+  projectsError: string | null;
+  refreshProjects: () => Promise<void>;
   activeProjectId: string;
   setActiveProjectId: (id: string) => void;
-  activeProject: Project;
+  activeProject: Project | null;
   mcuProfiles: MCUProfile[];
   activeMcu: MCUProfile;
+
+  createProject: (input: CreateProjectInput) => Promise<Project>;
+  renameProject: (projectId: string, newName: string, newDescription?: string) => Promise<Project>;
+  archiveProject: (projectId: string) => Promise<Project>;
+  restoreProject: (projectId: string) => Promise<Project>;
+  deleteProject: (projectId: string) => Promise<void>;
 
   firmwareArtifacts: FirmwareArtifact[];
   schematics: SchematicArtifact[];
@@ -76,9 +87,6 @@ interface SemiconStoreContextValue {
   activities: ActivityEvent[];
   stagedUploads: Record<string, StagedUploadFile[]>;
 
-  createProject: (
-    input: Omit<Project, 'id' | 'lastModified' | 'status' | 'workflowStep' | 'artifactCounts' | 'isDemo'>
-  ) => Project;
   addStagedFile: (projectId: string, file: StagedUploadFile) => void;
   removeStagedFile: (projectId: string, fileId: string) => void;
   addConnection: (conn: Omit<ConnectionMapping, 'id'>) => void;
@@ -99,6 +107,8 @@ interface SemiconStoreContextValue {
 const SemiconStoreContext = createContext<SemiconStoreContextValue | null>(null);
 
 export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, isConfigured } = useAuth();
+
   const [theme, setThemeState] = useState<ThemePreference>('navy');
   const [editorFontSize, setEditorFontSize] = useState<number>(13);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
@@ -106,8 +116,11 @@ export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [assistantOpen, setAssistantOpen] = useState<boolean>(true);
   const [commandOpen, setCommandOpen] = useState<boolean>(false);
 
-  const [projects, setProjects] = useState<Project[]>(DEMO_PROJECTS);
-  const [activeProjectId, setActiveProjectId] = useState<string>(DEMO_PROJECTS[0].id);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [projectsLoading, setProjectsLoading] = useState<boolean>(false);
+  const [projectsError, setProjectsError] = useState<string | null>(null);
+  const [activeProjectId, setActiveProjectId] = useState<string>('');
+
   const [connections, setConnections] = useState<ConnectionMapping[]>(DEMO_CONNECTIONS);
   const [clarifications, setClarifications] = useState<ClarificationQuestion[]>(DEMO_CLARIFICATIONS);
   const [corrections, setCorrections] = useState<CorrectionProposal[]>(DEMO_CORRECTIONS);
@@ -120,10 +133,10 @@ export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ child
     {
       id: 'msg-init-1',
       role: 'assistant',
-      timestamp: 'Demo Session',
+      timestamp: 'Demo Mode',
       isDemoResponse: true,
       content:
-        'SemiconAI Assistant (Phase 01 Demo Mode) ready. Gemini backend integration connects in later phases. In the active demo project, FND-001 shows a verified mismatch between USART1 (PA9/PA10) in firmware and CP2102 schematic wiring on PA2/PA3.',
+        'SemiconAI Assistant (Demo Mode) ready. Gemini backend integration connects in later phases. Real project identity comes from your authenticated Supabase workspace while engineering diagnostics below illustrate the Phase 01 Evidence Graph model.',
       evidenceRefs: [
         { id: 'ev-fw-uart', label: 'usart_telemetry.c:24', targetRoute: '/workspace/firmware' },
         { id: 'ev-net-uart', label: 'Net: USB_UART_TX', targetRoute: '/workspace/schematics' },
@@ -152,51 +165,171 @@ export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [dismissToast]
   );
 
+  const refreshProjects = useCallback(async () => {
+    if (!user) {
+      setProjects([]);
+      setActiveProjectId('');
+      setProjectsError(null);
+      setProjectsLoading(false);
+      return;
+    }
+
+    if (!isConfigured) {
+      setProjects([]);
+      setProjectsError('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+      setProjectsLoading(false);
+      return;
+    }
+
+    setProjectsLoading(true);
+    setProjectsError(null);
+    try {
+      const list = await projectService.listProjects(user.id, user.email ?? undefined);
+      setProjects(list);
+      setActiveProjectId((curr) => {
+        if (curr && list.some((p) => p.id === curr)) return curr;
+        return (list.find((p) => !p.archivedAt) ?? list[0])?.id ?? '';
+      });
+    } catch (err) {
+      const mapped = err instanceof AppServiceError ? err : mapDatabaseError(err, 'load projects');
+      setProjectsError(mapped.userMessage);
+    } finally {
+      setProjectsLoading(false);
+    }
+  }, [user, isConfigured]);
+
+  useEffect(() => {
+    if (!user) {
+      setProjects([]);
+      setActiveProjectId('');
+      setProjectsError(null);
+      setProjectsLoading(false);
+      return;
+    }
+    void refreshProjects();
+  }, [user, refreshProjects]);
+
   const activeProject = useMemo(
-    () => projects.find((p) => p.id === activeProjectId) ?? projects[0],
+    () =>
+      projects.find((p) => p.id === activeProjectId) ??
+      projects.find((p) => !p.archivedAt) ??
+      projects[0] ??
+      null,
     [projects, activeProjectId]
   );
 
-  const activeMcu = useMemo(
-    () => APPROVED_MCU_PROFILES.find((m) => m.id === activeProject.mcuId) ?? APPROVED_MCU_PROFILES[0],
-    [activeProject.mcuId]
-  );
+  const activeMcu = useMemo(() => {
+    const mcuId = activeProject?.mcuId ?? 'stm32f401re';
+    return APPROVED_MCU_PROFILES.find((m) => m.id === mcuId) ?? APPROVED_MCU_PROFILES[0];
+  }, [activeProject?.mcuId]);
 
   const createProject = useCallback(
-    (
-      input: Omit<Project, 'id' | 'lastModified' | 'status' | 'workflowStep' | 'artifactCounts' | 'isDemo'>
-    ): Project => {
-      const newProj: Project = {
-        ...input,
-        id: `proj-${Date.now().toString(36)}`,
-        status: 'DRAFT_SETUP',
-        workflowStep: 2,
-        lastModified: 'Just now (Local Session)',
-        artifactCounts: { firmware: 0, schematics: 0, photos: 0, datasheets: 0, configs: 0 },
-        isDemo: true,
-      };
-      setProjects((prev) => [newProj, ...prev]);
-      setActiveProjectId(newProj.id);
+    async (input: CreateProjectInput): Promise<Project> => {
+      if (!user) {
+        throw new AppServiceError('PERMISSION_DENIED', 'Sign in to create an engineering project.');
+      }
+      const created = await projectService.createProject(user.id, input, user.email ?? undefined);
+      setProjects((prev) => [created, ...prev]);
+      setActiveProjectId(created.id);
       setActivities((prev) => [
         {
           id: `act-${Date.now()}`,
-          projectId: newProj.id,
-          projectName: newProj.name,
+          projectId: created.id,
+          projectName: created.name,
           timestamp: 'Just now',
-          actor: input.author || 'Engineer',
-          summary: `Created Phase 01 local project targeting ${newProj.mcuId.toUpperCase()}.`,
+          actor: user.email ?? 'Engineer',
+          summary: `Created Supabase project targeting ${created.mcuId.toUpperCase()}.`,
           category: 'SYSTEM',
         },
         ...prev,
       ]);
       addToast({
-        title: 'Project Created (Local Session)',
-        description: `${newProj.name} initialized. Upload engineering files in Stage 2.`,
+        title: 'Engineering Project Created',
+        description: `${created.name} saved to your Supabase workspace.`,
         variant: 'success',
       });
-      return newProj;
+      return created;
     },
-    [addToast]
+    [user, addToast]
+  );
+
+  const renameProject = useCallback(
+    async (projectId: string, newName: string, newDescription?: string): Promise<Project> => {
+      if (!user) {
+        throw new AppServiceError('PERMISSION_DENIED', 'Sign in to update this project.');
+      }
+      const updated = await projectService.renameProject(
+        projectId,
+        user.id,
+        newName,
+        newDescription,
+        user.email ?? undefined
+      );
+      setProjects((prev) => prev.map((p) => (p.id === projectId ? updated : p)));
+      addToast({
+        title: 'Project Updated',
+        description: `Renamed project to "${updated.name}".`,
+        variant: 'success',
+      });
+      return updated;
+    },
+    [user, addToast]
+  );
+
+  const archiveProject = useCallback(
+    async (projectId: string): Promise<Project> => {
+      if (!user) {
+        throw new AppServiceError('PERMISSION_DENIED', 'Sign in to archive this project.');
+      }
+      const archived = await projectService.archiveProject(projectId, user.id, user.email ?? undefined);
+      setProjects((prev) => prev.map((p) => (p.id === projectId ? archived : p)));
+      addToast({
+        title: 'Project Archived',
+        description: `${archived.name} moved to archived projects.`,
+        variant: 'info',
+      });
+      return archived;
+    },
+    [user, addToast]
+  );
+
+  const restoreProject = useCallback(
+    async (projectId: string): Promise<Project> => {
+      if (!user) {
+        throw new AppServiceError('PERMISSION_DENIED', 'Sign in to restore this project.');
+      }
+      const restored = await projectService.restoreProject(projectId, user.id, user.email ?? undefined);
+      setProjects((prev) => prev.map((p) => (p.id === projectId ? restored : p)));
+      addToast({
+        title: 'Project Restored',
+        description: `${restored.name} is active again.`,
+        variant: 'success',
+      });
+      return restored;
+    },
+    [user, addToast]
+  );
+
+  const deleteProject = useCallback(
+    async (projectId: string): Promise<void> => {
+      if (!user) {
+        throw new AppServiceError('PERMISSION_DENIED', 'Sign in to delete this project.');
+      }
+      await projectService.deleteProject(projectId, user.id);
+      setProjects((prev) => {
+        const next = prev.filter((p) => p.id !== projectId);
+        if (activeProjectId === projectId) {
+          setActiveProjectId((next.find((p) => !p.archivedAt) ?? next[0])?.id ?? '');
+        }
+        return next;
+      });
+      addToast({
+        title: 'Project Permanently Deleted',
+        description: 'Project record removed from Supabase.',
+        variant: 'warning',
+      });
+    },
+    [user, activeProjectId, addToast]
   );
 
   const addStagedFile = useCallback((projectId: string, file: StagedUploadFile) => {
@@ -290,7 +423,7 @@ export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ child
       );
       addToast({
         title: status === 'APPROVED_DEMO' ? 'Demo Patch Marked Approved' : 'Demo Patch Rejected',
-        description: 'Phase 01 demonstration only — original firmware files remain untouched.',
+        description: 'Demonstration only — original firmware files remain untouched.',
         variant: status === 'APPROVED_DEMO' ? 'success' : 'info',
       });
     },
@@ -346,19 +479,20 @@ export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ child
       };
 
       const lower = trimmed.toLowerCase();
+      const projLabel = activeProject?.name ?? 'No Active Project Selected';
       let replyText =
-        `[Phase 01 Demo Assistant — Context: ${activeProject.name} | Screen: ${activeScreen}] ` +
-        'Live Google Gemini reasoning connects via FastAPI in later phases. Based on demonstration evidence for this project, FND-001 (VERIFIED) and FND-002 (VERIFIED) are firmware-hardware mismatches, while FND-004 remains UNKNOWN because physical continuity and voltage ripple cannot be measured in software.';
+        `[Demo Assistant — Context: ${projLabel} | Screen: ${activeScreen}] ` +
+        'Live Google Gemini reasoning connects via FastAPI in later phases. Illustrative demo fixtures highlight FND-001 (VERIFIED) and FND-002 (VERIFIED), while physical continuity and voltage ripple stay UNKNOWN.';
 
       if (lower.includes('uart') || lower.includes('pa9') || lower.includes('tx')) {
         replyText =
-          '[Demo Response] FND-001 links Core/Src/usart_telemetry.c:24 (USART1 on PA9/PA10) against sensor_hub_revB.kicad_sch net USB_UART_TX, which connects CP2102 TXD to PA9 and PA2. Either align firmware to USART2 (PA2/PA3) and fix TX↔RX crossover, or update the schematic netlist.';
+          '[Demo Response] FND-001 links Core/Src/usart_telemetry.c:24 (USART1 on PA9/PA10) against sensor_hub_revB.kicad_sch net USB_UART_TX, which connects CP2102 TXD to PA9 and PA2.';
       } else if (lower.includes('i2c') || lower.includes('pull') || lower.includes('bme280')) {
         replyText =
-          '[Demo Response] FND-002 flags two issues on I2C1 (PB6/PB7): __HAL_RCC_I2C1_CLK_ENABLE() is missing in HAL_I2C_MspInit, and the schematic omits external 2.2kΩ–4.7kΩ pull-ups required for 400 kHz Fast Mode (see Clarification CLR-002).';
+          '[Demo Response] FND-002 flags missing __HAL_RCC_I2C1_CLK_ENABLE() in HAL_I2C_MspInit and missing external 2.2kΩ–4.7kΩ pull-ups for 400 kHz Fast Mode.';
       } else if (lower.includes('voltage') || lower.includes('continuity') || lower.includes('multimeter')) {
         replyText =
-          '[Demo Response — Software-Only Boundary] SemiconAI never claims to measure physical voltage, current, continuity, or solder joint integrity. Those checks remain UNKNOWN until verified on a physical bench.';
+          '[Demo Response — Software-Only Boundary] SemiconAI never claims to measure physical voltage, current, continuity, or solder joint integrity.';
       }
 
       const botMsg: AssistantMessage = {
@@ -375,12 +509,10 @@ export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       setAssistantMessages((prev) => [...prev, userMsg, botMsg]);
     },
-    [activeProject.name]
+    [activeProject?.name]
   );
 
   const resetDemoState = useCallback(() => {
-    setProjects(DEMO_PROJECTS);
-    setActiveProjectId(DEMO_PROJECTS[0].id);
     setConnections(DEMO_CONNECTIONS);
     setClarifications(DEMO_CLARIFICATIONS);
     setCorrections(DEMO_CORRECTIONS);
@@ -388,8 +520,8 @@ export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setActivities(DEMO_ACTIVITIES);
     setStagedUploads({});
     addToast({
-      title: 'Demonstration State Reset',
-      description: 'Restored initial Phase 01 SemiconAI demo dataset.',
+      title: 'Demonstration Fixtures Reset',
+      description: 'Restored local Phase 01 illustrative engineering fixtures (Supabase projects untouched).',
       variant: 'info',
     });
   }, [addToast]);
@@ -408,11 +540,19 @@ export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ child
     commandOpen,
     setCommandOpen,
     projects,
+    projectsLoading,
+    projectsError,
+    refreshProjects,
     activeProjectId,
     setActiveProjectId,
     activeProject,
     mcuProfiles: APPROVED_MCU_PROFILES,
     activeMcu,
+    createProject,
+    renameProject,
+    archiveProject,
+    restoreProject,
+    deleteProject,
     firmwareArtifacts: DEMO_FIRMWARE_ARTIFACTS,
     schematics: DEMO_SCHEMATICS,
     hardwareImages,
@@ -425,7 +565,6 @@ export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ child
     verificationHistory: DEMO_VERIFICATION_HISTORY,
     activities,
     stagedUploads,
-    createProject,
     addStagedFile,
     removeStagedFile,
     addConnection,

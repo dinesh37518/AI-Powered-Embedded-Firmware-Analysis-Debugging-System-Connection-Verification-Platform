@@ -124,6 +124,10 @@ const PROJECT_STATUS_META: Record<ProjectStatus, { label: string; classes: strin
     label: 'Draft Setup',
     classes: 'bg-slate-500/15 text-txt-secondary border-slate-400/30',
   },
+  ARCHIVED: {
+    label: 'Archived',
+    classes: 'bg-slate-600/20 text-txt-muted border-slate-500/35',
+  },
 };
 
 export const ProjectStatusBadge: React.FC<{ status: ProjectStatus }> = ({ status }) => {

@@ -61,7 +61,9 @@ export const AiAssistantDrawer: React.FC = () => {
 
       <div className="border-b border-border-subtle bg-canvas/70 px-4 py-2.5 text-[11px]">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate font-medium text-txt-primary">{activeProject.name}</span>
+          <span className="truncate font-medium text-txt-primary">
+            {activeProject?.name ?? 'No Active Project Selected'}
+          </span>
           <span className="shrink-0 rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] text-accent-cyan">
             {activeMcu.partNumber}
           </span>

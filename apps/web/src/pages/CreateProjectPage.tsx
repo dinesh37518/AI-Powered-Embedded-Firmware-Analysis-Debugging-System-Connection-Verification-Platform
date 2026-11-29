@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Cpu, ShieldCheck } from 'lucide-re
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
-import { DemoNoticeBanner } from '@/components/ui/Badges';
+import { AppServiceError } from '@/auth/authErrors';
 import { useSemiconStore } from '@/state/SemiconStore';
 import type { FirmwareFramework } from '@/types/semiconai';
 
@@ -23,7 +23,7 @@ export const CreateProjectPage: React.FC = () => {
   const [step, setStep] = useState(1);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [author, setAuthor] = useState('Dineshkumar M');
+  const [projectDomain, setProjectDomain] = useState('Embedded Firmware ↔ Hardware');
   const [framework, setFramework] = useState<FirmwareFramework>('STM32 HAL / Cube');
   const [mcuId, setMcuId] = useState(mcuProfiles[0].id);
   const [boardName, setBoardName] = useState('Custom Prototype Carrier v1.0');
@@ -33,6 +33,7 @@ export const CreateProjectPage: React.FC = () => {
   const [includePhotos, setIncludePhotos] = useState(false);
   const [softwareOnlyAccepted, setSoftwareOnlyAccepted] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const selectedMcu = mcuProfiles.find((m) => m.id === mcuId) ?? mcuProfiles[0];
 
@@ -59,17 +60,29 @@ export const CreateProjectPage: React.FC = () => {
     setStep((s) => Math.min(5, s + 1));
   };
 
-  const handleCreate = () => {
-    const created = createProject({
-      name: name.trim(),
-      description: description.trim(),
-      author: author.trim() || 'Engineer',
-      framework,
-      mcuId,
-      boardName: boardName.trim(),
-      nominalRailV,
-    });
-    navigate(`/projects/${created.id}`);
+  const handleCreate = async () => {
+    setErrorMsg('');
+    setSubmitting(true);
+    try {
+      const created = await createProject({
+        name: name.trim(),
+        description: description.trim(),
+        projectDomain: projectDomain.trim() || 'Embedded Firmware ↔ Hardware',
+        framework,
+        mcuId,
+        boardName: boardName.trim(),
+        nominalRailV,
+      });
+      navigate(`/projects/${created.id}`);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof AppServiceError
+          ? err.userMessage
+          : 'Unable to save project to Supabase. Please retry.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -83,13 +96,13 @@ export const CreateProjectPage: React.FC = () => {
       />
 
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-txt-primary">Create Verification Project</h1>
+        <h1 className="text-xl font-bold tracking-tight text-txt-primary">
+          Create Verification Project
+        </h1>
         <p className="mt-0.5 text-xs text-txt-secondary">
-          5-step guided setup targeting curated silicon profiles (all entered details preserved across steps)
+          Persist a new private workspace in Supabase targeting one of the 6 supported initial silicon profiles
         </p>
       </div>
-
-      <DemoNoticeBanner description="Creating a project stores state locally for this Phase 01 UI session. Supabase persistence connects in later phases." />
 
       {/* Guided Stepper Bar */}
       <div className="grid gap-2 sm:grid-cols-5">
@@ -166,13 +179,13 @@ export const CreateProjectPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label htmlFor="proj-author" className="block text-xs font-medium text-txt-primary">
-                  Engineer / Lead Author
+                <label htmlFor="proj-domain" className="block text-xs font-medium text-txt-primary">
+                  System Domain
                 </label>
                 <input
-                  id="proj-author"
-                  value={author}
-                  onChange={(e) => setAuthor(e.target.value)}
+                  id="proj-domain"
+                  value={projectDomain}
+                  onChange={(e) => setProjectDomain(e.target.value)}
                   className="semicon-input mt-1.5 h-10 text-sm"
                 />
               </div>
@@ -197,36 +210,41 @@ export const CreateProjectPage: React.FC = () => {
           )}
 
           {step === 2 && (
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {mcuProfiles.map((m) => {
-                const selected = m.id === mcuId;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setMcuId(m.id)}
-                    className={`rounded-xl border p-4 text-left transition-all duration-150 ${
-                      selected
-                        ? 'border-cyan-400 bg-accent-blue/16 shadow-accent'
-                        : 'border-border-subtle bg-canvas/55 hover:border-border-strong hover:bg-surface-elevated/70'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-sm font-bold text-txt-primary">
-                        {m.partNumber}
-                      </span>
-                      <Cpu className={`h-4 w-4 ${selected ? 'text-accent-cyan' : 'text-txt-muted'}`} />
-                    </div>
-                    <p className="mt-1 text-xs text-txt-secondary">{m.manufacturer}</p>
-                    <p className="mt-2 font-mono text-[11px] text-txt-muted">
-                      {m.architecture} • {m.packageType} • {m.coreClockMhz} MHz
-                    </p>
-                    <p className="mt-1.5 font-mono text-[11px] text-accent-cyan">
-                      {m.nominalVoltageV}
-                    </p>
-                  </button>
-                );
-              })}
+            <div className="space-y-3">
+              <p className="text-xs text-txt-secondary">
+                Select one of the 6 currently supported initial target devices (extensible in later phases):
+              </p>
+              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {mcuProfiles.map((m) => {
+                  const selected = m.id === mcuId;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setMcuId(m.id)}
+                      className={`rounded-xl border p-4 text-left transition-all duration-150 ${
+                        selected
+                          ? 'border-cyan-400 bg-accent-blue/16 shadow-accent'
+                          : 'border-border-subtle bg-canvas/55 hover:border-border-strong hover:bg-surface-elevated/70'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-sm font-bold text-txt-primary">
+                          {m.partNumber}
+                        </span>
+                        <Cpu className={`h-4 w-4 ${selected ? 'text-accent-cyan' : 'text-txt-muted'}`} />
+                      </div>
+                      <p className="mt-1 text-xs text-txt-secondary">{m.manufacturer}</p>
+                      <p className="mt-2 font-mono text-[11px] text-txt-muted">
+                        {m.architecture} • {m.packageType} • {m.coreClockMhz} MHz
+                      </p>
+                      <p className="mt-1.5 font-mono text-[11px] text-accent-cyan">
+                        {m.nominalVoltageV}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
 
@@ -347,8 +365,10 @@ export const CreateProjectPage: React.FC = () => {
                   </span>
                 </div>
                 <div>
-                  <span className="text-txt-muted">Framework:</span>{' '}
-                  <span className="font-medium text-txt-primary">{framework}</span>
+                  <span className="text-txt-muted">Domain / Framework:</span>{' '}
+                  <span className="font-medium text-txt-primary">
+                    {projectDomain} • {framework}
+                  </span>
                 </div>
               </div>
               <p className="border-t border-border-subtle pt-2.5 text-txt-secondary">{description}</p>
@@ -358,7 +378,7 @@ export const CreateProjectPage: React.FC = () => {
           <div className="flex items-center justify-between border-t border-border-subtle pt-4">
             <Button
               variant="secondary"
-              disabled={step === 1}
+              disabled={step === 1 || submitting}
               onClick={() => {
                 setErrorMsg('');
                 setStep((s) => Math.max(1, s - 1));
@@ -375,7 +395,9 @@ export const CreateProjectPage: React.FC = () => {
             ) : (
               <Button
                 variant="cyan"
-                onClick={handleCreate}
+                loading={submitting}
+                disabled={submitting}
+                onClick={() => void handleCreate()}
                 icon={<CheckCircle2 className="h-4 w-4" />}
               >
                 Confirm &amp; Create Project
