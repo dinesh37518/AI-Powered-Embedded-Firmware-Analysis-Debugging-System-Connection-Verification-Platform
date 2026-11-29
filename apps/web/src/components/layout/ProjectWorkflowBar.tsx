@@ -21,7 +21,7 @@ export const ProjectWorkflowBar: React.FC = () => {
   ];
 
   return (
-    <div className="mb-4 overflow-x-auto rounded-xl border border-border-subtle bg-surface p-1.5 no-print">
+    <div className="mb-4 overflow-x-auto rounded-xl border border-border-subtle bg-surface p-1.5 shadow-panel no-print">
       <div className="flex min-w-max items-center gap-1">
         {stages.map((s) => (
           <NavLink
@@ -30,14 +30,14 @@ export const ProjectWorkflowBar: React.FC = () => {
             end
             className={({ isActive }) =>
               cn(
-                'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors',
+                'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all duration-150',
                 isActive
-                  ? 'bg-accent-blue text-white shadow-sm'
-                  : 'text-txt-secondary hover:bg-surface-elevated hover:text-txt-primary'
+                  ? 'border border-cyan-400/35 bg-accent-blue text-white shadow-cta'
+                  : 'border border-transparent text-txt-secondary hover:bg-surface-elevated hover:text-txt-primary'
               )
             }
           >
-            <span className="font-mono text-[10px] opacity-75">{String(s.step).padStart(2, '0')}</span>
+            <span className="font-mono text-[10px] opacity-80">{String(s.step).padStart(2, '0')}</span>
             <span>{s.label}</span>
           </NavLink>
         ))}

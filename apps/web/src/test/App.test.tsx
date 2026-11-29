@@ -22,7 +22,7 @@ describe('SemiconAI Phase 01 UI Foundation', () => {
     expect(
       screen.getByText(/verify whether the firmware and hardware agree/i)
     ).toBeInTheDocument();
-    expect(screen.getByText(/Phase 01 Demonstration Data/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Phase 01 Demonstration Data/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Gemini Backend Not Connected/i)).toBeInTheDocument();
   });
 
@@ -181,5 +181,16 @@ describe('SemiconAI Phase 01 UI Foundation', () => {
     expect(
       screen.getByText(/SemiconAI never claims to measure physical voltage/i)
     ).toBeInTheDocument();
+  });
+
+  it('supports Dashboard primary CTAs, MCU pin subset diagram, and Ctrl+K command palette', () => {
+    renderAtRoute('/');
+    expect(screen.getAllByRole('button', { name: /Start New Analysis/i }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: /Open Projects/i }).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /Ask About FND-001/i }));
+    expect(screen.getAllByText(/Core\/Src\/usart_telemetry.c:24/i).length).toBeGreaterThan(0);
+
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    expect(screen.getByRole('dialog', { name: /Global Command & Search/i })).toBeInTheDocument();
   });
 });

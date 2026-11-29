@@ -25,6 +25,7 @@ export const CommandPaletteModal: React.FC = () => {
     activeProject,
   } = useSemiconStore();
   const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -53,6 +54,7 @@ export const CommandPaletteModal: React.FC = () => {
       { id: 'sc-12', group: 'Screens', title: 'Correction Studio', subtitle: 'Side-by-side Monaco diff', route: '/workspace/corrections' },
       { id: 'sc-13', group: 'Screens', title: 'Verification Centre', subtitle: 'Checks & history', route: '/workspace/verification' },
       { id: 'sc-14', group: 'Screens', title: 'Engineering Reports', subtitle: 'CSV & print/PDF export', route: '/workspace/reports' },
+      { id: 'sc-15', group: 'Screens', title: 'Workspace Settings', subtitle: 'Appearance & integration readiness', route: '/settings' },
     ];
 
     const projItems: SearchResult[] = projects.map((p) => ({
@@ -94,21 +96,44 @@ export const CommandPaletteModal: React.FC = () => {
       .slice(0, 16);
   }, [query, projects, mcuProfiles, findings, activeProject.id]);
 
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query, commandOpen]);
+
+  const selectResult = (item: SearchResult) => {
+    if (item.onSelectProjectId) setActiveProjectId(item.onSelectProjectId);
+    setCommandOpen(false);
+    setQuery('');
+    navigate(item.route);
+  };
+
   return (
     <Modal
       open={commandOpen}
       onClose={() => setCommandOpen(false)}
       title="Global Command & Search"
-      subtitle="Jump to any screen, project, MCU profile, or engineering finding"
+      subtitle="Jump directly to any screen, project, MCU profile, or engineering finding"
       maxWidthClass="max-w-2xl"
     >
       <div className="space-y-3">
-        <div className="flex items-center gap-2 rounded-lg border border-border-strong bg-canvas px-3 py-2">
+        <div className="flex items-center gap-2 rounded-lg border border-border-strong bg-canvas px-3 py-2 focus-within:border-accent-cyan">
           <Search className="h-4 w-4 text-accent-cyan" />
           <input
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                setActiveIndex((i) => Math.min(results.length - 1, i + 1));
+              } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                setActiveIndex((i) => Math.max(0, i - 1));
+              } else if (e.key === 'Enter' && results[activeIndex]) {
+                e.preventDefault();
+                selectResult(results[activeIndex]);
+              }
+            }}
             placeholder="Type e.g. 'Evidence Graph', 'STM32F401RE', 'PA9', 'FND-001'..."
             className="w-full bg-transparent text-sm text-txt-primary placeholder:text-txt-muted focus:outline-none"
           />
@@ -120,39 +145,47 @@ export const CommandPaletteModal: React.FC = () => {
               No matching engineering targets found for &ldquo;{query}&rdquo;.
             </p>
           ) : (
-            results.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  if (item.onSelectProjectId) setActiveProjectId(item.onSelectProjectId);
-                  setCommandOpen(false);
-                  setQuery('');
-                  navigate(item.route);
-                }}
-                className="flex w-full items-center justify-between gap-3 rounded-lg border border-transparent px-3 py-2 text-left hover:border-border-subtle hover:bg-surface-elevated"
-              >
-                <div className="flex min-w-0 items-center gap-2.5">
-                  {item.group === 'MCUs' ? (
-                    <Cpu className="h-4 w-4 shrink-0 text-accent-cyan" />
-                  ) : item.group === 'Projects' ? (
-                    <FolderGit2 className="h-4 w-4 shrink-0 text-blue-400" />
-                  ) : item.group === 'Findings' ? (
-                    <FileWarning className="h-4 w-4 shrink-0 text-amber-400" />
-                  ) : (
-                    <ArrowRight className="h-4 w-4 shrink-0 text-txt-secondary" />
-                  )}
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-txt-primary">{item.title}</p>
-                    <p className="truncate text-[11px] text-txt-secondary">{item.subtitle}</p>
+            results.map((item, idx) => {
+              const highlighted = idx === activeIndex;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onClick={() => selectResult(item)}
+                  className={`flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left transition-colors ${
+                    highlighted
+                      ? 'border-cyan-400/50 bg-accent-blue/16'
+                      : 'border-transparent hover:bg-surface-elevated'
+                  }`}
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    {item.group === 'MCUs' ? (
+                      <Cpu className="h-4 w-4 shrink-0 text-accent-cyan" />
+                    ) : item.group === 'Projects' ? (
+                      <FolderGit2 className="h-4 w-4 shrink-0 text-blue-400" />
+                    ) : item.group === 'Findings' ? (
+                      <FileWarning className="h-4 w-4 shrink-0 text-amber-400" />
+                    ) : (
+                      <ArrowRight className="h-4 w-4 shrink-0 text-txt-secondary" />
+                    )}
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-medium text-txt-primary">{item.title}</p>
+                      <p className="truncate text-[11px] text-txt-secondary">{item.subtitle}</p>
+                    </div>
                   </div>
-                </div>
-                <span className="shrink-0 rounded bg-surface-elevated px-2 py-0.5 text-[10px] font-medium text-txt-muted">
-                  {item.group}
-                </span>
-              </button>
-            ))
+                  <span className="shrink-0 rounded border border-border-subtle bg-surface-elevated px-2 py-0.5 text-[10px] font-medium text-txt-secondary">
+                    {item.group}
+                  </span>
+                </button>
+              );
+            })
           )}
+        </div>
+
+        <div className="flex items-center justify-between border-t border-border-subtle pt-2.5 text-[11px] text-txt-muted font-mono">
+          <span>↑↓ Navigate • ↵ Open • Esc Close</span>
+          <span>{results.length} matches</span>
         </div>
       </div>
     </Modal>

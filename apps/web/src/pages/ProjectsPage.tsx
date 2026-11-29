@@ -57,9 +57,9 @@ export const ProjectsPage: React.FC = () => {
     },
     {
       key: 'mcu',
-      header: 'Target MCU',
+      header: 'Target Silicon',
       render: (p) => (
-        <span className="inline-flex items-center gap-1.5 rounded bg-blue-500/15 px-2 py-0.5 font-mono text-xs text-blue-300">
+        <span className="inline-flex items-center gap-1.5 rounded border border-blue-400/30 bg-accent-blue/15 px-2 py-0.5 font-mono text-xs text-blue-300">
           <Cpu className="h-3 w-3" />
           {p.mcuId.toUpperCase()}
         </span>
@@ -92,7 +92,7 @@ export const ProjectsPage: React.FC = () => {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-txt-primary">My Engineering Projects</h1>
+          <h1 className="text-xl font-bold tracking-tight text-txt-primary">My Engineering Projects</h1>
           <p className="mt-0.5 text-xs text-txt-secondary">
             Manage embedded firmware &amp; hardware verification workspaces
           </p>
@@ -108,16 +108,16 @@ export const ProjectsPage: React.FC = () => {
 
       <DemoNoticeBanner description="Projects below include Phase 01 demonstration baselines plus any projects you create locally during this browser session." />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-3.5 shadow-panel">
         <div className="flex flex-1 flex-wrap items-center gap-2.5">
           <div className="relative min-w-[220px] flex-1 max-w-sm">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-txt-muted" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-accent-cyan" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by project name, MCU, board..."
               aria-label="Search projects"
-              className="h-9 w-full rounded-lg border border-border-subtle bg-canvas pl-8 pr-3 text-xs text-txt-primary placeholder:text-txt-muted focus:border-accent-cyan focus:outline-none"
+              className="semicon-input pl-8"
             />
           </div>
 
@@ -125,7 +125,7 @@ export const ProjectsPage: React.FC = () => {
             aria-label="Filter projects by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'ALL' | ProjectStatus)}
-            className="h-9 rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-txt-primary focus:border-accent-cyan focus:outline-none"
+            className="semicon-select"
           >
             <option value="ALL">All Statuses</option>
             <option value="ISSUES_DETECTED">Issues Detected</option>
@@ -138,7 +138,7 @@ export const ProjectsPage: React.FC = () => {
             aria-label="Sort projects"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as 'modified' | 'name' | 'mcu')}
-            className="h-9 rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-txt-primary focus:border-accent-cyan focus:outline-none"
+            className="semicon-select"
           >
             <option value="modified">Sort: Last Modified</option>
             <option value="name">Sort: Project Name</option>
@@ -146,13 +146,15 @@ export const ProjectsPage: React.FC = () => {
           </select>
         </div>
 
-        <div className="flex items-center gap-1 rounded-lg border border-border-subtle bg-surface-elevated p-1">
+        <div className="flex items-center gap-1 rounded-lg border border-border-subtle bg-canvas p-1">
           <button
             type="button"
             onClick={() => setViewMode('grid')}
             aria-label="Grid view"
-            className={`rounded-md p-1.5 ${
-              viewMode === 'grid' ? 'bg-accent-blue text-white' : 'text-txt-secondary hover:text-txt-primary'
+            className={`rounded-md p-1.5 transition-colors ${
+              viewMode === 'grid'
+                ? 'bg-accent-blue text-white shadow-cta'
+                : 'text-txt-secondary hover:text-txt-primary'
             }`}
           >
             <Grid3x3 className="h-4 w-4" />
@@ -161,8 +163,10 @@ export const ProjectsPage: React.FC = () => {
             type="button"
             onClick={() => setViewMode('list')}
             aria-label="List view"
-            className={`rounded-md p-1.5 ${
-              viewMode === 'list' ? 'bg-accent-blue text-white' : 'text-txt-secondary hover:text-txt-primary'
+            className={`rounded-md p-1.5 transition-colors ${
+              viewMode === 'list'
+                ? 'bg-accent-blue text-white shadow-cta'
+                : 'text-txt-secondary hover:text-txt-primary'
             }`}
           >
             <List className="h-4 w-4" />
@@ -185,21 +189,26 @@ export const ProjectsPage: React.FC = () => {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((proj) => (
-            <Card key={proj.id} className="flex flex-col justify-between hover:border-border-strong transition-colors">
-              <CardContent className="p-5 flex-1 flex flex-col justify-between">
+            <Card
+              key={proj.id}
+              className="flex flex-col justify-between transition-all duration-150 hover:border-cyan-400/45 hover:bg-surface-elevated/40"
+            >
+              <CardContent className="flex flex-1 flex-col justify-between p-5">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded bg-blue-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-blue-300">
+                    <span className="inline-flex items-center gap-1.5 rounded border border-blue-400/30 bg-accent-blue/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-blue-300">
                       <Cpu className="h-3 w-3" />
                       {proj.mcuId.toUpperCase()}
                     </span>
                     <ProjectStatusBadge status={proj.status} />
                   </div>
-                  <h2 className="mt-3 text-base font-semibold text-txt-primary">{proj.name}</h2>
-                  <p className="mt-1 text-xs text-txt-secondary leading-relaxed">
+                  <h2 className="mt-3 text-base font-semibold tracking-tight text-txt-primary">
+                    {proj.name}
+                  </h2>
+                  <p className="mt-1 text-xs leading-relaxed text-txt-secondary">
                     {proj.description}
                   </p>
-                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-border-subtle bg-surface-elevated/60 p-2.5 text-[11px]">
+                  <div className="mt-3.5 grid grid-cols-2 gap-2 rounded-xl border border-border-subtle bg-canvas/65 p-3 text-[11px]">
                     <div>
                       <span className="text-txt-muted">Board / Target</span>
                       <p className="truncate font-medium text-txt-primary">{proj.boardName}</p>
@@ -208,6 +217,17 @@ export const ProjectsPage: React.FC = () => {
                       <span className="text-txt-muted">Framework</span>
                       <p className="truncate font-medium text-txt-primary">{proj.framework}</p>
                     </div>
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5 font-mono text-[10px] text-txt-secondary">
+                    <span className="rounded border border-border-subtle bg-surface-elevated px-2 py-0.5">
+                      FW: {proj.artifactCounts.firmware}
+                    </span>
+                    <span className="rounded border border-border-subtle bg-surface-elevated px-2 py-0.5">
+                      SCH: {proj.artifactCounts.schematics}
+                    </span>
+                    <span className="rounded border border-border-subtle bg-surface-elevated px-2 py-0.5">
+                      IMG: {proj.artifactCounts.photos}
+                    </span>
                   </div>
                 </div>
 

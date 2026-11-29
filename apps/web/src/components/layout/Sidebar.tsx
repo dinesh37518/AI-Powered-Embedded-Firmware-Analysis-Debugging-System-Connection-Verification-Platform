@@ -33,13 +33,13 @@ interface NavEntry {
 
 export const SemiconLogo: React.FC<{ collapsed?: boolean }> = ({ collapsed }) => (
   <div className="flex items-center gap-2.5">
-    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-cyan-400/35 bg-gradient-to-br from-blue-600/30 to-cyan-500/20 shadow-accent">
+    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-cyan-400/40 bg-gradient-to-br from-[#1769E0]/35 to-[#00D5FF]/15 shadow-accent">
       <svg
         viewBox="0 0 24 24"
         className="h-5 w-5 text-accent-cyan"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.8"
+        strokeWidth="1.75"
         aria-hidden="true"
       >
         <rect x="6" y="6" width="12" height="12" rx="2" />
@@ -51,11 +51,11 @@ export const SemiconLogo: React.FC<{ collapsed?: boolean }> = ({ collapsed }) =>
       <div className="min-w-0">
         <div className="flex items-center gap-1.5">
           <span className="text-sm font-bold tracking-tight text-txt-primary">SemiconAI</span>
-          <span className="rounded bg-cyan-500/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-accent-cyan">
-            P01 Demo
+          <span className="rounded border border-cyan-400/30 bg-cyan-500/12 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-accent-cyan">
+            EDA Studio
           </span>
         </div>
-        <p className="truncate text-[10px] text-txt-muted">Firmware ↔ Hardware Verifier</p>
+        <p className="truncate text-[10px] text-txt-secondary">Firmware ↔ Hardware Verifier</p>
       </div>
     )}
   </div>
@@ -68,6 +68,7 @@ export const Sidebar: React.FC = () => {
     mobileNavOpen,
     setMobileNavOpen,
     activeProject,
+    activeMcu,
     clarifications,
     findings,
   } = useSemiconStore();
@@ -110,9 +111,9 @@ export const Sidebar: React.FC = () => {
   ];
 
   const renderSection = (title: string, items: NavEntry[]) => (
-    <div className="space-y-1">
+    <div className="space-y-0.5">
       {!sidebarCollapsed && (
-        <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-txt-muted">
+        <p className="px-3 pb-1.5 pt-2.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-txt-muted">
           {title}
         </p>
       )}
@@ -125,25 +126,45 @@ export const Sidebar: React.FC = () => {
             to={item.to}
             onClick={() => setMobileNavOpen(false)}
             title={sidebarCollapsed ? item.label : undefined}
-            className={({ isActive }) =>
-              cn(
-                'flex items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan',
-                (item.to === '/' ? isExact : isActive)
-                  ? 'border border-blue-500/35 bg-accent-blue/15 text-accent-cyan'
-                  : 'border border-transparent text-txt-secondary hover:bg-surface-elevated hover:text-txt-primary',
+            className={({ isActive }) => {
+              const active = item.to === '/' ? isExact : isActive;
+              return cn(
+                'group relative flex items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan',
+                active
+                  ? 'bg-accent-blue/16 text-txt-primary shadow-[inset_2px_0_0_0_#00D5FF,inset_0_1px_0_0_rgba(242,247,255,0.05)]'
+                  : 'text-txt-secondary hover:bg-surface-elevated/75 hover:text-txt-primary',
                 sidebarCollapsed && 'justify-center px-2'
-              )
-            }
+              );
+            }}
           >
-            <span className="flex min-w-0 items-center gap-2.5">
-              <Icon className="h-4 w-4 shrink-0" />
-              {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
-            </span>
-            {!sidebarCollapsed && item.badge !== undefined && (
-              <span className="rounded-full bg-surface-elevated px-1.5 py-0.5 font-mono text-[10px] text-accent-cyan border border-border-subtle">
-                {item.badge}
-              </span>
-            )}
+            {({ isActive }) => {
+              const active = item.to === '/' ? isExact : isActive;
+              return (
+                <>
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <Icon
+                      className={cn(
+                        'h-4 w-4 shrink-0 transition-colors',
+                        active ? 'text-accent-cyan' : 'text-txt-secondary group-hover:text-txt-primary'
+                      )}
+                    />
+                    {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                  </span>
+                  {!sidebarCollapsed && item.badge !== undefined && (
+                    <span
+                      className={cn(
+                        'rounded-md border px-1.5 py-0.5 font-mono text-[10px] tabular-nums',
+                        active
+                          ? 'border-cyan-400/40 bg-cyan-500/15 text-accent-cyan'
+                          : 'border-border-subtle bg-canvas text-txt-secondary'
+                      )}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </>
+              );
+            }}
           </NavLink>
         );
       })}
@@ -158,7 +179,7 @@ export const Sidebar: React.FC = () => {
           type="button"
           onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
           aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="hidden lg:inline-flex rounded-md p-1.5 text-txt-secondary hover:bg-surface-elevated hover:text-txt-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+          className="hidden lg:inline-flex rounded-lg p-1.5 text-txt-secondary transition-colors hover:bg-surface-elevated hover:text-txt-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
         >
           {sidebarCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </button>
@@ -166,7 +187,7 @@ export const Sidebar: React.FC = () => {
           type="button"
           onClick={() => setMobileNavOpen(false)}
           aria-label="Close mobile menu"
-          className="lg:hidden rounded-md p-1.5 text-txt-secondary hover:bg-surface-elevated hover:text-txt-primary"
+          className="lg:hidden rounded-lg p-1.5 text-txt-secondary hover:bg-surface-elevated hover:text-txt-primary"
         >
           <X className="h-4 w-4" />
         </button>
@@ -174,8 +195,20 @@ export const Sidebar: React.FC = () => {
 
       <nav aria-label="Primary Navigation" className="flex-1 space-y-2 overflow-y-auto px-2.5 py-3">
         {renderSection('Platform', primaryNav)}
-        {renderSection('Project Workspace', workspaceNav)}
+        {renderSection('Engineering Workspace', workspaceNav)}
       </nav>
+
+      {!sidebarCollapsed && (
+        <div className="mx-2.5 mb-2 rounded-lg border border-border-subtle bg-canvas/70 px-3 py-2 text-[11px]">
+          <div className="flex items-center justify-between">
+            <span className="font-mono font-semibold text-accent-cyan">{activeMcu.partNumber}</span>
+            <span className="rounded bg-surface-elevated px-1.5 py-0.5 font-mono text-[10px] text-txt-secondary">
+              {activeProject.nominalRailV}
+            </span>
+          </div>
+          <p className="mt-1 truncate text-[10px] text-txt-muted">Software-Only Mode • Demo</p>
+        </div>
+      )}
 
       <div className="border-t border-border-subtle p-2.5">
         <NavLink
@@ -186,7 +219,7 @@ export const Sidebar: React.FC = () => {
             cn(
               'flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors',
               isActive
-                ? 'border border-blue-500/35 bg-accent-blue/15 text-accent-cyan'
+                ? 'bg-accent-blue/16 text-txt-primary shadow-[inset_2px_0_0_0_#00D5FF]'
                 : 'text-txt-secondary hover:bg-surface-elevated hover:text-txt-primary',
               sidebarCollapsed && 'justify-center px-2'
             )
@@ -203,8 +236,8 @@ export const Sidebar: React.FC = () => {
     <>
       <aside
         className={cn(
-          'hidden lg:block shrink-0 transition-all duration-200 no-print',
-          sidebarCollapsed ? 'w-[72px]' : 'w-[248px]'
+          'hidden lg:block shrink-0 transition-all duration-200 motion-reduce:transition-none no-print',
+          sidebarCollapsed ? 'w-[72px]' : 'w-[252px]'
         )}
       >
         {sidebarBody}
@@ -213,11 +246,11 @@ export const Sidebar: React.FC = () => {
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden no-print">
           <div
-            className="fixed inset-0 bg-black/70"
+            className="fixed inset-0 bg-[#040811]/75 backdrop-blur-sm"
             onClick={() => setMobileNavOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-[264px] max-w-[85vw]">{sidebarBody}</aside>
+          <aside className="relative z-10 w-[268px] max-w-[85vw]">{sidebarBody}</aside>
         </div>
       )}
     </>

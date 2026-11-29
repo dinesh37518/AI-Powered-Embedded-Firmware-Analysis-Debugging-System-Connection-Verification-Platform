@@ -83,9 +83,11 @@ export const ReportsPage: React.FC = () => {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-txt-primary">Engineering Verification Report</h1>
+          <h1 className="text-xl font-bold tracking-tight text-txt-primary">
+            Engineering Verification Report
+          </h1>
           <p className="mt-0.5 text-xs text-txt-secondary">
-            Audit-ready firmware ↔ hardware consistency report (Demonstration Data)
+            Technical firmware ↔ hardware audit report (Demonstration Data)
           </p>
         </div>
 
@@ -138,7 +140,7 @@ export const ReportsPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-amber-500/35">
           <CardHeader>
             <CardTitle>Software-Only Scope Disclaimer</CardTitle>
           </CardHeader>
@@ -159,7 +161,10 @@ export const ReportsPage: React.FC = () => {
         </CardHeader>
         <CardContent className="space-y-3 text-xs">
           {projFindings.map((f) => (
-            <div key={f.id} className="rounded-lg border border-border-subtle bg-surface-elevated/50 p-3.5 space-y-1.5">
+            <div
+              key={f.id}
+              className="rounded-xl border border-border-subtle bg-surface-elevated/55 p-3.5 space-y-1.5"
+            >
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono font-bold text-accent-cyan">{f.id}</span>
                 <SeverityBadge severity={f.severity} />
@@ -169,7 +174,7 @@ export const ReportsPage: React.FC = () => {
                 </span>
               </div>
               <p className="font-semibold text-txt-primary">{f.title}</p>
-              <p className="text-txt-secondary">{f.explanation}</p>
+              <p className="text-txt-secondary leading-relaxed">{f.explanation}</p>
             </div>
           ))}
         </CardContent>
@@ -184,7 +189,7 @@ export const ReportsPage: React.FC = () => {
             {projConns.map((c) => (
               <div
                 key={c.id}
-                className="flex items-center justify-between rounded border border-border-subtle bg-canvas p-2.5"
+                className="flex items-center justify-between gap-2 rounded-lg border border-border-subtle bg-canvas/70 p-2.5"
               >
                 <span className="font-mono text-txt-primary">
                   {c.mcuPin} → {c.externalComponent}.{c.externalPin} ({c.netName})
@@ -201,13 +206,13 @@ export const ReportsPage: React.FC = () => {
           </CardHeader>
           <CardContent className="space-y-2.5 text-xs">
             {projCorrections.map((p) => (
-              <div key={p.id} className="rounded border border-border-subtle bg-canvas p-2.5">
+              <div key={p.id} className="rounded-lg border border-border-subtle bg-canvas/70 p-2.5">
                 <span className="font-mono text-accent-cyan">{p.id}</span> — {p.title}{' '}
                 <span className="text-txt-muted">({p.approvalStatus})</span>
               </div>
             ))}
             {projRuns.map((r) => (
-              <div key={r.id} className="rounded border border-border-subtle bg-surface-elevated p-2.5">
+              <div key={r.id} className="rounded-lg border border-border-subtle bg-surface-elevated p-2.5">
                 <strong>{r.revisionLabel}:</strong> {r.passedCount} passed, {r.failedCount} failed,{' '}
                 {r.suspectedCount} suspected, {r.unknownCount} unknown ({r.executedAt})
               </div>

@@ -37,9 +37,9 @@ export const SchematicsPage: React.FC = () => {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-txt-primary">Schematic Inspection</h1>
+          <h1 className="text-xl font-bold tracking-tight text-txt-primary">Schematic Inspection</h1>
           <p className="mt-0.5 text-xs text-txt-secondary">
-            Interactive schematic canvas with zoom, pan, component metadata, and netlist preview
+            Spacious EDA schematic canvas with zoom, drag-to-pan, component metadata, and netlist preview
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -91,14 +91,14 @@ export const SchematicsPage: React.FC = () => {
         <Card className="xl:col-span-8">
           <CardHeader>
             <CardTitle className="font-mono">{activeSchematic.fileName}</CardTitle>
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs text-accent-cyan">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle bg-canvas px-2 py-0.5 font-mono text-xs text-accent-cyan">
               <Maximize2 className="h-3.5 w-3.5" />
               {Math.round(zoom * 100)}%
             </span>
           </CardHeader>
           <CardContent className="p-3">
             <div
-              className="relative h-[430px] overflow-hidden rounded-lg border border-border-subtle bg-[#050912] cursor-grab active:cursor-grabbing select-none"
+              className="relative h-[470px] overflow-hidden rounded-xl border border-border-subtle bg-[#050A14] cursor-grab active:cursor-grabbing select-none"
               onMouseDown={(e) => {
                 setDragging(true);
                 setDragOrigin({ x: e.clientX - pan.x, y: e.clientY - pan.y });
@@ -120,14 +120,13 @@ export const SchematicsPage: React.FC = () => {
               >
                 <defs>
                   <pattern id="sch-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#122038" strokeWidth="0.7" />
+                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#152640" strokeWidth="0.7" />
                   </pattern>
                 </defs>
                 <rect width="620" height="340" fill="url(#sch-grid)" />
 
-                {/* Schematic wires */}
                 <path d="M 250 105 L 375 82" stroke="#EF4444" strokeWidth="2" />
-                <path d="M 250 128 L 375 106" stroke="#3B82F6" strokeWidth="2" />
+                <path d="M 250 128 L 375 106" stroke="#1769E0" strokeWidth="2" />
                 <path d="M 250 205 L 375 202" stroke="#F59E0B" strokeWidth="2" />
                 <path d="M 250 225 L 375 224" stroke="#F59E0B" strokeWidth="2" />
 
@@ -157,14 +156,14 @@ export const SchematicsPage: React.FC = () => {
                         width={comp.width}
                         height={comp.height}
                         rx="6"
-                        fill="#0B1221"
-                        stroke={isSelected ? '#00D1FF' : '#3B82F6'}
-                        strokeWidth={isSelected ? 2.2 : 1.3}
+                        fill="#101D32"
+                        stroke={isSelected ? '#00D5FF' : '#1769E0'}
+                        strokeWidth={isSelected ? 2.2 : 1.4}
                       />
                       <text
                         x={comp.x + 10}
                         y={comp.y + 20}
-                        fill="#00D1FF"
+                        fill="#00D5FF"
                         fontSize="11"
                         fontWeight="bold"
                         fontFamily="monospace"
@@ -176,7 +175,7 @@ export const SchematicsPage: React.FC = () => {
                           key={`${comp.designator}-${p.pinNumber}`}
                           x={comp.x + 12}
                           y={comp.y + 42 + idx * 24}
-                          fill="#CBD5E1"
+                          fill="#F2F7FF"
                           fontSize="10"
                           fontFamily="monospace"
                         >
@@ -197,12 +196,12 @@ export const SchematicsPage: React.FC = () => {
               <CardTitle>Component &amp; Net Inspector</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-xs">
-              <div className="rounded-lg border border-border-subtle bg-surface-elevated p-3">
+              <div className="rounded-xl border border-border-subtle bg-surface-elevated p-3">
                 <p className="font-mono font-bold text-accent-cyan">
                   {selectedComp.designator} — {selectedComp.partName}
                 </p>
                 <p className="mt-1 text-txt-secondary">
-                  Nominal Rail: <span className="text-txt-primary">{selectedComp.nominalRailV}</span>
+                  Nominal Rail: <span className="font-mono text-txt-primary">{selectedComp.nominalRailV}</span>
                 </p>
               </div>
 
@@ -213,7 +212,7 @@ export const SchematicsPage: React.FC = () => {
                 {selectedComp.pins.map((p) => (
                   <div
                     key={p.pinNumber}
-                    className="flex items-center justify-between rounded border border-border-subtle bg-canvas px-2.5 py-1.5 font-mono text-[11px]"
+                    className="flex items-center justify-between rounded-lg border border-border-subtle bg-canvas px-2.5 py-1.5 font-mono text-[11px]"
                   >
                     <span className="text-txt-primary">
                       #{p.pinNumber} {p.pinName}
@@ -230,7 +229,7 @@ export const SchematicsPage: React.FC = () => {
                 {activeSchematic.nets.map((net) => (
                   <div
                     key={net.id}
-                    className="flex items-center justify-between rounded border border-border-subtle bg-surface-elevated/60 px-2.5 py-1.5 text-[11px]"
+                    className="flex items-center justify-between rounded-lg border border-border-subtle bg-surface-elevated/60 px-2.5 py-1.5 text-[11px]"
                   >
                     <span className="font-mono text-txt-primary">{net.name}</span>
                     <EpistemicBadge state={net.state} />
@@ -248,7 +247,7 @@ export const SchematicsPage: React.FC = () => {
               {schFindings.map((f) => (
                 <div
                   key={f.id}
-                  className="rounded-lg border border-border-subtle bg-surface-elevated/60 p-2.5 space-y-1"
+                  className="rounded-xl border border-border-subtle bg-surface-elevated/60 p-3 space-y-1"
                 >
                   <div className="flex items-center gap-1.5">
                     <span className="font-mono font-semibold text-accent-cyan">{f.id}</span>

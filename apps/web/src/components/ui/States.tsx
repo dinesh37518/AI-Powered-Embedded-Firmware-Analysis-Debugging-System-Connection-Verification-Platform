@@ -9,12 +9,12 @@ export const EmptyState: React.FC<{
   onAction?: () => void;
   icon?: React.ReactNode;
 }> = ({ title, description, actionLabel, onAction, icon }) => (
-  <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border-strong bg-surface/60 px-6 py-12 text-center">
-    <div className="mb-3 rounded-xl border border-border-subtle bg-surface-elevated p-3 text-accent-cyan">
+  <div className="bg-eda-grid flex flex-col items-center justify-center rounded-xl border border-dashed border-border-strong bg-surface/65 px-6 py-12 text-center shadow-panel">
+    <div className="mb-3 rounded-xl border border-cyan-500/25 bg-surface-elevated p-3 text-accent-cyan">
       {icon ?? <FolderOpen className="h-6 w-6" />}
     </div>
     <h3 className="text-sm font-semibold text-txt-primary">{title}</h3>
-    <p className="mt-1 max-w-md text-xs leading-relaxed text-txt-secondary">{description}</p>
+    <p className="mt-1.5 max-w-md text-xs leading-relaxed text-txt-secondary">{description}</p>
     {actionLabel && onAction && (
       <Button variant="cyan" size="sm" className="mt-4" onClick={onAction}>
         {actionLabel}
@@ -28,7 +28,7 @@ export const LoadingState: React.FC<{ label?: string; lines?: number }> = ({
   lines = 3,
 }) => (
   <div
-    className="rounded-xl border border-border-subtle bg-surface p-5"
+    className="rounded-xl border border-border-subtle bg-surface p-5 shadow-panel"
     role="status"
     aria-label={label}
   >
@@ -54,11 +54,11 @@ export const ErrorState: React.FC<{
   onRetry?: () => void;
 }> = ({ title, message, onRetry }) => (
   <div
-    className="flex flex-col items-start gap-3 rounded-xl border border-red-500/40 bg-red-500/10 p-5"
+    className="flex flex-col items-start gap-3 rounded-xl border border-red-500/40 bg-red-500/10 p-5 shadow-panel"
     role="alert"
   >
     <div className="flex items-center gap-2 text-sm font-semibold text-red-300">
-      <AlertTriangle className="h-4 w-4" />
+      <AlertTriangle className="h-4 w-4 shrink-0" />
       <span>{title}</span>
     </div>
     <p className="text-xs leading-relaxed text-red-200/90">{message}</p>

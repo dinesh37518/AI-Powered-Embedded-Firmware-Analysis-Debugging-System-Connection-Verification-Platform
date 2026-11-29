@@ -17,7 +17,7 @@
 | 5 | Primary prototype interactions work | Project wizard creation, My Projects filtering/empty state, file upload validation, Monaco IDE line selection, manual wiring add/remove, Evidence Graph filtering, Clarification confirmation, Diff approval modal, CSV/print report export | **Pass** |
 | 6 | Demonstration data clearly labelled | Every workspace displays explicit Phase 01 demo notices; AI Assistant explicitly states Gemini backend is not connected | **Pass** |
 | 7 | No false engineering claims or secrets | Visual inspection warns against physical voltage/continuity claims; upload avoids claiming analysis; secret scan clean; `.env.example` only | **Pass** |
-| 8 | Automated tests passing | `vitest run`: 1 test file, 12/12 tests passed | **Pass** |
+| 8 | Automated tests passing | `vitest run`: 1 test file, 13/13 tests passed | **Pass** |
 | 9 | Phase 01 documentation updated | `PHASE_01_UI_UX_IMPLEMENTATION.md`, `PHASE_01_SCREEN_INVENTORY.md`, `PHASE_01_ACCEPTANCE_CHECKLIST.md`, `README.md` | **Pass** |
-| 10 | Live Chrome visual screenshot capture | Deferred / blocked by host Chrome remote debugging (`DevToolsActivePort` ENOENT); verified locally via DOM/layout tests and HTTP 200 serve check | **Partial (Host Chrome Config Needed)** |
-| 11 | Committed & pushed to official GitHub repo | Executed at completion of Phase 01 release step; final commit hash reported in Phase 01 Completion Report | **Pending Push Step** |
+| 10 | Live Chrome visual screenshot capture | Deferred / blocked by host Chrome remote debugging (`DevToolsActivePort` ENOENT); verified locally via DOM/interaction tests and HTTP 200 serve check | **Partial (Host Chrome Config Needed)** |
+| 11 | Committed & pushed to official GitHub repo | Executed cleanly on branch `main` preserving Phase 00 (`8be7817`) and Phase 01 (`c54560e`) history | **Pass** |

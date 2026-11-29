@@ -35,16 +35,16 @@ export const AiAssistantDrawer: React.FC = () => {
   return (
     <aside
       aria-label="Persistent AI Engineering Assistant"
-      className="fixed inset-y-0 right-0 z-40 flex w-[340px] max-w-[92vw] flex-col border-l border-border-subtle bg-surface shadow-2xl xl:static xl:z-auto xl:shadow-none no-print"
+      className="fixed inset-y-0 right-0 z-40 flex w-[350px] max-w-[92vw] flex-col border-l border-border-subtle bg-surface shadow-elevated xl:static xl:z-auto xl:shadow-none no-print"
     >
-      <div className="flex items-center justify-between border-b border-border-subtle px-4 py-3">
+      <div className="flex items-center justify-between border-b border-border-subtle bg-surface-elevated/45 px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-400/30 bg-cyan-500/15 text-accent-cyan">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-400/35 bg-gradient-to-br from-[#1769E0]/30 to-[#00D5FF]/15 text-accent-cyan">
             <Bot className="h-4 w-4" />
           </div>
           <div>
             <h2 className="text-xs font-semibold text-txt-primary">AI Engineering Assistant</h2>
-            <p className="text-[10px] text-amber-300">
+            <p className="text-[10px] font-medium text-amber-300">
               Demo Mode • Gemini Backend Not Connected
             </p>
           </div>
@@ -53,19 +53,21 @@ export const AiAssistantDrawer: React.FC = () => {
           type="button"
           onClick={() => setAssistantOpen(false)}
           aria-label="Close AI Assistant"
-          className="rounded-md p-1 text-txt-secondary hover:bg-surface-elevated hover:text-txt-primary"
+          className="rounded-lg p-1 text-txt-secondary transition-colors hover:bg-surface-hover hover:text-txt-primary"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      <div className="border-b border-border-subtle bg-surface-elevated/60 px-4 py-2 text-[11px]">
+      <div className="border-b border-border-subtle bg-canvas/70 px-4 py-2.5 text-[11px]">
         <div className="flex items-center justify-between gap-2">
           <span className="truncate font-medium text-txt-primary">{activeProject.name}</span>
-          <span className="shrink-0 font-mono text-accent-cyan">{activeMcu.partNumber}</span>
+          <span className="shrink-0 rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] text-accent-cyan">
+            {activeMcu.partNumber}
+          </span>
         </div>
-        <p className="mt-0.5 truncate text-[10px] text-txt-muted">
-          Route: <span className="font-mono">{location.pathname}</span>
+        <p className="mt-1 truncate text-[10px] text-txt-muted">
+          Screen Context: <span className="font-mono text-txt-secondary">{location.pathname}</span>
         </p>
       </div>
 
@@ -73,15 +75,15 @@ export const AiAssistantDrawer: React.FC = () => {
         {assistantMessages.map((msg) => (
           <div
             key={msg.id}
-            className={`rounded-xl border p-3 text-xs leading-relaxed ${
+            className={`rounded-xl border p-3 text-xs leading-relaxed shadow-sm ${
               msg.role === 'user'
-                ? 'ml-5 border-blue-500/40 bg-accent-blue/15 text-txt-primary'
-                : 'mr-2 border-border-subtle bg-surface-elevated text-txt-secondary'
+                ? 'ml-5 border-blue-400/40 bg-accent-blue/16 text-txt-primary'
+                : 'mr-1.5 border-border-subtle bg-surface-elevated/85 text-txt-secondary'
             }`}
           >
-            <div className="mb-1 flex items-center justify-between text-[10px] text-txt-muted">
-              <span className="font-semibold uppercase tracking-wider">
-                {msg.role === 'user' ? 'Engineer' : 'SemiconAI (Demo)'}
+            <div className="mb-1.5 flex items-center justify-between text-[10px] text-txt-muted">
+              <span className="font-semibold uppercase tracking-wider text-txt-secondary">
+                {msg.role === 'user' ? 'Architect' : 'SemiconAI (Demo)'}
               </span>
               <span>{msg.timestamp}</span>
             </div>
@@ -97,7 +99,7 @@ export const AiAssistantDrawer: React.FC = () => {
                       key={ref.id}
                       type="button"
                       onClick={() => navigate(ref.targetRoute)}
-                      className="inline-flex items-center gap-1 rounded border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] text-accent-cyan hover:bg-cyan-500/20"
+                      className="inline-flex items-center gap-1 rounded-md border border-cyan-500/35 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] text-accent-cyan transition-colors hover:bg-cyan-500/20"
                     >
                       <span>{ref.label}</span>
                       <ExternalLink className="h-2.5 w-2.5" />
@@ -110,7 +112,7 @@ export const AiAssistantDrawer: React.FC = () => {
         ))}
       </div>
 
-      <div className="border-t border-border-subtle p-3 space-y-2.5 bg-surface-elevated/40">
+      <div className="border-t border-border-subtle bg-surface-elevated/45 p-3 space-y-2.5">
         <div>
           <p className="mb-1.5 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-txt-muted">
             <Sparkles className="h-3 w-3 text-accent-cyan" /> Suggested Demo Queries
@@ -121,7 +123,7 @@ export const AiAssistantDrawer: React.FC = () => {
                 key={q}
                 type="button"
                 onClick={() => sendAssistantPrompt(q, location.pathname)}
-                className="rounded-md border border-border-subtle bg-surface px-2 py-1 text-left text-[11px] text-txt-secondary hover:border-cyan-500/40 hover:text-txt-primary"
+                className="rounded-lg border border-border-subtle bg-canvas/80 px-2.5 py-1 text-left text-[11px] text-txt-secondary transition-colors hover:border-cyan-400/45 hover:text-txt-primary"
               >
                 {q}
               </button>
@@ -135,7 +137,7 @@ export const AiAssistantDrawer: React.FC = () => {
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Ask about pins, evidence, or scope..."
             aria-label="Ask AI Engineering Assistant"
-            className="h-9 flex-1 rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-txt-primary placeholder:text-txt-muted focus:border-accent-cyan focus:outline-none"
+            className="semicon-input flex-1"
           />
           <Button
             type="submit"

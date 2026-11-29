@@ -60,9 +60,11 @@ export const VisualInspectionPage: React.FC = () => {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-txt-primary">Visual Hardware Inspection</h1>
+          <h1 className="text-xl font-bold tracking-tight text-txt-primary">
+            Visual Hardware Inspection
+          </h1>
           <p className="mt-0.5 text-xs text-txt-secondary">
-            Inspect board photographs, visible component labels, annotation overlays, and occlusion zones
+            High-clarity board photograph inspector, annotation overlays, and occlusion uncertainty tags
           </p>
         </div>
 
@@ -115,7 +117,7 @@ export const VisualInspectionPage: React.FC = () => {
       {/* Mandatory Honesty Banner */}
       <div
         role="note"
-        className="flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-100"
+        className="flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-100 shadow-panel"
       >
         <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
         <div>
@@ -140,13 +142,13 @@ export const VisualInspectionPage: React.FC = () => {
               <Camera className="h-4 w-4 text-accent-cyan" />
               {currentImg.fileName}
             </CardTitle>
-            <span className="font-mono text-xs text-txt-muted">
+            <span className="rounded-md border border-border-subtle bg-canvas px-2 py-0.5 font-mono text-xs text-accent-cyan">
               {currentImg.resolution} • {Math.round(zoom * 100)}%
             </span>
           </CardHeader>
           <CardContent className="p-3">
             <div
-              className="relative h-[430px] overflow-hidden rounded-lg border border-border-subtle bg-[#050912] cursor-grab active:cursor-grabbing select-none"
+              className="relative h-[460px] overflow-hidden rounded-xl border border-border-subtle bg-[#050A14] cursor-grab active:cursor-grabbing select-none"
               onMouseDown={(e) => {
                 setDragging(true);
                 setDragOrigin({ x: e.clientX - pan.x, y: e.clientY - pan.y });
@@ -173,31 +175,30 @@ export const VisualInspectionPage: React.FC = () => {
                   />
                 ) : (
                   <svg viewBox="0 0 800 500" className="h-full w-full">
-                    <rect width="800" height="500" fill="#070d19" />
-                    <rect x="96" y="80" width="304" height="340" rx="14" fill="#0f1d36" stroke="#3b82f6" strokeWidth="2" />
-                    <text x="248" y="130" textAnchor="middle" fill="#f1f5f9" fontSize="16" fontFamily="monospace">
+                    <rect width="800" height="500" fill="#070D19" />
+                    <rect x="96" y="80" width="304" height="340" rx="14" fill="#101D32" stroke="#1769E0" strokeWidth="2" />
+                    <text x="248" y="130" textAnchor="middle" fill="#F2F7FF" fontSize="16" fontFamily="monospace">
                       DEMO BOARD: NUCLEO-F401RE
                     </text>
-                    <rect x="190" y="180" width="110" height="110" rx="8" fill="#172440" stroke="#00d1ff" />
-                    <text x="245" y="240" textAnchor="middle" fill="#00d1ff" fontSize="12" fontFamily="monospace">
+                    <rect x="190" y="180" width="110" height="110" rx="8" fill="#152640" stroke="#00D5FF" />
+                    <text x="245" y="240" textAnchor="middle" fill="#00D5FF" fontSize="12" fontFamily="monospace">
                       STM32F401RE
                     </text>
-                    <rect x="496" y="100" width="208" height="130" rx="10" fill="#11223a" stroke="#10b981" />
-                    <text x="600" y="168" textAnchor="middle" fill="#a7f3d0" fontSize="13" fontFamily="monospace">
+                    <rect x="496" y="100" width="208" height="130" rx="10" fill="#11223a" stroke="#10B981" />
+                    <text x="600" y="168" textAnchor="middle" fill="#A7F3D0" fontSize="13" fontFamily="monospace">
                       BME280 Breakout
                     </text>
-                    <path d="M 380 205 C 430 190, 460 155, 496 155" stroke="#00d1ff" strokeWidth="3" fill="none" />
-                    <rect x="464" y="290" width="240" height="140" rx="10" fill="#1e1b2e" stroke="#94a3b8" strokeDasharray="6 4" />
-                    <text x="584" y="345" textAnchor="middle" fill="#cbd5e1" fontSize="13" fontFamily="monospace">
+                    <path d="M 380 205 C 430 190, 460 155, 496 155" stroke="#00D5FF" strokeWidth="3" fill="none" />
+                    <rect x="464" y="290" width="240" height="140" rx="10" fill="#1a1c2e" stroke="#8FA8C5" strokeDasharray="6 4" />
+                    <text x="584" y="345" textAnchor="middle" fill="#F2F7FF" fontSize="13" fontFamily="monospace">
                       Occluded Ribbon Cable
                     </text>
-                    <text x="584" y="370" textAnchor="middle" fill="#94a3b8" fontSize="11">
+                    <text x="584" y="370" textAnchor="middle" fill="#8FA8C5" fontSize="11">
                       Buzzer wire hidden near PA0–PA2
                     </text>
                   </svg>
                 )}
 
-                {/* Annotation Bounding Boxes */}
                 {currentImg.annotations.map((box) => {
                   const selected = box.id === activeBox?.id;
                   const borderColor =
@@ -216,11 +217,11 @@ export const VisualInspectionPage: React.FC = () => {
                         width: `${box.wPct}%`,
                         height: `${box.hPct}%`,
                       }}
-                      className={`absolute rounded border-2 text-left transition-all ${borderColor} ${
-                        selected ? 'ring-2 ring-accent-cyan' : 'opacity-80 hover:opacity-100'
+                      className={`absolute rounded-lg border-2 text-left transition-all ${borderColor} ${
+                        selected ? 'ring-2 ring-accent-cyan' : 'opacity-85 hover:opacity-100'
                       }`}
                     >
-                      <span className="inline-block rounded-br bg-canvas/90 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-txt-primary">
+                      <span className="inline-block rounded-br-md bg-canvas/95 px-2 py-0.5 font-mono text-[10px] font-semibold text-txt-primary">
                         {box.label}
                       </span>
                     </button>
@@ -242,17 +243,17 @@ export const VisualInspectionPage: React.FC = () => {
                   key={box.id}
                   type="button"
                   onClick={() => setSelectedBoxId(box.id)}
-                  className={`w-full rounded-lg border p-3 text-left transition-colors ${
+                  className={`w-full rounded-xl border p-3 text-left transition-all duration-150 ${
                     box.id === activeBox?.id
-                      ? 'border-cyan-400/60 bg-accent-blue/15'
-                      : 'border-border-subtle bg-surface-elevated/60 hover:border-border-strong'
+                      ? 'border-cyan-400/60 bg-accent-blue/16 shadow-accent'
+                      : 'border-border-subtle bg-canvas/55 hover:border-border-strong'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-txt-primary">{box.label}</span>
                     <EpistemicBadge state={box.state} />
                   </div>
-                  <p className="mt-1 text-txt-secondary">{box.observationText}</p>
+                  <p className="mt-1 text-txt-secondary leading-relaxed">{box.observationText}</p>
                 </button>
               ))}
             </CardContent>
@@ -263,8 +264,8 @@ export const VisualInspectionPage: React.FC = () => {
               <CardHeader>
                 <CardTitle>Selected Annotation Details</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-2 text-xs">
-                <div className="flex items-center justify-between">
+              <CardContent className="space-y-2.5 text-xs">
+                <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-txt-primary">{activeBox.componentName}</span>
                   <EpistemicBadge state={activeBox.state} />
                 </div>
@@ -273,9 +274,9 @@ export const VisualInspectionPage: React.FC = () => {
                     Suspected Pin: {activeBox.suspectedMcuPin}
                   </p>
                 )}
-                <p className="text-txt-secondary">{activeBox.observationText}</p>
+                <p className="leading-relaxed text-txt-secondary">{activeBox.observationText}</p>
                 {activeBox.occlusionNote && (
-                  <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-amber-200">
+                  <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-amber-200">
                     <strong>Uncertainty / Occlusion:</strong> {activeBox.occlusionNote}
                   </div>
                 )}

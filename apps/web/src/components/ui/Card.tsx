@@ -8,7 +8,7 @@ export const Card: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
 }) => (
   <div
     className={cn(
-      'rounded-xl border border-border-subtle bg-surface shadow-panel',
+      'rounded-xl border border-border-subtle bg-surface shadow-panel transition-colors duration-150',
       className
     )}
     {...rest}
@@ -24,7 +24,7 @@ export const CardHeader: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
 }) => (
   <div
     className={cn(
-      'flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-5 py-3.5',
+      'flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle/80 bg-surface-elevated/35 px-5 py-3.5 rounded-t-xl',
       className
     )}
     {...rest}

@@ -45,9 +45,11 @@ export const ClarificationPage: React.FC = () => {
       <ProjectWorkflowBar />
 
       <div>
-        <h1 className="text-xl font-bold text-txt-primary">AI Clarification Workspace</h1>
+        <h1 className="text-xl font-bold tracking-tight text-txt-primary">
+          AI Clarification Workspace
+        </h1>
         <p className="mt-0.5 text-xs text-txt-secondary">
-          Targeted human-in-the-loop questions generated when ambiguity blocks deterministic verification
+          Targeted human-in-the-loop engineering questions when missing or occluded evidence prevents certainty
         </p>
       </div>
 
@@ -68,10 +70,10 @@ export const ClarificationPage: React.FC = () => {
                     setSelectedId(q.id);
                     setSelectedOption(q.options[0] ?? '');
                   }}
-                  className={`w-full rounded-lg border p-3 text-left text-xs transition-colors ${
+                  className={`w-full rounded-xl border p-3 text-left text-xs transition-all duration-150 ${
                     q.id === activeQ?.id
-                      ? 'border-cyan-400/60 bg-accent-blue/15'
-                      : 'border-border-subtle bg-surface-elevated/60 hover:border-border-strong'
+                      ? 'border-cyan-400/60 bg-accent-blue/16 shadow-accent'
+                      : 'border-border-subtle bg-canvas/55 hover:border-border-strong'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -106,27 +108,27 @@ export const ClarificationPage: React.FC = () => {
                   <MessageSquareCode className="h-4 w-4 text-accent-cyan" />
                   <CardTitle>{activeQ.title}</CardTitle>
                 </div>
-                <span className="font-mono text-xs text-txt-muted">
+                <span className="rounded border border-border-subtle bg-canvas px-2 py-0.5 font-mono text-xs text-accent-cyan">
                   Finding: {activeQ.findingId}
                 </span>
               </CardHeader>
               <CardContent className="space-y-4 text-xs">
-                <div className="rounded-lg border border-border-subtle bg-surface-elevated p-4">
+                <div className="rounded-xl border border-border-subtle bg-surface-elevated/80 p-4">
                   <p className="text-sm font-medium leading-relaxed text-txt-primary">
                     {activeQ.question}
                   </p>
-                  <p className="mt-2 text-amber-300">
+                  <p className="mt-2.5 text-amber-300">
                     <strong>Missing Information:</strong> {activeQ.missingInformation}
                   </p>
                 </div>
 
                 {linkedFinding && (
-                  <div className="rounded-lg border border-border-subtle bg-canvas/60 p-3 space-y-1">
+                  <div className="rounded-xl border border-border-subtle bg-canvas/70 p-3.5 space-y-1">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-txt-muted">
                       Finding Under Investigation
                     </p>
-                    <p className="font-medium text-txt-primary">{linkedFinding.title}</p>
-                    <p className="text-txt-secondary">{linkedFinding.explanation}</p>
+                    <p className="font-semibold text-txt-primary">{linkedFinding.title}</p>
+                    <p className="leading-relaxed text-txt-secondary">{linkedFinding.explanation}</p>
                   </div>
                 )}
 
@@ -138,7 +140,7 @@ export const ClarificationPage: React.FC = () => {
                     {activeQ.evidenceContext.map((ctx) => (
                       <span
                         key={ctx}
-                        className="rounded border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 font-mono text-[11px] text-accent-cyan"
+                        className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 font-mono text-[11px] text-accent-cyan"
                       >
                         {ctx}
                       </span>
@@ -151,10 +153,10 @@ export const ClarificationPage: React.FC = () => {
                   {activeQ.options.map((opt) => (
                     <label
                       key={opt}
-                      className={`flex cursor-pointer items-center gap-2.5 rounded-lg border p-3 transition-colors ${
+                      className={`flex cursor-pointer items-center gap-2.5 rounded-xl border p-3 transition-all duration-150 ${
                         selectedOption === opt
-                          ? 'border-cyan-400 bg-accent-blue/15'
-                          : 'border-border-subtle bg-surface-elevated/40 hover:border-border-strong'
+                          ? 'border-cyan-400 bg-accent-blue/16 shadow-accent'
+                          : 'border-border-subtle bg-canvas/55 hover:border-border-strong'
                       }`}
                     >
                       <input
@@ -179,7 +181,7 @@ export const ClarificationPage: React.FC = () => {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Record pin number, resistor value, or bench verification context..."
-                    className="mt-1.5 w-full rounded-lg border border-border-subtle bg-canvas p-2.5 text-xs text-txt-primary focus:border-accent-cyan focus:outline-none"
+                    className="semicon-textarea mt-1.5"
                   />
                 </div>
 

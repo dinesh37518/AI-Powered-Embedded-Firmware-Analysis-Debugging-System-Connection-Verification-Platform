@@ -109,7 +109,7 @@ export const ConnectionsPage: React.FC = () => {
           type="button"
           onClick={() => deleteConnection(c.id)}
           aria-label={`Delete connection ${c.netName}`}
-          className="rounded p-1 text-txt-muted hover:bg-surface-hover hover:text-red-300"
+          className="rounded-md p-1 text-txt-muted transition-colors hover:bg-surface-hover hover:text-red-300"
         >
           <Trash2 className="h-3.5 w-3.5" />
         </button>
@@ -130,7 +130,7 @@ export const ConnectionsPage: React.FC = () => {
       <ProjectWorkflowBar />
 
       <div>
-        <h1 className="text-xl font-bold text-txt-primary">System Connection Workspace</h1>
+        <h1 className="text-xl font-bold tracking-tight text-txt-primary">System Connection Workspace</h1>
         <p className="mt-0.5 text-xs text-txt-secondary">
           Inspect pin assignments across UART, SPI, I2C, GPIO, and manually configure system wiring
         </p>
@@ -178,18 +178,18 @@ export const ConnectionsPage: React.FC = () => {
             <CardContent className="p-4">
               <svg
                 viewBox="0 0 600 170"
-                className="w-full rounded-lg border border-border-subtle bg-canvas p-2"
+                className="bg-eda-grid w-full rounded-xl border border-border-subtle bg-[#070D19] p-2"
                 role="img"
                 aria-label="Demonstration connection topology preview"
               >
-                <rect x="20" y="20" width="160" height="130" rx="8" fill="#0B1221" stroke="#00D1FF" strokeWidth="1.5" />
-                <text x="100" y="45" textAnchor="middle" fill="#F1F5F9" fontSize="12" fontWeight="bold">
+                <rect x="20" y="20" width="160" height="130" rx="8" fill="#101D32" stroke="#00D5FF" strokeWidth="1.5" />
+                <text x="100" y="45" textAnchor="middle" fill="#F2F7FF" fontSize="12" fontWeight="bold">
                   {activeMcu.partNumber}
                 </text>
-                <text x="100" y="75" textAnchor="middle" fill="#00D1FF" fontSize="10" fontFamily="monospace">
+                <text x="100" y="75" textAnchor="middle" fill="#00D5FF" fontSize="10" fontFamily="monospace">
                   PA9 (USART1_TX)
                 </text>
-                <text x="100" y="105" textAnchor="middle" fill="#94A3B8" fontSize="10" fontFamily="monospace">
+                <text x="100" y="105" textAnchor="middle" fill="#8FA8C5" fontSize="10" fontFamily="monospace">
                   PB6/PB7 (I2C1)
                 </text>
                 <line x1="180" y1="71" x2="400" y2="55" stroke="#EF4444" strokeWidth="2" strokeDasharray="5 3" />
@@ -200,12 +200,12 @@ export const ConnectionsPage: React.FC = () => {
                 <text x="290" y="128" textAnchor="middle" fill="#FCD34D" fontSize="10">
                   No Pull-Ups Shown (Demo)
                 </text>
-                <rect x="400" y="25" width="180" height="50" rx="6" fill="#111B30" stroke="#3B82F6" />
-                <text x="490" y="54" textAnchor="middle" fill="#F1F5F9" fontSize="11">
+                <rect x="400" y="25" width="180" height="50" rx="6" fill="#152640" stroke="#1769E0" />
+                <text x="490" y="54" textAnchor="middle" fill="#F2F7FF" fontSize="11">
                   CP2102 USB-UART
                 </text>
-                <rect x="400" y="95" width="180" height="50" rx="6" fill="#111B30" stroke="#10B981" />
-                <text x="490" y="124" textAnchor="middle" fill="#F1F5F9" fontSize="11">
+                <rect x="400" y="95" width="180" height="50" rx="6" fill="#152640" stroke="#10B981" />
+                <text x="490" y="124" textAnchor="middle" fill="#F2F7FF" fontSize="11">
                   BME280 Sensor
                 </text>
               </svg>
@@ -226,7 +226,7 @@ export const ConnectionsPage: React.FC = () => {
                     <input
                       value={mcuPin}
                       onChange={(e) => setMcuPin(e.target.value)}
-                      className="mt-1 h-9 w-full rounded-lg border border-border-subtle bg-canvas px-2.5 font-mono text-txt-primary"
+                      className="semicon-input mt-1 font-mono"
                     />
                   </div>
                   <div>
@@ -234,7 +234,7 @@ export const ConnectionsPage: React.FC = () => {
                     <select
                       value={bus}
                       onChange={(e) => setBus(e.target.value as typeof bus)}
-                      className="mt-1 h-9 w-full rounded-lg border border-border-subtle bg-canvas px-2 text-txt-primary"
+                      className="semicon-select mt-1 w-full"
                     >
                       <option value="UART">UART</option>
                       <option value="SPI">SPI</option>
@@ -249,7 +249,7 @@ export const ConnectionsPage: React.FC = () => {
                   <input
                     value={fwSignal}
                     onChange={(e) => setFwSignal(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-border-subtle bg-canvas px-2.5 font-mono text-txt-primary"
+                    className="semicon-input mt-1 font-mono"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -258,7 +258,7 @@ export const ConnectionsPage: React.FC = () => {
                     <input
                       value={extComp}
                       onChange={(e) => setExtComp(e.target.value)}
-                      className="mt-1 h-9 w-full rounded-lg border border-border-subtle bg-canvas px-2.5 text-txt-primary"
+                      className="semicon-input mt-1"
                     />
                   </div>
                   <div>
@@ -266,7 +266,7 @@ export const ConnectionsPage: React.FC = () => {
                     <input
                       value={extPin}
                       onChange={(e) => setExtPin(e.target.value)}
-                      className="mt-1 h-9 w-full rounded-lg border border-border-subtle bg-canvas px-2.5 font-mono text-txt-primary"
+                      className="semicon-input mt-1 font-mono"
                     />
                   </div>
                 </div>
@@ -276,7 +276,7 @@ export const ConnectionsPage: React.FC = () => {
                     <input
                       value={netName}
                       onChange={(e) => setNetName(e.target.value)}
-                      className="mt-1 h-9 w-full rounded-lg border border-border-subtle bg-canvas px-2.5 font-mono text-txt-primary"
+                      className="semicon-input mt-1 font-mono"
                     />
                   </div>
                   <div>
@@ -284,7 +284,7 @@ export const ConnectionsPage: React.FC = () => {
                     <select
                       value={railV}
                       onChange={(e) => setRailV(e.target.value)}
-                      className="mt-1 h-9 w-full rounded-lg border border-border-subtle bg-canvas px-2 text-txt-primary"
+                      className="semicon-select mt-1 w-full"
                     >
                       <option value="3.3V">3.3V</option>
                       <option value="5.0V">5.0V</option>
@@ -296,7 +296,7 @@ export const ConnectionsPage: React.FC = () => {
                   <select
                     value={pullConfig}
                     onChange={(e) => setPullConfig(e.target.value as ConnectionMapping['pullConfig'])}
-                    className="mt-1 h-9 w-full rounded-lg border border-border-subtle bg-canvas px-2 text-txt-primary"
+                    className="semicon-select mt-1 w-full"
                   >
                     <option value="NONE">None</option>
                     <option value="EXT_4K7_UP">External 4.7 kΩ Pull-Up</option>
@@ -326,13 +326,13 @@ export const ConnectionsPage: React.FC = () => {
                 conflicts.map((c) => (
                   <div
                     key={c.id}
-                    className="rounded-lg border border-amber-500/35 bg-amber-500/10 p-3 space-y-1"
+                    className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 space-y-1.5"
                   >
                     <div className="flex items-center justify-between font-mono text-[11px]">
                       <span className="font-semibold text-amber-200">{c.netName}</span>
                       <EpistemicBadge state={c.state} />
                     </div>
-                    <p className="text-amber-100/90">{c.conflictSummary}</p>
+                    <p className="text-amber-100/90 leading-relaxed">{c.conflictSummary}</p>
                   </div>
                 ))
               )}

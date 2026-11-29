@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileCode2, GitBranch, Search, Wrench } from 'lucide-react';
+import { FileCode2, GitBranch, Search, Terminal, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { DemoNoticeBanner, EpistemicBadge, SeverityBadge } from '@/components/ui/Badges';
@@ -75,9 +75,11 @@ export const FirmwareWorkspacePage: React.FC = () => {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-txt-primary">Firmware Analysis Workspace</h1>
+          <h1 className="text-xl font-bold tracking-tight text-txt-primary">
+            Firmware Analysis Workspace
+          </h1>
           <p className="mt-0.5 text-xs text-txt-secondary">
-            Sample embedded C/C++ inspector with Monaco Editor and linked cross-domain findings
+            Embedded C/C++ IDE with Monaco syntax highlighting, line diagnostics, and cross-domain finding details
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -109,14 +111,18 @@ export const FirmwareWorkspacePage: React.FC = () => {
       />
 
       <div className="grid gap-4 xl:grid-cols-12">
-        {/* File Explorer */}
+        {/* IDE File Explorer */}
         <Card className="xl:col-span-3">
           <CardHeader>
             <CardTitle>Sample File Explorer</CardTitle>
+            <span className="font-mono text-[10px] text-txt-muted">{projectFiles.length} files</span>
           </CardHeader>
-          <CardContent className="p-3 space-y-1">
+          <CardContent className="p-2.5 space-y-1">
             {projectFiles.map((file) => {
               const selected = file.id === activeFile.id;
+              const fileIssues = findings.filter(
+                (f) => f.projectId === activeProject.id && f.filePath === file.path
+              ).length;
               return (
                 <button
                   key={file.id}
@@ -125,17 +131,24 @@ export const FirmwareWorkspacePage: React.FC = () => {
                     setSelectedFileId(file.id);
                     setHighlightLine(1);
                   }}
-                  className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
+                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-all duration-150 ${
                     selected
-                      ? 'border border-blue-500/40 bg-accent-blue/15 text-accent-cyan'
+                      ? 'bg-accent-blue/16 text-accent-cyan shadow-[inset_2px_0_0_0_#00D5FF]'
                       : 'text-txt-secondary hover:bg-surface-elevated hover:text-txt-primary'
                   }`}
                 >
-                  <FileCode2 className="h-3.5 w-3.5 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-mono font-medium">{file.fileName}</p>
-                    <p className="truncate text-[10px] text-txt-muted">{file.path}</p>
-                  </div>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <FileCode2 className="h-3.5 w-3.5 shrink-0" />
+                    <span className="min-w-0">
+                      <span className="block truncate font-mono font-medium">{file.fileName}</span>
+                      <span className="block truncate text-[10px] text-txt-muted">{file.path}</span>
+                    </span>
+                  </span>
+                  {fileIssues > 0 && (
+                    <span className="shrink-0 rounded border border-amber-500/35 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] text-amber-300">
+                      {fileIssues}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -148,28 +161,35 @@ export const FirmwareWorkspacePage: React.FC = () => {
             <div className="min-w-0">
               <CardTitle className="truncate font-mono">{activeFile.path}</CardTitle>
               <p className="text-[11px] text-txt-muted">
-                Read-only demonstration viewer • Line {highlightLine ?? 1}
+                Read-only demonstration source • Highlighted line {highlightLine ?? 1}
               </p>
             </div>
-            <span className="rounded bg-surface-elevated px-2 py-0.5 font-mono text-[10px] text-accent-cyan">
+            <span className="rounded border border-cyan-400/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] text-accent-cyan">
               DEMO SOURCE
             </span>
           </CardHeader>
-          <CardContent className="p-3">
+          <CardContent className="p-3 space-y-2">
             <CodeEditorPanel
               value={activeFile.content}
               language="c"
               fontSize={editorFontSize}
               highlightLine={highlightLine}
-              height="470px"
+              height="455px"
             />
+            <div className="flex items-center justify-between rounded-lg border border-border-subtle bg-canvas/80 px-3 py-1.5 font-mono text-[10px] text-txt-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <Terminal className="h-3 w-3 text-accent-cyan" />
+                Embedded C • {activeFile.sha256Preview}
+              </span>
+              <span>Ln {highlightLine ?? 1} • Read-Only Demo</span>
+            </div>
           </CardContent>
         </Card>
 
-        {/* Findings & Explanations */}
+        {/* Diagnostics & Finding Details */}
         <Card className="xl:col-span-4">
           <CardHeader>
-            <CardTitle>Demonstration Findings ({projectFindings.length})</CardTitle>
+            <CardTitle>Diagnostics &amp; Findings ({projectFindings.length})</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 p-3.5">
             <div className="flex gap-2">
@@ -180,14 +200,14 @@ export const FirmwareWorkspacePage: React.FC = () => {
                   onChange={(e) => setFindingQuery(e.target.value)}
                   placeholder="Filter findings..."
                   aria-label="Filter firmware findings"
-                  className="h-8 w-full rounded-lg border border-border-subtle bg-canvas pl-8 pr-2.5 text-xs text-txt-primary focus:border-accent-cyan focus:outline-none"
+                  className="semicon-input h-8 pl-8 pr-2.5"
                 />
               </div>
               <select
                 aria-label="Filter by severity"
                 value={severityFilter}
                 onChange={(e) => setSeverityFilter(e.target.value as 'ALL' | SeverityLevel)}
-                className="h-8 rounded-lg border border-border-subtle bg-canvas px-2 text-xs text-txt-primary focus:border-accent-cyan focus:outline-none"
+                className="semicon-select h-8 px-2"
               >
                 <option value="ALL">All</option>
                 <option value="CRITICAL">Critical</option>
@@ -211,22 +231,22 @@ export const FirmwareWorkspacePage: React.FC = () => {
                       key={f.id}
                       type="button"
                       onClick={() => handleSelectFinding(f.id)}
-                      className={`w-full rounded-lg border p-2.5 text-left transition-colors ${
+                      className={`w-full rounded-xl border p-3 text-left transition-all duration-150 ${
                         selected
-                          ? 'border-cyan-400/60 bg-accent-blue/15'
-                          : 'border-border-subtle bg-surface-elevated/60 hover:border-border-strong'
+                          ? 'border-cyan-400/60 bg-accent-blue/16 shadow-accent'
+                          : 'border-border-subtle bg-canvas/55 hover:border-border-strong'
                       }`}
                     >
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-mono text-[11px] font-semibold text-accent-cyan">
+                        <span className="font-mono text-[11px] font-bold text-accent-cyan">
                           {f.id}
                         </span>
                         <SeverityBadge severity={f.severity} />
                         <EpistemicBadge state={f.epistemicState} />
                       </div>
-                      <p className="mt-1 text-xs font-medium text-txt-primary">{f.title}</p>
+                      <p className="mt-1.5 text-xs font-medium text-txt-primary">{f.title}</p>
                       {f.filePath && (
-                        <p className="mt-0.5 font-mono text-[10px] text-txt-muted">
+                        <p className="mt-1 font-mono text-[10px] text-txt-muted">
                           {f.filePath}:{f.lineNumber}
                         </p>
                       )}
@@ -237,17 +257,17 @@ export const FirmwareWorkspacePage: React.FC = () => {
             )}
 
             {activeFinding && (
-              <div className="rounded-lg border border-border-strong bg-canvas/80 p-3 text-xs space-y-2">
+              <div className="rounded-xl border border-border-strong bg-canvas/85 p-3.5 text-xs space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-txt-primary">Finding Explanation</span>
-                  <span className="font-mono text-[10px] text-txt-muted">
+                  <span className="font-mono text-[10px] text-accent-cyan">
                     {activeFinding.ruleId}
                   </span>
                 </div>
                 <p className="leading-relaxed text-txt-secondary">{activeFinding.explanation}</p>
-                <p className="text-[11px] text-accent-cyan">
-                  Recommended: {activeFinding.recommendedAction}
-                </p>
+                <div className="rounded-lg border border-cyan-500/25 bg-cyan-500/8 p-2.5 text-[11px] text-accent-cyan">
+                  <strong>Recommended:</strong> {activeFinding.recommendedAction}
+                </div>
               </div>
             )}
           </CardContent>

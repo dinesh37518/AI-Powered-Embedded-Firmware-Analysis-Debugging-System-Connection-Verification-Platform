@@ -19,15 +19,50 @@ import { ProjectWorkflowBar } from '@/components/layout/ProjectWorkflowBar';
 import { useSemiconStore } from '@/state/SemiconStore';
 import type { EpistemicState, EvidenceNode, EvidenceNodeCategory } from '@/types/semiconai';
 
-const CATEGORY_LABELS: Record<EvidenceNodeCategory, { label: string; border: string }> = {
-  firmware_config: { label: 'Firmware Config', border: 'border-cyan-400/60' },
-  mcu_pin: { label: 'MCU Pin', border: 'border-blue-400/60' },
-  peripheral: { label: 'Peripheral', border: 'border-indigo-400/60' },
-  schematic_net: { label: 'Schematic Net', border: 'border-emerald-400/60' },
-  hardware_observation: { label: 'HW Observation', border: 'border-amber-400/60' },
-  datasheet_evidence: { label: 'Datasheet Evidence', border: 'border-teal-400/60' },
-  user_confirmation: { label: 'User Confirmation', border: 'border-violet-400/60' },
-  engineering_finding: { label: 'Engineering Finding', border: 'border-red-400/70' },
+const CATEGORY_LABELS: Record<
+  EvidenceNodeCategory,
+  { label: string; border: string; topStripe: string }
+> = {
+  firmware_config: {
+    label: 'Firmware Config',
+    border: 'border-cyan-400/50',
+    topStripe: 'border-t-2 border-t-[#00D5FF]',
+  },
+  mcu_pin: {
+    label: 'MCU Pin',
+    border: 'border-blue-400/50',
+    topStripe: 'border-t-2 border-t-[#1769E0]',
+  },
+  peripheral: {
+    label: 'Peripheral',
+    border: 'border-indigo-400/50',
+    topStripe: 'border-t-2 border-t-indigo-400',
+  },
+  schematic_net: {
+    label: 'Schematic Net',
+    border: 'border-emerald-400/50',
+    topStripe: 'border-t-2 border-t-emerald-400',
+  },
+  hardware_observation: {
+    label: 'HW Observation',
+    border: 'border-amber-400/50',
+    topStripe: 'border-t-2 border-t-amber-400',
+  },
+  datasheet_evidence: {
+    label: 'Datasheet Evidence',
+    border: 'border-teal-400/50',
+    topStripe: 'border-t-2 border-t-teal-400',
+  },
+  user_confirmation: {
+    label: 'User Confirmation',
+    border: 'border-blue-500/50',
+    topStripe: 'border-t-2 border-t-blue-400',
+  },
+  engineering_finding: {
+    label: 'Engineering Finding',
+    border: 'border-red-400/60',
+    topStripe: 'border-t-2 border-t-red-400',
+  },
 };
 
 const EvidenceFlowNode: React.FC<NodeProps> = ({ data, selected }) => {
@@ -36,20 +71,20 @@ const EvidenceFlowNode: React.FC<NodeProps> = ({ data, selected }) => {
   const meta = CATEGORY_LABELS[ev.category];
   return (
     <div
-      className={`min-w-[215px] rounded-xl border bg-surface-elevated px-3 py-2.5 shadow-lg transition-shadow ${
+      className={`min-w-[225px] rounded-xl border bg-surface-elevated px-3.5 py-2.5 shadow-elevated transition-shadow ${
         meta.border
-      } ${selected ? 'ring-2 ring-accent-cyan' : ''}`}
+      } ${meta.topStripe} ${selected ? 'ring-2 ring-accent-cyan shadow-accent' : ''}`}
     >
-      <Handle type="target" position={Position.Left} className="!bg-accent-cyan" />
+      <Handle type="target" position={Position.Left} className="!bg-accent-cyan !border-canvas" />
       <div className="flex items-center justify-between gap-2 text-[10px]">
-        <span className="font-semibold uppercase tracking-wider text-txt-muted">
+        <span className="font-semibold uppercase tracking-wider text-txt-secondary">
           {meta.label}
         </span>
         <EpistemicBadge state={ev.state} />
       </div>
       <p className="mt-1.5 text-xs font-semibold text-txt-primary">{ev.label}</p>
       <p className="mt-0.5 font-mono text-[10px] text-txt-secondary">{ev.subtitle}</p>
-      <Handle type="source" position={Position.Right} className="!bg-accent-cyan" />
+      <Handle type="source" position={Position.Right} className="!bg-accent-cyan !border-canvas" />
     </div>
   );
 };
@@ -97,11 +132,11 @@ export const EvidenceGraphPage: React.FC = () => {
           label: e.label,
           animated: e.relationship === 'CONTRADICTS',
           style: {
-            stroke: e.relationship === 'CONTRADICTS' ? '#EF4444' : '#00D1FF',
+            stroke: e.relationship === 'CONTRADICTS' ? '#EF4444' : '#00D5FF',
             strokeWidth: 1.8,
           },
-          labelStyle: { fill: '#F1F5F9', fontSize: 10, fontFamily: 'JetBrains Mono' },
-          labelBgStyle: { fill: '#0B1221', fillOpacity: 0.9 },
+          labelStyle: { fill: '#F2F7FF', fontSize: 10, fontFamily: 'JetBrains Mono' },
+          labelBgStyle: { fill: '#101D32', fillOpacity: 0.95 },
         })),
     [evidenceEdges, visibleIds]
   );
@@ -123,7 +158,9 @@ export const EvidenceGraphPage: React.FC = () => {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-txt-primary">Engineering Evidence Graph</h1>
+          <h1 className="text-xl font-bold tracking-tight text-txt-primary">
+            Engineering Evidence Graph
+          </h1>
           <p className="mt-0.5 text-xs text-txt-secondary">
             Interactive provenance graph correlating firmware, MCU pins, peripherals, schematics, photos, and findings
           </p>
@@ -134,7 +171,7 @@ export const EvidenceGraphPage: React.FC = () => {
             aria-label="Filter graph by node type"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as 'ALL' | EvidenceNodeCategory)}
-            className="h-9 rounded-lg border border-border-subtle bg-surface px-2.5 text-xs text-txt-primary"
+            className="semicon-select"
           >
             <option value="ALL">All 8 Node Types</option>
             {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
@@ -148,7 +185,7 @@ export const EvidenceGraphPage: React.FC = () => {
             aria-label="Filter graph by epistemic state"
             value={stateFilter}
             onChange={(e) => setStateFilter(e.target.value as 'ALL' | EpistemicState)}
-            className="h-9 rounded-lg border border-border-subtle bg-surface px-2.5 text-xs text-txt-primary"
+            className="semicon-select"
           >
             <option value="ALL">All States</option>
             <option value="VERIFIED">VERIFIED</option>
@@ -181,7 +218,7 @@ export const EvidenceGraphPage: React.FC = () => {
                 }}
               />
             ) : (
-              <div className="h-[520px] w-full overflow-hidden rounded-lg border border-border-subtle bg-canvas">
+              <div className="h-[540px] w-full overflow-hidden rounded-xl border border-border-subtle bg-[#060B16]">
                 <ReactFlow
                   nodes={rfNodes}
                   edges={rfEdges}
@@ -189,11 +226,11 @@ export const EvidenceGraphPage: React.FC = () => {
                   fitView
                   onNodeClick={(_, node) => setSelectedNodeId(node.id)}
                 >
-                  <Background color="#1E2D4A" gap={20} />
+                  <Background color="#1E3354" gap={22} />
                   <Controls />
                   <MiniMap
-                    nodeColor={() => '#2563EB'}
-                    maskColor="rgba(6, 10, 19, 0.75)"
+                    nodeColor={() => '#1769E0'}
+                    maskColor="rgba(8, 14, 27, 0.78)"
                   />
                 </ReactFlow>
               </div>
@@ -217,7 +254,7 @@ export const EvidenceGraphPage: React.FC = () => {
                     <p className="text-sm font-semibold text-txt-primary">{selectedNode.label}</p>
                     <p className="text-txt-secondary">{selectedNode.subtitle}</p>
                   </div>
-                  <div className="rounded-lg border border-border-subtle bg-surface-elevated p-3 space-y-1.5">
+                  <div className="rounded-xl border border-border-subtle bg-canvas/70 p-3 space-y-1.5">
                     <p>
                       <span className="text-txt-muted">Source Artifact:</span>{' '}
                       <span className="font-mono text-txt-primary">{selectedNode.sourceArtifact}</span>
@@ -234,7 +271,7 @@ export const EvidenceGraphPage: React.FC = () => {
                     {Object.entries(selectedNode.details).map(([k, v]) => (
                       <div
                         key={k}
-                        className="flex justify-between gap-2 rounded border border-border-subtle bg-canvas px-2.5 py-1.5"
+                        className="flex justify-between gap-2 rounded-lg border border-border-subtle bg-surface-elevated/60 px-2.5 py-1.5"
                       >
                         <span className="text-txt-muted">{k}</span>
                         <span className="font-mono text-right text-txt-primary">{v}</span>
@@ -256,7 +293,7 @@ export const EvidenceGraphPage: React.FC = () => {
               {Object.entries(CATEGORY_LABELS).map(([k, meta]) => (
                 <div
                   key={k}
-                  className={`rounded-md border bg-surface-elevated px-2.5 py-1.5 font-medium text-txt-primary ${meta.border}`}
+                  className={`rounded-lg border bg-surface-elevated px-2.5 py-1.5 font-medium text-txt-primary ${meta.border} ${meta.topStripe}`}
                 >
                   {meta.label}
                 </div>

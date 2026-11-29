@@ -83,15 +83,15 @@ export const CreateProjectPage: React.FC = () => {
       />
 
       <div>
-        <h1 className="text-xl font-bold text-txt-primary">Create Verification Project</h1>
+        <h1 className="text-xl font-bold tracking-tight text-txt-primary">Create Verification Project</h1>
         <p className="mt-0.5 text-xs text-txt-secondary">
-          5-step guided setup targeting curated silicon profiles (all inputs preserved across steps)
+          5-step guided setup targeting curated silicon profiles (all entered details preserved across steps)
         </p>
       </div>
 
       <DemoNoticeBanner description="Creating a project stores state locally for this Phase 01 UI session. Supabase persistence connects in later phases." />
 
-      {/* Stepper Bar */}
+      {/* Guided Stepper Bar */}
       <div className="grid gap-2 sm:grid-cols-5">
         {WIZARD_STEPS.map((label, idx) => {
           const num = idx + 1;
@@ -107,9 +107,9 @@ export const CreateProjectPage: React.FC = () => {
                   setStep(num);
                 }
               }}
-              className={`rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${
+              className={`rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition-all duration-150 ${
                 active
-                  ? 'border-cyan-400/60 bg-accent-blue/20 text-accent-cyan'
+                  ? 'border-cyan-400/60 bg-accent-blue/20 text-accent-cyan shadow-accent'
                   : done
                   ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
                   : 'border-border-subtle bg-surface text-txt-muted'
@@ -124,13 +124,15 @@ export const CreateProjectPage: React.FC = () => {
       <Card>
         <CardHeader>
           <CardTitle>{WIZARD_STEPS[step - 1]}</CardTitle>
-          <span className="font-mono text-xs text-txt-secondary">Step {step} of 5</span>
+          <span className="rounded-md border border-border-subtle bg-canvas px-2 py-0.5 font-mono text-xs text-accent-cyan">
+            Step {step} / 5
+          </span>
         </CardHeader>
         <CardContent className="space-y-4">
           {errorMsg && (
             <div
               role="alert"
-              className="rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300"
+              className="rounded-xl border border-red-500/45 bg-red-500/10 px-4 py-2.5 text-xs text-red-200"
             >
               {errorMsg}
             </div>
@@ -147,7 +149,7 @@ export const CreateProjectPage: React.FC = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g., STM32F407 Motor Telemetry Controller"
-                  className="mt-1.5 h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-sm text-txt-primary placeholder:text-txt-muted focus:border-accent-cyan focus:outline-none"
+                  className="semicon-input mt-1.5 h-10 text-sm"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -160,7 +162,7 @@ export const CreateProjectPage: React.FC = () => {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe peripherals, external sensors, communication buses, and verification goals..."
-                  className="mt-1.5 w-full rounded-lg border border-border-subtle bg-canvas p-3 text-sm text-txt-primary placeholder:text-txt-muted focus:border-accent-cyan focus:outline-none"
+                  className="semicon-textarea mt-1.5 text-sm"
                 />
               </div>
               <div>
@@ -171,7 +173,7 @@ export const CreateProjectPage: React.FC = () => {
                   id="proj-author"
                   value={author}
                   onChange={(e) => setAuthor(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-sm text-txt-primary focus:border-accent-cyan focus:outline-none"
+                  className="semicon-input mt-1.5 h-10 text-sm"
                 />
               </div>
               <div>
@@ -182,7 +184,7 @@ export const CreateProjectPage: React.FC = () => {
                   id="proj-fw"
                   value={framework}
                   onChange={(e) => setFramework(e.target.value as FirmwareFramework)}
-                  className="mt-1.5 h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-sm text-txt-primary focus:border-accent-cyan focus:outline-none"
+                  className="semicon-select mt-1.5 h-10 w-full text-sm"
                 >
                   <option value="STM32 HAL / Cube">STM32 HAL / Cube</option>
                   <option value="Bare-Metal CMSIS">Bare-Metal CMSIS</option>
@@ -203,10 +205,10 @@ export const CreateProjectPage: React.FC = () => {
                     key={m.id}
                     type="button"
                     onClick={() => setMcuId(m.id)}
-                    className={`rounded-xl border p-4 text-left transition-colors ${
+                    className={`rounded-xl border p-4 text-left transition-all duration-150 ${
                       selected
-                        ? 'border-cyan-400 bg-accent-blue/15'
-                        : 'border-border-subtle bg-surface-elevated/50 hover:border-border-strong'
+                        ? 'border-cyan-400 bg-accent-blue/16 shadow-accent'
+                        : 'border-border-subtle bg-canvas/55 hover:border-border-strong hover:bg-surface-elevated/70'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -216,10 +218,12 @@ export const CreateProjectPage: React.FC = () => {
                       <Cpu className={`h-4 w-4 ${selected ? 'text-accent-cyan' : 'text-txt-muted'}`} />
                     </div>
                     <p className="mt-1 text-xs text-txt-secondary">{m.manufacturer}</p>
-                    <p className="mt-2 text-[11px] text-txt-muted">
+                    <p className="mt-2 font-mono text-[11px] text-txt-muted">
                       {m.architecture} • {m.packageType} • {m.coreClockMhz} MHz
                     </p>
-                    <p className="mt-1 text-[11px] text-accent-cyan">{m.nominalVoltageV}</p>
+                    <p className="mt-1.5 font-mono text-[11px] text-accent-cyan">
+                      {m.nominalVoltageV}
+                    </p>
                   </button>
                 );
               })}
@@ -236,7 +240,7 @@ export const CreateProjectPage: React.FC = () => {
                   id="board-name"
                   value={boardName}
                   onChange={(e) => setBoardName(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-sm text-txt-primary focus:border-accent-cyan focus:outline-none"
+                  className="semicon-input mt-1.5 h-10 text-sm"
                 />
               </div>
               <div>
@@ -249,18 +253,18 @@ export const CreateProjectPage: React.FC = () => {
                   onChange={(e) =>
                     setNominalRailV(e.target.value as '3.3V' | '5V' | 'Mixed (3.3V/5V)')
                   }
-                  className="mt-1.5 h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-sm text-txt-primary focus:border-accent-cyan focus:outline-none"
+                  className="semicon-select mt-1.5 h-10 w-full text-sm"
                 >
                   <option value="3.3V">3.3V Single Domain</option>
                   <option value="5V">5V Single Domain</option>
                   <option value="Mixed (3.3V/5V)">Mixed (3.3V MCU + 5V Peripherals)</option>
                 </select>
               </div>
-              <div className="sm:col-span-2 rounded-lg border border-border-subtle bg-surface-elevated p-3.5 text-xs text-txt-secondary">
-                Selected MCU <strong className="text-txt-primary">{selectedMcu.partNumber}</strong> operates
-                at <span className="text-accent-cyan">{selectedMcu.nominalVoltageV}</span>.
+              <div className="sm:col-span-2 rounded-xl border border-border-subtle bg-surface-elevated p-4 text-xs text-txt-secondary">
+                Selected MCU <strong className="font-mono text-txt-primary">{selectedMcu.partNumber}</strong> operates
+                at <span className="font-mono text-accent-cyan">{selectedMcu.nominalVoltageV}</span>.
                 {nominalRailV === 'Mixed (3.3V/5V)' &&
-                  ' SemiconAI will emphasize level-shifting and 5V-tolerance checks once connection verification runs.'}
+                  ' SemiconAI will highlight level-shifting and 5V-tolerance checks once connection verification runs.'}
               </div>
             </div>
           )}
@@ -290,7 +294,7 @@ export const CreateProjectPage: React.FC = () => {
                 ].map((opt) => (
                   <label
                     key={opt.label}
-                    className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border-subtle bg-surface-elevated p-3 text-xs text-txt-primary"
+                    className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-border-subtle bg-surface-elevated/70 p-3.5 text-xs text-txt-primary transition-colors hover:border-border-strong"
                   >
                     <input
                       type="checkbox"
@@ -303,7 +307,7 @@ export const CreateProjectPage: React.FC = () => {
                 ))}
               </div>
 
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-cyan-500/30 bg-cyan-500/5 p-3.5 text-xs text-txt-secondary">
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-cyan-500/30 bg-cyan-500/8 p-4 text-xs text-txt-secondary">
                 <input
                   type="checkbox"
                   checked={softwareOnlyAccepted}
@@ -312,7 +316,7 @@ export const CreateProjectPage: React.FC = () => {
                 />
                 <span>
                   I acknowledge that SemiconAI runs in <strong className="text-txt-primary">software-only mode</strong> and
-                  will report physical electrical measurements (voltage ripple, continuity, solder quality) as{' '}
+                  reports physical electrical measurements (voltage ripple, continuity, solder quality) as{' '}
                   <span className="font-mono text-txt-primary">UNKNOWN</span> rather than verified facts.
                 </span>
               </label>
@@ -320,36 +324,34 @@ export const CreateProjectPage: React.FC = () => {
           )}
 
           {step === 5 && (
-            <div className="space-y-3">
-              <div className="rounded-xl border border-border-subtle bg-surface-elevated p-4 text-xs space-y-2">
-                <div className="flex items-center gap-2 text-sm font-semibold text-accent-cyan">
-                  <ShieldCheck className="h-4 w-4" />
-                  Project Configuration Summary
-                </div>
-                <div className="grid gap-2 sm:grid-cols-2 pt-2">
-                  <div>
-                    <span className="text-txt-muted">Project Name:</span>{' '}
-                    <span className="font-medium text-txt-primary">{name}</span>
-                  </div>
-                  <div>
-                    <span className="text-txt-muted">Target MCU:</span>{' '}
-                    <span className="font-mono font-medium text-accent-cyan">
-                      {selectedMcu.partNumber} ({selectedMcu.packageType})
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-txt-muted">Board / Rail:</span>{' '}
-                    <span className="font-medium text-txt-primary">
-                      {boardName} ({nominalRailV})
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-txt-muted">Framework:</span>{' '}
-                    <span className="font-medium text-txt-primary">{framework}</span>
-                  </div>
-                </div>
-                <p className="pt-1 text-txt-secondary">{description}</p>
+            <div className="rounded-xl border border-border-subtle bg-surface-elevated/70 p-4 text-xs space-y-3">
+              <div className="flex items-center gap-2 text-sm font-semibold text-accent-cyan">
+                <ShieldCheck className="h-4 w-4" />
+                Project Configuration Summary
               </div>
+              <div className="grid gap-2.5 sm:grid-cols-2 pt-1">
+                <div>
+                  <span className="text-txt-muted">Project Name:</span>{' '}
+                  <span className="font-medium text-txt-primary">{name}</span>
+                </div>
+                <div>
+                  <span className="text-txt-muted">Target MCU:</span>{' '}
+                  <span className="font-mono font-medium text-accent-cyan">
+                    {selectedMcu.partNumber} ({selectedMcu.packageType})
+                  </span>
+                </div>
+                <div>
+                  <span className="text-txt-muted">Board / Rail:</span>{' '}
+                  <span className="font-medium text-txt-primary">
+                    {boardName} ({nominalRailV})
+                  </span>
+                </div>
+                <div>
+                  <span className="text-txt-muted">Framework:</span>{' '}
+                  <span className="font-medium text-txt-primary">{framework}</span>
+                </div>
+              </div>
+              <p className="border-t border-border-subtle pt-2.5 text-txt-secondary">{description}</p>
             </div>
           )}
 

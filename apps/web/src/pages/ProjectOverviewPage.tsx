@@ -65,7 +65,7 @@ export const ProjectOverviewPage: React.FC = () => {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl font-bold text-txt-primary">{activeProject.name}</h1>
+            <h1 className="text-xl font-bold tracking-tight text-txt-primary">{activeProject.name}</h1>
             <ProjectStatusBadge status={activeProject.status} />
           </div>
           <p className="mt-1 max-w-3xl text-xs leading-relaxed text-txt-secondary">
@@ -174,24 +174,24 @@ export const ProjectOverviewPage: React.FC = () => {
 
         <Card>
           <CardHeader>
-            <CardTitle>Uploaded Artifacts</CardTitle>
+            <CardTitle>Artifact Inventory</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2 text-xs">
-            <div className="flex justify-between border-b border-border-subtle pb-1.5">
-              <span className="text-txt-secondary">Demo Firmware Files</span>
-              <span className="font-mono text-txt-primary">{projFw.length}</span>
+          <CardContent className="grid grid-cols-2 gap-2.5 text-xs">
+            <div className="rounded-lg border border-border-subtle bg-canvas/60 p-2.5">
+              <span className="text-txt-muted">Demo Firmware</span>
+              <p className="mt-1 font-mono text-lg font-bold text-txt-primary">{projFw.length}</p>
             </div>
-            <div className="flex justify-between border-b border-border-subtle pb-1.5">
-              <span className="text-txt-secondary">Demo Schematics</span>
-              <span className="font-mono text-txt-primary">{projSch.length}</span>
+            <div className="rounded-lg border border-border-subtle bg-canvas/60 p-2.5">
+              <span className="text-txt-muted">Demo Schematics</span>
+              <p className="mt-1 font-mono text-lg font-bold text-txt-primary">{projSch.length}</p>
             </div>
-            <div className="flex justify-between border-b border-border-subtle pb-1.5">
-              <span className="text-txt-secondary">Demo Hardware Photos</span>
-              <span className="font-mono text-txt-primary">{projImg.length}</span>
+            <div className="rounded-lg border border-border-subtle bg-canvas/60 p-2.5">
+              <span className="text-txt-muted">Demo Photos</span>
+              <p className="mt-1 font-mono text-lg font-bold text-txt-primary">{projImg.length}</p>
             </div>
-            <div className="flex justify-between">
-              <span className="text-txt-secondary">Locally Staged Uploads</span>
-              <span className="font-mono text-accent-cyan">{projStaged.length}</span>
+            <div className="rounded-lg border border-border-subtle bg-canvas/60 p-2.5">
+              <span className="text-txt-muted">Staged Uploads</span>
+              <p className="mt-1 font-mono text-lg font-bold text-accent-cyan">{projStaged.length}</p>
             </div>
           </CardContent>
         </Card>
@@ -214,7 +214,7 @@ export const ProjectOverviewPage: React.FC = () => {
               projFindings.map((f) => (
                 <div
                   key={f.id}
-                  className="rounded-lg border border-border-subtle bg-surface-elevated/60 p-3 text-xs"
+                  className="rounded-xl border border-border-subtle bg-surface-elevated/60 p-3 text-xs transition-colors hover:border-border-strong"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono font-semibold text-accent-cyan">{f.id}</span>
@@ -244,7 +244,7 @@ export const ProjectOverviewPage: React.FC = () => {
               projRuns.map((run) => (
                 <div
                   key={run.id}
-                  className="flex items-center justify-between rounded-lg border border-border-subtle bg-surface-elevated/60 p-3 text-xs"
+                  className="flex items-center justify-between rounded-xl border border-border-subtle bg-surface-elevated/60 p-3 text-xs"
                 >
                   <div>
                     <p className="font-semibold text-txt-primary">{run.revisionLabel}</p>

@@ -78,7 +78,7 @@ export const UploadPage: React.FC = () => {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-txt-primary">Engineering File Upload</h1>
+          <h1 className="text-xl font-bold tracking-tight text-txt-primary">Engineering File Upload</h1>
           <p className="mt-0.5 text-xs text-txt-secondary">
             Stage firmware, schematics, photographs, datasheets, and configuration files for{' '}
             <span className="font-medium text-accent-cyan">{activeProject.name}</span>
@@ -98,7 +98,7 @@ export const UploadPage: React.FC = () => {
         description="Selecting or dropping files validates file extensions and sizes locally in your browser. Sandboxed Clang compilation, KiCad parsing, and VLM photo inspection connect in Phases 04–08."
       />
 
-      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border-subtle bg-surface px-4 py-3 text-xs">
+      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border-subtle bg-surface px-4 py-3 text-xs shadow-panel">
         <span>
           Staged Valid Files:{' '}
           <strong className="font-mono text-emerald-400">{validCount}</strong>

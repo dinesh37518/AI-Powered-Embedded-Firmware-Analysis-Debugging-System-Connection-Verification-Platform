@@ -28,12 +28,12 @@ const EPISTEMIC_META: Record<
   },
   USER_CONFIRMED: {
     label: 'USER CONFIRMED',
-    classes: 'bg-blue-500/15 text-blue-300 border-blue-500/40',
+    classes: 'bg-blue-500/15 text-blue-300 border-blue-400/40',
     Icon: UserCheck,
   },
   UNKNOWN: {
     label: 'UNKNOWN',
-    classes: 'bg-slate-500/15 text-slate-300 border-slate-500/35',
+    classes: 'bg-slate-500/15 text-txt-secondary border-slate-400/30',
     Icon: HelpCircle,
   },
 };
@@ -46,7 +46,7 @@ export const EpistemicBadge: React.FC<{ state: EpistemicState; className?: strin
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase',
+        'inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase whitespace-nowrap',
         classes,
         className
       )}
@@ -78,12 +78,12 @@ const SEVERITY_META: Record<
   },
   LOW: {
     label: 'LOW',
-    classes: 'bg-cyan-500/12 text-cyan-300 border-cyan-500/30',
+    classes: 'bg-cyan-500/12 text-accent-cyan border-cyan-500/30',
     Icon: Info,
   },
   INFO: {
     label: 'INFO',
-    classes: 'bg-slate-500/15 text-slate-300 border-slate-500/35',
+    classes: 'bg-slate-500/15 text-txt-secondary border-slate-400/30',
     Icon: Info,
   },
 };
@@ -96,7 +96,7 @@ export const SeverityBadge: React.FC<{ severity: SeverityLevel; className?: stri
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase',
+        'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase whitespace-nowrap',
         classes,
         className
       )}
@@ -122,7 +122,7 @@ const PROJECT_STATUS_META: Record<ProjectStatus, { label: string; classes: strin
   },
   DRAFT_SETUP: {
     label: 'Draft Setup',
-    classes: 'bg-slate-500/15 text-slate-300 border-slate-500/30',
+    classes: 'bg-slate-500/15 text-txt-secondary border-slate-400/30',
   },
 };
 
@@ -131,11 +131,11 @@ export const ProjectStatusBadge: React.FC<{ status: ProjectStatus }> = ({ status
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium',
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap',
         meta.classes
       )}
     >
-      <CheckCircle2 className="h-3 w-3" />
+      <CheckCircle2 className="h-3 w-3 shrink-0" />
       {meta.label}
     </span>
   );
@@ -148,14 +148,19 @@ export const DemoNoticeBanner: React.FC<{
 }> = ({ title = 'Phase 01 Demonstration Data', description, className }) => (
   <div
     className={cn(
-      'flex items-start gap-3 rounded-lg border border-cyan-500/30 bg-cyan-500/5 px-4 py-2.5 text-xs text-txt-secondary',
+      'flex items-start gap-3 rounded-xl border border-cyan-500/25 bg-surface/80 px-4 py-2.5 text-xs text-txt-secondary shadow-[inset_0_1px_0_0_rgba(0,213,255,0.08)]',
       className
     )}
     role="note"
   >
-    <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan" />
-    <div>
-      <span className="font-semibold text-accent-cyan">{title}: </span>
+    <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-cyan-400/30 bg-cyan-500/10 text-accent-cyan">
+      <FlaskConical className="h-3.5 w-3.5" />
+    </div>
+    <div className="leading-relaxed">
+      <span className="mr-1.5 inline-block rounded border border-cyan-400/30 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-accent-cyan">
+        Demo Fixture
+      </span>
+      <span className="font-semibold text-txt-primary">{title}: </span>
       <span>{description}</span>
     </div>
   </div>

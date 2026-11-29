@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, RotateCcw, Trash2, UploadCloud } from 'lucide-react';
+import { AlertCircle, CheckCircle2, FileUp, RotateCcw, Trash2, UploadCloud } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { cn, formatBytes, validateArtifactFile } from '@/lib/utils';
 import type { ArtifactCategory, StagedUploadFile } from '@/types/semiconai';
@@ -48,11 +48,14 @@ export const FileUploadZone: React.FC<FileUploadZoneProps> = ({
   };
 
   return (
-    <div className="rounded-xl border border-border-subtle bg-surface p-4">
-      <div className="flex items-center justify-between gap-2">
+    <div className="rounded-xl border border-border-subtle bg-surface p-4 shadow-panel transition-colors hover:border-border-strong">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h4 className="text-sm font-semibold text-txt-primary">{title}</h4>
-          <p className="mt-0.5 text-xs text-txt-secondary">{acceptedHint}</p>
+          <div className="flex items-center gap-2">
+            <FileUp className="h-4 w-4 text-accent-cyan" />
+            <h4 className="text-sm font-semibold text-txt-primary">{title}</h4>
+          </div>
+          <p className="mt-1 text-xs text-txt-secondary">{acceptedHint}</p>
         </div>
         <Button
           variant="secondary"
@@ -60,7 +63,7 @@ export const FileUploadZone: React.FC<FileUploadZoneProps> = ({
           onClick={() => inputRef.current?.click()}
           icon={<UploadCloud className="h-3.5 w-3.5" />}
         >
-          Select Files
+          Browse
         </Button>
       </div>
 
@@ -88,18 +91,27 @@ export const FileUploadZone: React.FC<FileUploadZoneProps> = ({
           handleFileList(e.dataTransfer.files);
         }}
         className={cn(
-          'mt-3 flex flex-col items-center justify-center rounded-lg border border-dashed px-4 py-6 text-center transition-colors',
+          'mt-3 flex flex-col items-center justify-center rounded-xl border border-dashed px-4 py-6 text-center transition-all duration-150',
           dragging
-            ? 'border-accent-cyan bg-cyan-500/10'
-            : 'border-border-strong bg-surface-elevated/40 hover:border-blue-500/50'
+            ? 'border-accent-cyan bg-cyan-500/10 shadow-accent'
+            : 'border-border-strong bg-canvas/60 hover:border-blue-400/50'
         )}
       >
-        <UploadCloud className="h-5 w-5 text-accent-cyan" />
-        <p className="mt-1.5 text-xs text-txt-primary">
-          Drag and drop {title.toLowerCase()} here, or use <span className="text-accent-cyan">Select Files</span>
+        <div className="rounded-lg border border-border-subtle bg-surface-elevated p-2 text-accent-cyan">
+          <UploadCloud className="h-4 w-4" />
+        </div>
+        <p className="mt-2 text-xs text-txt-primary">
+          Drop {title.toLowerCase()} here, or click{' '}
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            className="font-medium text-accent-cyan hover:underline"
+          >
+            Browse
+          </button>
         </p>
         <p className="mt-0.5 text-[11px] text-txt-muted">
-          Client-side format validation only — static analysis runs after Phase 04 backend integration
+          Local format validation only — static analysis &amp; parsing run in later phases
         </p>
       </div>
 
@@ -111,7 +123,7 @@ export const FileUploadZone: React.FC<FileUploadZoneProps> = ({
               className={cn(
                 'flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-xs',
                 file.status === 'VALIDATED_LOCAL'
-                  ? 'border-border-subtle bg-surface-elevated'
+                  ? 'border-border-subtle bg-surface-elevated/80'
                   : 'border-red-500/40 bg-red-500/10'
               )}
             >

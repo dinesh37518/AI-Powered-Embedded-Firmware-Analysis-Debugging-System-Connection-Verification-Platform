@@ -15,9 +15,9 @@ export const SettingsPage: React.FC = () => {
       <Breadcrumbs items={[{ label: 'Dashboard', to: '/' }, { label: 'Settings' }]} />
 
       <div>
-        <h1 className="text-xl font-bold text-txt-primary">Workspace Settings</h1>
+        <h1 className="text-xl font-bold tracking-tight text-txt-primary">Workspace Settings</h1>
         <p className="mt-0.5 text-xs text-txt-secondary">
-          Configure UI preferences, editor readability, and inspect Phase 01 service integration readiness
+          Configure surface theme, Monaco editor typography, and inspect Phase 01 backend integration readiness
         </p>
       </div>
 
@@ -26,10 +26,10 @@ export const SettingsPage: React.FC = () => {
           <CardHeader>
             <CardTitle>Appearance &amp; Code Editor Preferences</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4 text-xs">
+          <CardContent className="space-y-5 text-xs">
             <div>
               <p className="font-medium text-txt-primary">Dark Semiconductor Surface Variant</p>
-              <div className="mt-2 flex gap-2.5">
+              <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
                 <Button
                   variant={theme === 'navy' ? 'primary' : 'secondary'}
                   size="sm"
@@ -49,7 +49,8 @@ export const SettingsPage: React.FC = () => {
 
             <div>
               <label htmlFor="editor-font" className="block font-medium text-txt-primary">
-                Monaco Editor Font Size: <span className="font-mono text-accent-cyan">{editorFontSize}px</span>
+                Monaco Editor Font Size:{' '}
+                <span className="font-mono text-accent-cyan">{editorFontSize}px</span>
               </label>
               <input
                 id="editor-font"
@@ -60,6 +61,12 @@ export const SettingsPage: React.FC = () => {
                 onChange={(e) => setEditorFontSize(Number(e.target.value))}
                 className="mt-2 w-full accent-cyan-400"
               />
+              <pre
+                className="mt-2.5 rounded-lg border border-border-subtle bg-canvas p-3 font-mono text-txt-primary"
+                style={{ fontSize: `${editorFontSize}px` }}
+              >
+                __HAL_RCC_I2C1_CLK_ENABLE();
+              </pre>
             </div>
 
             <div className="border-t border-border-subtle pt-3">
@@ -86,15 +93,15 @@ export const SettingsPage: React.FC = () => {
             {PHASE_01_INTEGRATION_STATUS.map((svc) => (
               <div
                 key={svc.service}
-                className="rounded-lg border border-border-subtle bg-surface-elevated/60 p-3 space-y-1"
+                className="rounded-xl border border-border-subtle bg-canvas/65 p-3.5 space-y-1"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-txt-primary">{svc.service}</span>
                   <span className="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-300">
                     Not Connected ({svc.phaseTarget})
                   </span>
                 </div>
-                <p className="text-txt-secondary">{svc.notes}</p>
+                <p className="text-txt-secondary leading-relaxed">{svc.notes}</p>
               </div>
             ))}
           </CardContent>

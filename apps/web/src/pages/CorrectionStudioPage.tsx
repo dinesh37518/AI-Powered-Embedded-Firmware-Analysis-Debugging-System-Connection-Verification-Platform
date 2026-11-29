@@ -33,7 +33,9 @@ export const CorrectionStudioPage: React.FC = () => {
       <ProjectWorkflowBar />
 
       <div>
-        <h1 className="text-xl font-bold text-txt-primary">Evidence-Based Correction Studio</h1>
+        <h1 className="text-xl font-bold tracking-tight text-txt-primary">
+          Evidence-Based Correction Studio
+        </h1>
         <p className="mt-0.5 text-xs text-txt-secondary">
           Review side-by-side firmware diffs, supporting evidence, expected revalidation impact, and rollback controls
         </p>
@@ -54,24 +56,24 @@ export const CorrectionStudioPage: React.FC = () => {
               {displayItems.map((patch) => {
                 const statusTone =
                   patch.approvalStatus === 'APPROVED_DEMO'
-                    ? 'text-emerald-300 border-emerald-500/40 bg-emerald-500/10'
+                    ? 'text-emerald-300 border-emerald-500/40 bg-emerald-500/12'
                     : patch.approvalStatus === 'REJECTED'
-                    ? 'text-red-300 border-red-500/40 bg-red-500/10'
-                    : 'text-amber-300 border-amber-500/40 bg-amber-500/10';
+                    ? 'text-red-300 border-red-500/40 bg-red-500/12'
+                    : 'text-amber-300 border-amber-500/40 bg-amber-500/12';
                 return (
                   <button
                     key={patch.id}
                     type="button"
                     onClick={() => setSelectedId(patch.id)}
-                    className={`w-full rounded-lg border p-3 text-left text-xs transition-colors ${
+                    className={`w-full rounded-xl border p-3 text-left text-xs transition-all duration-150 ${
                       patch.id === activePatch?.id
-                        ? 'border-cyan-400/60 bg-accent-blue/15'
-                        : 'border-border-subtle bg-surface-elevated/60 hover:border-border-strong'
+                        ? 'border-cyan-400/60 bg-accent-blue/16 shadow-accent'
+                        : 'border-border-subtle bg-canvas/55 hover:border-border-strong'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono font-semibold text-accent-cyan">{patch.id}</span>
-                      <span className={`rounded border px-2 py-0.5 text-[10px] font-semibold ${statusTone}`}>
+                      <span className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${statusTone}`}>
                         {patch.approvalStatus.replace('_', ' ')}
                       </span>
                     </div>
@@ -112,14 +114,14 @@ export const CorrectionStudioPage: React.FC = () => {
                   <CardTitle className="font-mono">{activePatch.targetFilePath}</CardTitle>
                   <p className="mt-0.5 text-xs text-txt-secondary">{activePatch.title}</p>
                 </div>
-                <span className="rounded border border-cyan-500/35 bg-cyan-500/10 px-2.5 py-1 font-mono text-[11px] text-accent-cyan">
+                <span className="rounded-md border border-cyan-500/35 bg-cyan-500/10 px-2.5 py-1 font-mono text-[11px] text-accent-cyan">
                   {activePatch.dryRunStatus}
                 </span>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex items-center justify-between text-[11px] text-txt-muted">
-                  <span>Left: Original Code (Demo)</span>
-                  <span>Right: Proposed Code (Demo Diff)</span>
+                <div className="flex items-center justify-between rounded-lg border border-border-subtle bg-canvas/70 px-3 py-1.5 font-mono text-[11px]">
+                  <span className="text-red-300">Original Code (Demo)</span>
+                  <span className="text-emerald-300">Proposed Code (Demo Diff)</span>
                 </div>
 
                 <CodeDiffPanel
@@ -127,15 +129,15 @@ export const CorrectionStudioPage: React.FC = () => {
                   modified={activePatch.proposedCode}
                   language="c"
                   fontSize={editorFontSize}
-                  height="340px"
+                  height="350px"
                 />
 
                 <div className="grid gap-3 md:grid-cols-2 text-xs">
-                  <div className="rounded-lg border border-border-subtle bg-surface-elevated p-3 space-y-1.5">
+                  <div className="rounded-xl border border-border-subtle bg-surface-elevated/70 p-3.5 space-y-1.5">
                     <p className="font-semibold text-txt-primary">Correction Explanation</p>
                     <p className="text-txt-secondary leading-relaxed">{activePatch.explanation}</p>
                   </div>
-                  <div className="rounded-lg border border-border-subtle bg-surface-elevated p-3 space-y-1.5">
+                  <div className="rounded-xl border border-border-subtle bg-surface-elevated/70 p-3.5 space-y-1.5">
                     <p className="font-semibold text-txt-primary">Expected Revalidation Impact</p>
                     <p className="text-txt-secondary leading-relaxed">{activePatch.expectedImpact}</p>
                   </div>
@@ -147,7 +149,7 @@ export const CorrectionStudioPage: React.FC = () => {
                     {activePatch.supportingEvidenceIds.map((id) => (
                       <span
                         key={id}
-                        className="rounded border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-accent-cyan"
+                        className="rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-accent-cyan"
                       >
                         {id}
                       </span>
@@ -174,7 +176,7 @@ export const CorrectionStudioPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2 rounded-lg border border-border-subtle bg-canvas p-3 text-[11px] text-txt-muted">
+                <div className="flex items-start gap-2 rounded-xl border border-border-subtle bg-canvas p-3 text-[11px] text-txt-muted">
                   <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
                   <span>
                     Human-in-the-loop gate: SemiconAI requires explicit engineer approval before applying any code modification.
