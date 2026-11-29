@@ -17,7 +17,7 @@ All 15 engineering screens and Settings from Phase 01 are preserved without rede
 ## 2. Authentication Architecture
 
 ### Core Modules
-- `apps/web/src/lib/supabaseClient.ts` — Lazy singleton initialization via `@supabase/supabase-js` using `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, exposing `isSupabaseConfigured()` and `getSupabaseClient()` while rejecting unconfigured placeholder values.
+- `apps/web/src/lib/supabaseClient.ts` — Lazy singleton initialization via `@supabase/supabase-js` resolving `VITE_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` / `VITE_SUPABASE_ANON_KEY` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` / `NEXT_PUBLIC_SUPABASE_ANON_KEY`, exposing `resolveSupabaseConfig()`, `isSupabaseConfigured()`, and `getSupabaseClient()` while rejecting unconfigured placeholder values.
 - `apps/web/src/auth/authErrors.ts` — `AppServiceError`, `mapAuthError()`, `mapDatabaseError()`, and `devLogError()`. Maps Supabase auth/PostgreSQL errors into user-facing messages and prevents raw database internals or sensitive tokens from reaching UI alerts.
 - `apps/web/src/auth/authService.ts` — Input validators (`validateEmail`, `validatePasswordForSignIn`, `validatePasswordStrength`, `validateConfirmPassword`) and Supabase Auth wrappers (`getSession`, `onAuthStateChange`, `signIn`, `signUp`, `signOut`, `requestPasswordReset`, `updatePassword`).
 - `apps/web/src/auth/AuthProvider.tsx` & `apps/web/src/auth/useAuth.ts` — React Context provider maintaining `user`, `session`, `loading`, `isConfigured`, `recoveryMode`, `sessionExpired`, `sessionRestoreError`, and `authError` across reloads via `getSession()` and `onAuthStateChange()`.
@@ -71,10 +71,10 @@ Schema migration file: [`infra/supabase/migrations/0001_phase_02_projects.sql`](
 
 ## 5. Local Setup & Live Supabase Activation
 
-1. Copy `.env.example` to `.env.local` at the repository root (`apps/web/vite.config.ts` sets `envDir` to the repository root):
+1. Copy `.env.example` to `.env.local` at the repository root (`apps/web/vite.config.ts` sets `envDir` to the repository root and `envPrefix: ['VITE_', 'NEXT_PUBLIC_']`):
    ```dotenv
    VITE_SUPABASE_URL=https://your-project-ref.supabase.co
-   VITE_SUPABASE_ANON_KEY=your-public-anon-key-placeholder
+   VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key-placeholder
    VITE_API_BASE_URL=http://localhost:8000/api/v1
    VITE_APP_MODE=phase-02-auth-workspace
    ```

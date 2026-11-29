@@ -16,7 +16,7 @@ npm --prefix apps/web install
 
 # 2. Configure local environment variables (copy placeholders, never commit .env.local)
 cp .env.example .env.local
-# Populate VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local
+# Populate VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (or VITE_SUPABASE_ANON_KEY) in .env.local
 # Apply infra/supabase/migrations/0001_phase_02_projects.sql in Supabase SQL Editor
 
 # 3. Start local Vite development server

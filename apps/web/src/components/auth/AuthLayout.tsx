@@ -95,7 +95,9 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({ title, subtitle, childre
                   <p className="font-semibold text-amber-300">Supabase Environment Not Configured</p>
                   <p className="leading-relaxed text-amber-100/90">
                     Set <span className="font-mono">VITE_SUPABASE_URL</span> and{' '}
-                    <span className="font-mono">VITE_SUPABASE_ANON_KEY</span> in{' '}
+                    <span className="font-mono">VITE_SUPABASE_PUBLISHABLE_KEY</span> (or{' '}
+                    <span className="font-mono">VITE_SUPABASE_ANON_KEY</span> /{' '}
+                    <span className="font-mono">NEXT_PUBLIC_SUPABASE_*</span>) in{' '}
                     <span className="font-mono">.env.local</span> at the repository root and run{' '}
                     <span className="font-mono">infra/supabase/migrations/0001_phase_02_projects.sql</span>{' '}
                     to enable live authentication and cloud project storage.

@@ -12,6 +12,7 @@ import {
   validatePasswordStrength,
 } from '@/auth/authService';
 import { AppServiceError, mapAuthError, mapDatabaseError } from '@/auth/authErrors';
+import { isSupabaseConfigured, resolveSupabaseConfig } from '@/lib/supabaseClient';
 import { isValidUuid, projectService, validateCreateProjectInput } from '@/services/projectService';
 import type { Project } from '@/types/semiconai';
 
@@ -252,6 +253,28 @@ describe('Phase 02 Supabase Project Lifecycle & RLS Security Guards', () => {
       'INVALID_ID'
     );
     expect(mapAuthError({ message: 'User already registered' }).code).toBe('ACCOUNT_EXISTS');
+
+    expect(
+      isSupabaseConfigured({
+        VITE_SUPABASE_URL: 'https://your-project-ref.supabase.co',
+        VITE_SUPABASE_PUBLISHABLE_KEY: 'your-publishable-key-placeholder',
+      })
+    ).toBe(false);
+    expect(
+      resolveSupabaseConfig({
+        NEXT_PUBLIC_SUPABASE_URL: 'https://example-proj.supabase.co',
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_demo_key_123',
+      })
+    ).toEqual({
+      url: 'https://example-proj.supabase.co',
+      publicKey: 'sb_publishable_demo_key_123',
+    });
+    expect(
+      isSupabaseConfigured({
+        NEXT_PUBLIC_SUPABASE_URL: 'https://example-proj.supabase.co',
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_demo_key_123',
+      })
+    ).toBe(true);
   });
 
   it('renders intentional Empty State when authenticated user has zero projects', async () => {
