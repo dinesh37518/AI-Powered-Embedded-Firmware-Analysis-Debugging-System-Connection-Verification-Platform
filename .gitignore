@@ -9,6 +9,7 @@ dist/
 apps/*/dist/
 build/
 coverage/
+*.tsbuildinfo
 
 # Environment & Secrets (NEVER commit real credentials)
 .env

@@ -1,0 +1,105 @@
+import React from 'react';
+import { RotateCcw, Server } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { PHASE_01_INTEGRATION_STATUS } from '@/services/interfaces';
+import { useSemiconStore } from '@/state/SemiconStore';
+
+export const SettingsPage: React.FC = () => {
+  const { theme, setTheme, editorFontSize, setEditorFontSize, resetDemoState } =
+    useSemiconStore();
+
+  return (
+    <div className="space-y-5">
+      <Breadcrumbs items={[{ label: 'Dashboard', to: '/' }, { label: 'Settings' }]} />
+
+      <div>
+        <h1 className="text-xl font-bold text-txt-primary">Workspace Settings</h1>
+        <p className="mt-0.5 text-xs text-txt-secondary">
+          Configure UI preferences, editor readability, and inspect Phase 01 service integration readiness
+        </p>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Appearance &amp; Code Editor Preferences</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 text-xs">
+            <div>
+              <p className="font-medium text-txt-primary">Dark Semiconductor Surface Variant</p>
+              <div className="mt-2 flex gap-2.5">
+                <Button
+                  variant={theme === 'navy' ? 'primary' : 'secondary'}
+                  size="sm"
+                  onClick={() => setTheme('navy')}
+                >
+                  Deep Navy (Default)
+                </Button>
+                <Button
+                  variant={theme === 'obsidian' ? 'primary' : 'secondary'}
+                  size="sm"
+                  onClick={() => setTheme('obsidian')}
+                >
+                  High-Contrast Obsidian
+                </Button>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="editor-font" className="block font-medium text-txt-primary">
+                Monaco Editor Font Size: <span className="font-mono text-accent-cyan">{editorFontSize}px</span>
+              </label>
+              <input
+                id="editor-font"
+                type="range"
+                min={11}
+                max={18}
+                value={editorFontSize}
+                onChange={(e) => setEditorFontSize(Number(e.target.value))}
+                className="mt-2 w-full accent-cyan-400"
+              />
+            </div>
+
+            <div className="border-t border-border-subtle pt-3">
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<RotateCcw className="h-3.5 w-3.5" />}
+                onClick={resetDemoState}
+              >
+                Reset Local Demonstration State
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Server className="h-4 w-4 text-accent-cyan" />
+              Backend &amp; AI Adapter Readiness (Phase 01)
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2.5 text-xs">
+            {PHASE_01_INTEGRATION_STATUS.map((svc) => (
+              <div
+                key={svc.service}
+                className="rounded-lg border border-border-subtle bg-surface-elevated/60 p-3 space-y-1"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-txt-primary">{svc.service}</span>
+                  <span className="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-300">
+                    Not Connected ({svc.phaseTarget})
+                  </span>
+                </div>
+                <p className="text-txt-secondary">{svc.notes}</p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};

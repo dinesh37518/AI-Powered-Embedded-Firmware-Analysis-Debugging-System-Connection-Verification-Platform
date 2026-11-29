@@ -3,58 +3,61 @@
 > **AI-Powered Embedded Firmware Analysis, Debugging & System Connection Verification Platform**
 > *"We don't just debug the firmware — we verify whether the firmware and hardware agree."*
 
-**Current Phase:** `Phase 00 – Competition & Technical Foundation` (Architecture & Specification Gate — Pending Approval)
+**Current Phase:** `Phase 01 – SemiconAI Product UI/UX Foundation` (Implemented & Tested — Pending User Approval)  
 **Operating Mode:** Strict Software-Only Engineering Verification (No Physical Hardware Required)
 
 ---
 
-## Project Positioning
+## Quick Start (Phase 01 Frontend Workbench)
 
-SemiconAI is an **Evidence-Driven Firmware ↔ Hardware Verification Platform**. Rather than treating firmware static analysis, microcontroller pin selection, circuit schematics, and board wiring photos as isolated tasks, SemiconAI correlates all available digital design artifacts inside an **Engineering Evidence Graph** and assigns every engineering finding a strict epistemic state:
+```bash
+# 1. Install frontend dependencies
+npm --prefix apps/web install
 
-- `VERIFIED` — Proven deterministically from consistent, authoritative digital artifacts.
-- `SUSPECTED` — Inferred heuristically from noisy/incomplete sources (e.g., raster schematic OCR or board photo vision) pending corroboration or confirmation.
-- `USER CONFIRMED` — Explicitly confirmed or supplied by the engineer through targeted clarification or manual connection entry.
-- `UNKNOWN` — Missing, occluded, ambiguous, or physically measurable only (never fabricated as verified).
+# 2. Start local Vite development server
+npm run dev
+
+# 3. Run typecheck, automated UI tests, and production build
+npm run typecheck
+npm test
+npm run build
+```
+
+> **Note:** Phase 01 implements the complete dark-navy/cyan UI/UX foundation across all 15 engineering screens using clearly labelled demonstration data. Backend engines (FastAPI, Supabase persistence, sandboxed Clang/Cppcheck workers, and server-side Google Gemini integration) connect in subsequent phases.
 
 ---
 
-## Phase 00 Documentation Index
+## Documentation Index
 
 | Document | Purpose | Link |
 | :--- | :--- | :--- |
-| **Phase 00 Technical Foundation** | Master 18-section engineering specification covering problem statement, 10 core modules, architecture, stack trade-offs, Evidence Graph, security, benchmarks, competition positioning, 15-phase roadmap, and risks | [PHASE_00_TECHNICAL_FOUNDATION.md](docs/PHASE_00_TECHNICAL_FOUNDATION.md) |
-| **Evidence Graph & Rules Spec** | Canonical node/edge taxonomy, PostgreSQL + Pydantic data contracts, 4-state transition logic, cross-domain rule catalog, and LLM grounding invariants | [EVIDENCE_GRAPH_SCHEMA.md](docs/architecture/EVIDENCE_GRAPH_SCHEMA.md) |
-| **UI/UX Design System & Workflows** | Dark-navy/cyan semiconductor visual architecture, layout hierarchy, screen blueprints, Monaco diagnostics/diff UX, and 6-stage guided workflow | [UI_UX_DESIGN_SYSTEM.md](docs/design/UI_UX_DESIGN_SYSTEM.md) |
-| **Security & Sandbox Controls** | Threat model, upload sanitization, isolated firmware build/analysis container profile, immutable artifact retention, patch approval gate, and audit trail | [SECURITY_AND_SANDBOX_CONTROLS.md](docs/architecture/SECURITY_AND_SANDBOX_CONTROLS.md) |
-| **Phase 00 Approval Checklist** | Gate criteria, verified baseline findings, and open architectural/product decisions requiring explicit sign-off before Phase 01 | [PHASE_00_APPROVAL_CHECKLIST.md](docs/PHASE_00_APPROVAL_CHECKLIST.md) |
+| **Phase 00 Technical Foundation** | Complete 18-section architecture, 10 core modules, stack evaluation, benchmarks & 15-phase roadmap | [PHASE_00_TECHNICAL_FOUNDATION.md](docs/PHASE_00_TECHNICAL_FOUNDATION.md) |
+| **Evidence Graph & Rules Spec** | Canonical node/edge taxonomy, PostgreSQL + Pydantic data contracts, 4-state transition logic | [EVIDENCE_GRAPH_SCHEMA.md](docs/architecture/EVIDENCE_GRAPH_SCHEMA.md) |
+| **UI/UX Design System** | Dark-navy/cyan visual architecture, design tokens, and 6-stage guided workflow | [UI_UX_DESIGN_SYSTEM.md](docs/design/UI_UX_DESIGN_SYSTEM.md) |
+| **Security & Sandbox Controls** | Threat model, upload sanitization, isolated firmware worker profile & audit log | [SECURITY_AND_SANDBOX_CONTROLS.md](docs/architecture/SECURITY_AND_SANDBOX_CONTROLS.md) |
+| **Phase 01 Implementation Guide** | Implemented frontend architecture, design tokens, demo boundaries & verification results | [PHASE_01_UI_UX_IMPLEMENTATION.md](docs/design/PHASE_01_UI_UX_IMPLEMENTATION.md) |
+| **Phase 01 Screen Inventory** | Full route table across all 15 core screens + Settings | [PHASE_01_SCREEN_INVENTORY.md](docs/design/PHASE_01_SCREEN_INVENTORY.md) |
+| **Phase 01 Acceptance Checklist** | Gate verification results and Phase 01 release record | [PHASE_01_ACCEPTANCE_CHECKLIST.md](docs/design/PHASE_01_ACCEPTANCE_CHECKLIST.md) |
 
 ---
 
-## Planned Target Repository Layout (Phase 01+)
-
-> **Note:** No application source code has been generated in Phase 00 per strict gate discipline. The structure below defines the target layout to be scaffolded in Phase 01 upon approval.
+## Repository Layout
 
 ```text
 semiconai/
 ├── apps/
-│   ├── web/                    # React + TypeScript + Tailwind + Monaco Editor SPA
-│   └── api/                    # Python + FastAPI orchestration & deterministic rules backend
-├── workers/
-│   ├── firmware-sandbox/       # Isolated Clang/Cppcheck/AST/simulation container worker
-│   └── vision-schematic/       # OpenCV + KiCad/PDF/OCR + VLM structured extraction worker
-├── packages/
-│   ├── mcu-profiles/           # Curated versioned MCU pinout, AF mux, electrical & datasheet profiles
-│   └── schemas/                # Shared OpenAPI / JSON Schema contracts for Evidence Graph & Findings
-├── benchmarks/                 # Reproducible software-only test cases & evaluation harness
-├── docs/                       # Phase 00+ architecture, UI/UX, security & verification specs
-└── infra/                      # Docker Compose, PostgreSQL + pgvector, worker sandbox policies
+│   └── web/                    # React + TypeScript + Tailwind + Monaco + React Flow workbench
+├── docs/                       # Phase 00 & Phase 01 architecture, UI/UX, security & gate docs
+├── .env.example                # Placeholder environment template (no secrets committed)
+├── .gitignore                  # Excludes node_modules, dist, .env, local caches
+└── package.json                # Root npm convenience scripts
 ```
 
 ---
 
 ## Strict Engineering Guardrails
 
-1. **No Hallucinated Verification:** AI models may propose hypotheses (`SUSPECTED`), draft questions, or suggest diffs, but only deterministic rule evaluators operating on structured artifacts may promote a finding to `VERIFIED`.
-2. **Software-Only Honesty:** SemiconAI never claims to have measured physical voltage, current, continuity, solder quality, or signal integrity. Properties requiring physical bench equipment are explicitly categorized as `UNKNOWN (Requires Physical Measurement)`.
-3. **Human-in-the-Loop Code Safety:** Original uploaded firmware and schematics remain immutable. Every AI-proposed firmware patch requires explicit engineer review and approval in a Monaco Diff view before application and revalidation.
+1. **No Hallucinated Verification:** AI models may never promote findings to `VERIFIED`; only deterministic engines operating over structured digital artifacts may assign `VERIFIED`.
+2. **Software-Only Honesty:** SemiconAI never claims to measure physical voltage, current, continuity, solder quality, or signal integrity.
+3. **Human-in-the-Loop Code Safety:** Original firmware files stay immutable; proposed diffs require explicit user review and approval.
+4. **Server-Side Secrets Only:** Google Gemini and Supabase service keys stay strictly outside frontend code.
