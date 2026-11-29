@@ -2,7 +2,7 @@
 
 > **Product:** SemiconAI — AI-Powered Embedded Firmware Analysis, Debugging & System Connection Verification Platform  
 > **Positioning:** Evidence-Driven Firmware ↔ Hardware Verification Platform  
-> **Phase Status:** Implemented & Automated Checks Verified (Awaiting Live SQL Migration Execution in Supabase & Phase 04 Approval)
+> **Phase Status:** Implemented, Supabase Migrations Applied & Live DB/Storage RLS Verified (Pending User Sign-Up E2E & Phase 04 Approval)
 
 ---
 
@@ -90,4 +90,10 @@ Defined in `apps/web/src/services/fileValidation.ts`:
 - **Vitest Suite (`npm --prefix apps/web test`):** `3` test files, `32/32` tests passed (`src/test/engineeringFiles.test.tsx`: 7 tests; `src/test/authAndProjects.test.tsx`: 13 tests; `src/test/App.test.tsx`: 12 tests). Covers categorization, anti-traversal/MIME/magic validation, duplicate handling, storage path builders, compensating rollback, mocked workspace UI workflows, preview rendering, download, delete confirmation, and cross-project URL blocking.
 - **Production Build & Env Verification (`npm --prefix apps/web run build`):** `2769` modules built cleanly; `DIST_LEAKS=0` verified zero `GEMINI_API_KEY` leakage into `apps/web/dist` while confirming public `VITE_SUPABASE_URL` loaded from consolidated root `.env`.
 - **Live HTTP Preview:** Verified `vite preview` serving `/auth/sign-in` and `/workspace/files` with HTTP `200`.
-- **Live Supabase Check & Limitation:** Probing the configured hosted Supabase instance succeeded for client connectivity (`getSession()` OK), while PostgreSQL queries returned `404 PGRST205` (`public.projects` and `public.engineering_files` missing from schema cache) because the SQL migrations (`0001` & `0002`) have not yet been applied in the user's Supabase Dashboard SQL Editor. End-to-end live multi-user file upload, signed/authenticated download, deletion cleanup, and two-user cross-account Storage/DB RLS checks remain pending until those two SQL migrations are executed in Supabase.
+- **Live Hosted Supabase Migrations & Catalog Verification (configured SemiconAI hosted project):**
+  - Applied [`0001_phase_02_projects.sql`](../infra/supabase/migrations/0001_phase_02_projects.sql) (`phase_02_projects`, version `20261129111932`) and [`0002_phase_03_engineering_files.sql`](../infra/supabase/migrations/0002_phase_03_engineering_files.sql) (`phase_03_engineering_files`, version `20261129112021`) in order on PostgreSQL 17.
+  - Verified `public.projects` and `public.engineering_files` exist with `FORCE ROW LEVEL SECURITY` (`relrowsecurity = true`, `relforcerowsecurity = true`), explicit `REVOKE ALL FROM PUBLIC` / `GRANT SELECT, INSERT, UPDATE, DELETE TO authenticated`, `(SELECT auth.uid())` RLS policies, `SET search_path = ''` update triggers, and 8 PK/unique/filter indexes.
+  - Verified private Storage bucket `semiconai-engineering-files` (`public = false`, `file_size_limit = 26214400`) and 3 `storage.objects` RLS policies (`SELECT`, `INSERT`, `DELETE`; `UPDATE` omitted to prevent silent overwrites).
+  - Security & Performance Advisors (`get_advisors`): zero warnings or errors on any SemiconAI table, function, trigger, or RLS policy.
+  - Live HTTP client checks (`@supabase/supabase-js` against hosted project URL): confirmed `public.projects` & `public.engineering_files` PostgREST endpoints respond (`200 OK`, `0` rows returned unauthenticated), unauthenticated `INSERT` into both tables fails with `401 / 42501`, unauthenticated Storage upload fails with `"new row violates row-level security policy"`, and public bucket fetch returns HTTP `400`.
+- **Pending Live User E2E Limitation:** Because email confirmation (`mailer_autoconfirm = false`) is enabled on the hosted project and `0` user accounts exist yet (`auth.users` count `0`), live authenticated browser/HTTP upload → download → delete and live two-user cross-account penetration require signing up and confirming two email accounts first.

@@ -49,6 +49,7 @@ CREATE INDEX IF NOT EXISTS idx_engineering_files_project_checksum
 CREATE OR REPLACE FUNCTION public.handle_engineering_files_before_update()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
   IF NEW.id IS DISTINCT FROM OLD.id THEN
@@ -63,90 +64,108 @@ BEGIN
   IF NEW.storage_path IS DISTINCT FROM OLD.storage_path THEN
     RAISE EXCEPTION 'File storage_path is immutable.';
   END IF;
-  NEW.updated_at := now();
+  NEW.updated_at := pg_catalog.now();
   RETURN NEW;
 END;
 $$;
 
-DROP TRIGGER IF EXISTS trg_engineering_files_before_update ON public.engineering_files;
-CREATE TRIGGER trg_engineering_files_before_update
-  BEFORE UPDATE ON public.engineering_files
-  FOR EACH ROW
-  EXECUTE FUNCTION public.handle_engineering_files_before_update();
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgname = 'trg_engineering_files_before_update'
+      AND tgrelid = 'public.engineering_files'::regclass
+  ) THEN
+    CREATE TRIGGER trg_engineering_files_before_update
+      BEFORE UPDATE ON public.engineering_files
+      FOR EACH ROW
+      EXECUTE FUNCTION public.handle_engineering_files_before_update();
+  END IF;
+END $$;
 
 -- Strict Row Level Security on public.engineering_files
 ALTER TABLE public.engineering_files ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.engineering_files FORCE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS "engineering_files_select_own" ON public.engineering_files;
-CREATE POLICY "engineering_files_select_own"
-  ON public.engineering_files
-  FOR SELECT
-  TO authenticated
-  USING (
-    auth.uid() = owner_id
-    AND EXISTS (
-      SELECT 1
-      FROM public.projects p
-      WHERE p.id = project_id
-        AND p.owner_id = auth.uid()
-    )
-  );
+REVOKE ALL ON TABLE public.engineering_files FROM PUBLIC;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.engineering_files TO authenticated;
 
-DROP POLICY IF EXISTS "engineering_files_insert_own" ON public.engineering_files;
-CREATE POLICY "engineering_files_insert_own"
-  ON public.engineering_files
-  FOR INSERT
-  TO authenticated
-  WITH CHECK (
-    auth.uid() = owner_id
-    AND storage_path LIKE (auth.uid()::text || '/' || project_id::text || '/' || id::text || '/%')
-    AND EXISTS (
-      SELECT 1
-      FROM public.projects p
-      WHERE p.id = project_id
-        AND p.owner_id = auth.uid()
-    )
-  );
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'engineering_files' AND policyname = 'engineering_files_select_own') THEN
+    CREATE POLICY "engineering_files_select_own"
+      ON public.engineering_files
+      FOR SELECT
+      TO authenticated
+      USING (
+        (SELECT auth.uid()) = owner_id
+        AND EXISTS (
+          SELECT 1
+          FROM public.projects p
+          WHERE p.id = project_id
+            AND p.owner_id = (SELECT auth.uid())
+        )
+      );
+  END IF;
 
-DROP POLICY IF EXISTS "engineering_files_update_own" ON public.engineering_files;
-CREATE POLICY "engineering_files_update_own"
-  ON public.engineering_files
-  FOR UPDATE
-  TO authenticated
-  USING (
-    auth.uid() = owner_id
-    AND EXISTS (
-      SELECT 1
-      FROM public.projects p
-      WHERE p.id = project_id
-        AND p.owner_id = auth.uid()
-    )
-  )
-  WITH CHECK (
-    auth.uid() = owner_id
-    AND EXISTS (
-      SELECT 1
-      FROM public.projects p
-      WHERE p.id = project_id
-        AND p.owner_id = auth.uid()
-    )
-  );
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'engineering_files' AND policyname = 'engineering_files_insert_own') THEN
+    CREATE POLICY "engineering_files_insert_own"
+      ON public.engineering_files
+      FOR INSERT
+      TO authenticated
+      WITH CHECK (
+        (SELECT auth.uid()) = owner_id
+        AND storage_path LIKE ((SELECT auth.uid())::text || '/' || project_id::text || '/' || id::text || '/%')
+        AND EXISTS (
+          SELECT 1
+          FROM public.projects p
+          WHERE p.id = project_id
+            AND p.owner_id = (SELECT auth.uid())
+        )
+      );
+  END IF;
 
-DROP POLICY IF EXISTS "engineering_files_delete_own" ON public.engineering_files;
-CREATE POLICY "engineering_files_delete_own"
-  ON public.engineering_files
-  FOR DELETE
-  TO authenticated
-  USING (
-    auth.uid() = owner_id
-    AND EXISTS (
-      SELECT 1
-      FROM public.projects p
-      WHERE p.id = project_id
-        AND p.owner_id = auth.uid()
-    )
-  );
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'engineering_files' AND policyname = 'engineering_files_update_own') THEN
+    CREATE POLICY "engineering_files_update_own"
+      ON public.engineering_files
+      FOR UPDATE
+      TO authenticated
+      USING (
+        (SELECT auth.uid()) = owner_id
+        AND EXISTS (
+          SELECT 1
+          FROM public.projects p
+          WHERE p.id = project_id
+            AND p.owner_id = (SELECT auth.uid())
+        )
+      )
+      WITH CHECK (
+        (SELECT auth.uid()) = owner_id
+        AND EXISTS (
+          SELECT 1
+          FROM public.projects p
+          WHERE p.id = project_id
+            AND p.owner_id = (SELECT auth.uid())
+        )
+      );
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'engineering_files' AND policyname = 'engineering_files_delete_own') THEN
+    CREATE POLICY "engineering_files_delete_own"
+      ON public.engineering_files
+      FOR DELETE
+      TO authenticated
+      USING (
+        (SELECT auth.uid()) = owner_id
+        AND EXISTS (
+          SELECT 1
+          FROM public.projects p
+          WHERE p.id = project_id
+            AND p.owner_id = (SELECT auth.uid())
+        )
+      );
+  END IF;
+END $$;
 
 -- Private Supabase Storage bucket for SemiconAI engineering files
 INSERT INTO storage.buckets (id, name, public, file_size_limit)
@@ -156,59 +175,65 @@ ON CONFLICT (id) DO UPDATE
       file_size_limit = EXCLUDED.file_size_limit;
 
 -- Storage Object RLS: isolate reads, uploads, and deletes strictly to owning user & owned project
-DROP POLICY IF EXISTS "storage_engineering_files_select_own" ON storage.objects;
-CREATE POLICY "storage_engineering_files_select_own"
-  ON storage.objects
-  FOR SELECT
-  TO authenticated
-  USING (
-    bucket_id = 'semiconai-engineering-files'
-    AND array_length(storage.foldername(name), 1) = 3
-    AND (storage.foldername(name))[1] = auth.uid()::text
-    AND (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    AND (storage.foldername(name))[3] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    AND EXISTS (
-      SELECT 1
-      FROM public.projects p
-      WHERE p.id = ((storage.foldername(name))[2])::uuid
-        AND p.owner_id = auth.uid()
-    )
-  );
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'storage_engineering_files_select_own') THEN
+    CREATE POLICY "storage_engineering_files_select_own"
+      ON storage.objects
+      FOR SELECT
+      TO authenticated
+      USING (
+        bucket_id = 'semiconai-engineering-files'
+        AND array_length(storage.foldername(name), 1) = 3
+        AND (storage.foldername(name))[1] = (SELECT auth.uid())::text
+        AND (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        AND (storage.foldername(name))[3] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        AND EXISTS (
+          SELECT 1
+          FROM public.projects p
+          WHERE p.id = ((storage.foldername(name))[2])::uuid
+            AND p.owner_id = (SELECT auth.uid())
+        )
+      );
+  END IF;
 
-DROP POLICY IF EXISTS "storage_engineering_files_insert_own" ON storage.objects;
-CREATE POLICY "storage_engineering_files_insert_own"
-  ON storage.objects
-  FOR INSERT
-  TO authenticated
-  WITH CHECK (
-    bucket_id = 'semiconai-engineering-files'
-    AND array_length(storage.foldername(name), 1) = 3
-    AND (storage.foldername(name))[1] = auth.uid()::text
-    AND (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    AND (storage.foldername(name))[3] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    AND EXISTS (
-      SELECT 1
-      FROM public.projects p
-      WHERE p.id = ((storage.foldername(name))[2])::uuid
-        AND p.owner_id = auth.uid()
-    )
-  );
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'storage_engineering_files_insert_own') THEN
+    CREATE POLICY "storage_engineering_files_insert_own"
+      ON storage.objects
+      FOR INSERT
+      TO authenticated
+      WITH CHECK (
+        bucket_id = 'semiconai-engineering-files'
+        AND array_length(storage.foldername(name), 1) = 3
+        AND (storage.foldername(name))[1] = (SELECT auth.uid())::text
+        AND (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        AND (storage.foldername(name))[3] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        AND EXISTS (
+          SELECT 1
+          FROM public.projects p
+          WHERE p.id = ((storage.foldername(name))[2])::uuid
+            AND p.owner_id = (SELECT auth.uid())
+        )
+      );
+  END IF;
 
-DROP POLICY IF EXISTS "storage_engineering_files_delete_own" ON storage.objects;
-CREATE POLICY "storage_engineering_files_delete_own"
-  ON storage.objects
-  FOR DELETE
-  TO authenticated
-  USING (
-    bucket_id = 'semiconai-engineering-files'
-    AND array_length(storage.foldername(name), 1) = 3
-    AND (storage.foldername(name))[1] = auth.uid()::text
-    AND (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    AND (storage.foldername(name))[3] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    AND EXISTS (
-      SELECT 1
-      FROM public.projects p
-      WHERE p.id = ((storage.foldername(name))[2])::uuid
-        AND p.owner_id = auth.uid()
-    )
-  );
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'storage_engineering_files_delete_own') THEN
+    CREATE POLICY "storage_engineering_files_delete_own"
+      ON storage.objects
+      FOR DELETE
+      TO authenticated
+      USING (
+        bucket_id = 'semiconai-engineering-files'
+        AND array_length(storage.foldername(name), 1) = 3
+        AND (storage.foldername(name))[1] = (SELECT auth.uid())::text
+        AND (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        AND (storage.foldername(name))[3] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        AND EXISTS (
+          SELECT 1
+          FROM public.projects p
+          WHERE p.id = ((storage.foldername(name))[2])::uuid
+            AND p.owner_id = (SELECT auth.uid())
+        )
+      );
+  END IF;
+END $$;

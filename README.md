@@ -3,7 +3,7 @@
 > **AI-Powered Embedded Firmware Analysis, Debugging & System Connection Verification Platform**
 > *"We don't just debug the firmware — we verify whether the firmware and hardware agree."*
 
-**Current Phase:** `Phase 03 – Engineering File Management & Secure File Storage` (Implemented & Automated Checks Verified — Apply SQL Migrations & Pending Phase 04 Approval)  
+**Current Phase:** `Phase 03 – Engineering File Management & Secure File Storage` (Live Supabase Schema/Bucket Applied & Verified — Pending Phase 04 Approval)  
 **Operating Mode:** Strict Software-Only Engineering Verification (No Physical Hardware Required)
 
 ---
@@ -17,7 +17,8 @@ npm --prefix apps/web install
 # 2. Configure root environment variables (copy placeholders, never commit .env)
 cp .env.example .env
 # Populate VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, and backend-only GEMINI_API_KEY in root .env
-# Apply SQL migrations in Supabase SQL Editor in order:
+# Migrations in infra/supabase/migrations/ (0001 then 0002) are already applied to the live SemiconAI project;
+# for a fresh Supabase instance, run:
 #   1) infra/supabase/migrations/0001_phase_02_projects.sql
 #   2) infra/supabase/migrations/0002_phase_03_engineering_files.sql
 

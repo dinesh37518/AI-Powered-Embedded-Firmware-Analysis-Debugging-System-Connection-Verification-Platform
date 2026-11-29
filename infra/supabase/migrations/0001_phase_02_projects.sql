@@ -3,7 +3,7 @@
 -- Security invariant:
 --   1. owner_id strictly maps to auth.users(id).
 --   2. No custom password or credential tables exist.
---   3. FORCE ROW LEVEL SECURITY ensures every query is isolated to auth.uid() = owner_id.
+--   3. FORCE ROW LEVEL SECURITY ensures every query is isolated to (SELECT auth.uid()) = owner_id.
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
@@ -54,51 +54,70 @@ CREATE INDEX IF NOT EXISTS idx_projects_owner_archived
 CREATE OR REPLACE FUNCTION public.handle_projects_before_update()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
   IF NEW.owner_id IS DISTINCT FROM OLD.owner_id THEN
     RAISE EXCEPTION 'Project ownership cannot be reassigned.';
   END IF;
-  NEW.updated_at := now();
+  NEW.updated_at := pg_catalog.now();
   RETURN NEW;
 END;
 $$;
 
-DROP TRIGGER IF EXISTS trg_projects_before_update ON public.projects;
-CREATE TRIGGER trg_projects_before_update
-  BEFORE UPDATE ON public.projects
-  FOR EACH ROW
-  EXECUTE FUNCTION public.handle_projects_before_update();
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgname = 'trg_projects_before_update'
+      AND tgrelid = 'public.projects'::regclass
+  ) THEN
+    CREATE TRIGGER trg_projects_before_update
+      BEFORE UPDATE ON public.projects
+      FOR EACH ROW
+      EXECUTE FUNCTION public.handle_projects_before_update();
+  END IF;
+END $$;
 
 -- Strict Row Level Security (RLS)
 ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.projects FORCE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS "projects_select_own" ON public.projects;
-CREATE POLICY "projects_select_own"
-  ON public.projects
-  FOR SELECT
-  TO authenticated
-  USING (auth.uid() = owner_id);
+REVOKE ALL ON TABLE public.projects FROM PUBLIC;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.projects TO authenticated;
 
-DROP POLICY IF EXISTS "projects_insert_own" ON public.projects;
-CREATE POLICY "projects_insert_own"
-  ON public.projects
-  FOR INSERT
-  TO authenticated
-  WITH CHECK (auth.uid() = owner_id);
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'projects' AND policyname = 'projects_select_own') THEN
+    CREATE POLICY "projects_select_own"
+      ON public.projects
+      FOR SELECT
+      TO authenticated
+      USING ((SELECT auth.uid()) = owner_id);
+  END IF;
 
-DROP POLICY IF EXISTS "projects_update_own" ON public.projects;
-CREATE POLICY "projects_update_own"
-  ON public.projects
-  FOR UPDATE
-  TO authenticated
-  USING (auth.uid() = owner_id)
-  WITH CHECK (auth.uid() = owner_id);
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'projects' AND policyname = 'projects_insert_own') THEN
+    CREATE POLICY "projects_insert_own"
+      ON public.projects
+      FOR INSERT
+      TO authenticated
+      WITH CHECK ((SELECT auth.uid()) = owner_id);
+  END IF;
 
-DROP POLICY IF EXISTS "projects_delete_own" ON public.projects;
-CREATE POLICY "projects_delete_own"
-  ON public.projects
-  FOR DELETE
-  TO authenticated
-  USING (auth.uid() = owner_id);
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'projects' AND policyname = 'projects_update_own') THEN
+    CREATE POLICY "projects_update_own"
+      ON public.projects
+      FOR UPDATE
+      TO authenticated
+      USING ((SELECT auth.uid()) = owner_id)
+      WITH CHECK ((SELECT auth.uid()) = owner_id);
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'projects' AND policyname = 'projects_delete_own') THEN
+    CREATE POLICY "projects_delete_own"
+      ON public.projects
+      FOR DELETE
+      TO authenticated
+      USING ((SELECT auth.uid()) = owner_id);
+  END IF;
+END $$;
