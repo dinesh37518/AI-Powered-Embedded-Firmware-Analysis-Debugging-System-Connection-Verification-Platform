@@ -16,6 +16,7 @@ import { APPROVED_MCU_PROFILES } from '@/data/mcuProfiles';
 import { useAuth } from '@/auth/useAuth';
 import { AppServiceError, mapDatabaseError } from '@/auth/authErrors';
 import { projectService, type CreateProjectInput } from '@/services/projectService';
+import { engineeringFileService } from '@/services/engineeringFileService';
 import type {
   ActivityEvent,
   ArtifactCategory,
@@ -62,6 +63,9 @@ interface SemiconStoreContextValue {
   projectsLoading: boolean;
   projectsError: string | null;
   refreshProjects: () => Promise<void>;
+  fileCountsByProject: Record<string, number>;
+  refreshFileCounts: () => Promise<void>;
+  setProjectFileCount: (projectId: string, count: number) => void;
   activeProjectId: string;
   setActiveProjectId: (id: string) => void;
   activeProject: Project | null;
@@ -119,6 +123,7 @@ export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectsLoading, setProjectsLoading] = useState<boolean>(false);
   const [projectsError, setProjectsError] = useState<string | null>(null);
+  const [fileCountsByProject, setFileCountsByProject] = useState<Record<string, number>>({});
   const [activeProjectId, setActiveProjectId] = useState<string>('');
 
   const [connections, setConnections] = useState<ConnectionMapping[]>(DEMO_CONNECTIONS);
@@ -165,9 +170,23 @@ export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [dismissToast]
   );
 
+  const refreshFileCounts = useCallback(async () => {
+    if (!user || !isConfigured) {
+      setFileCountsByProject({});
+      return;
+    }
+    const counts = await engineeringFileService.listFileCountsByProject(user.id);
+    setFileCountsByProject(counts);
+  }, [user, isConfigured]);
+
+  const setProjectFileCount = useCallback((projectId: string, count: number) => {
+    setFileCountsByProject((prev) => ({ ...prev, [projectId]: Math.max(0, count) }));
+  }, []);
+
   const refreshProjects = useCallback(async () => {
     if (!user) {
       setProjects([]);
+      setFileCountsByProject({});
       setActiveProjectId('');
       setProjectsError(null);
       setProjectsLoading(false);
@@ -176,7 +195,8 @@ export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     if (!isConfigured) {
       setProjects([]);
-      setProjectsError('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+      setFileCountsByProject({});
+      setProjectsError('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.');
       setProjectsLoading(false);
       return;
     }
@@ -189,6 +209,9 @@ export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setActiveProjectId((curr) => {
         if (curr && list.some((p) => p.id === curr)) return curr;
         return (list.find((p) => !p.archivedAt) ?? list[0])?.id ?? '';
+      });
+      void engineeringFileService.listFileCountsByProject(user.id).then((counts) => {
+        setFileCountsByProject(counts);
       });
     } catch (err) {
       const mapped = err instanceof AppServiceError ? err : mapDatabaseError(err, 'load projects');
@@ -543,6 +566,9 @@ export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ child
     projectsLoading,
     projectsError,
     refreshProjects,
+    fileCountsByProject,
+    refreshFileCounts,
+    setProjectFileCount,
     activeProjectId,
     setActiveProjectId,
     activeProject,

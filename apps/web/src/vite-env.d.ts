@@ -9,6 +9,7 @@ interface ImportMetaEnv {
   readonly NEXT_PUBLIC_SUPABASE_ANON_KEY?: string;
   readonly VITE_API_BASE_URL?: string;
   readonly VITE_APP_MODE?: string;
+  readonly VITE_MAX_FILE_SIZE_MB?: string;
 }
 
 interface ImportMeta {

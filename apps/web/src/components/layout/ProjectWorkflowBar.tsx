@@ -10,7 +10,7 @@ export const ProjectWorkflowBar: React.FC = () => {
 
   const stages = [
     { step: 1, label: 'Overview', to: projId ? `/projects/${projId}` : '/projects' },
-    { step: 2, label: 'Upload', to: projId ? `/projects/${projId}/upload` : '/projects/new' },
+    { step: 2, label: 'Files', to: projId ? `/projects/${projId}/files` : '/workspace/files' },
     { step: 3, label: 'Firmware', to: '/workspace/firmware' },
     { step: 4, label: 'Connections', to: '/workspace/connections' },
     { step: 5, label: 'Schematics', to: '/workspace/schematics' },

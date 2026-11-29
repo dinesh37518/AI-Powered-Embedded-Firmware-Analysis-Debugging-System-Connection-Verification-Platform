@@ -14,6 +14,7 @@ import {
 import { AppServiceError, mapAuthError, mapDatabaseError } from '@/auth/authErrors';
 import { isSupabaseConfigured, resolveSupabaseConfig } from '@/lib/supabaseClient';
 import { isValidUuid, projectService, validateCreateProjectInput } from '@/services/projectService';
+import { engineeringFileService } from '@/services/engineeringFileService';
 import type { Project } from '@/types/semiconai';
 
 const USER_A = {
@@ -68,6 +69,7 @@ describe('Phase 02 Authentication & Protected Routing', () => {
     vi.restoreAllMocks();
     vi.spyOn(authService, 'isConfigured').mockReturnValue(true);
     vi.spyOn(authService, 'onAuthStateChange').mockReturnValue(() => {});
+    vi.spyOn(engineeringFileService, 'listFileCountsByProject').mockResolvedValue({});
   });
 
   it('validates email, password strength, and confirm password rules accurately', () => {
@@ -229,6 +231,7 @@ describe('Phase 02 Supabase Project Lifecycle & RLS Security Guards', () => {
     vi.spyOn(authService, 'isConfigured').mockReturnValue(true);
     vi.spyOn(authService, 'getSession').mockResolvedValue(SESSION_A);
     vi.spyOn(authService, 'onAuthStateChange').mockReturnValue(() => {});
+    vi.spyOn(engineeringFileService, 'listFileCountsByProject').mockResolvedValue({});
   });
 
   it('validates project UUIDs, inputs, and sanitizes RLS/database error codes', () => {

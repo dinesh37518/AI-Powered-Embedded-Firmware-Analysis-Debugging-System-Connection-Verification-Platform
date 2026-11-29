@@ -42,7 +42,7 @@ function requireClient() {
   if (!client) {
     throw new AppServiceError(
       'UNCONFIGURED',
-      'Supabase authentication is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (or VITE_SUPABASE_ANON_KEY) in .env.local.'
+      'Supabase authentication is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in the root .env file.'
     );
   }
   return client;

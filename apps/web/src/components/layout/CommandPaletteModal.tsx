@@ -44,7 +44,7 @@ export const CommandPaletteModal: React.FC = () => {
       { id: 'sc-1', group: 'Screens', title: 'Dashboard', subtitle: 'Analytics, Hero & Shortcuts', route: '/' },
       { id: 'sc-2', group: 'Screens', title: 'My Projects', subtitle: 'Browse & filter workspaces', route: '/projects' },
       { id: 'sc-3', group: 'Screens', title: 'Create Project Wizard', subtitle: '5-step guided setup', route: '/projects/new' },
-      { id: 'sc-4', group: 'Screens', title: 'Engineering File Upload', subtitle: 'Firmware, schematics, photos', route: projId ? `/projects/${projId}/upload` : '/projects/new' },
+      { id: 'sc-4', group: 'Screens', title: 'Engineering Files', subtitle: 'Firmware, schematics, photos & storage', route: projId ? `/projects/${projId}/files` : '/workspace/files' },
       { id: 'sc-5', group: 'Screens', title: 'Firmware Analysis Workspace', subtitle: 'Monaco IDE & Findings', route: '/workspace/firmware' },
       { id: 'sc-6', group: 'Screens', title: 'MCU Device Library', subtitle: '6 approved MCU profiles', route: '/mcu-library' },
       { id: 'sc-7', group: 'Screens', title: 'System Connection Workspace', subtitle: 'Pin mapping & conflicts', route: '/workspace/connections' },

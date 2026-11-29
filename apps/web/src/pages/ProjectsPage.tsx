@@ -27,6 +27,7 @@ export const ProjectsPage: React.FC = () => {
     projectsLoading,
     projectsError,
     refreshProjects,
+    fileCountsByProject,
     setActiveProjectId,
   } = useSemiconStore();
 
@@ -301,7 +302,9 @@ export const ProjectsPage: React.FC = () => {
 
                 <div className="mt-4 flex items-center justify-between border-t border-border-subtle pt-3">
                   <span className="text-[11px] text-txt-muted">
-                    Updated {formatProjectTimestamp(proj.updatedAt)}
+                    {fileCountsByProject[proj.id] ?? 0} file
+                    {(fileCountsByProject[proj.id] ?? 0) === 1 ? '' : 's'} • Updated{' '}
+                    {formatProjectTimestamp(proj.updatedAt)}
                   </span>
                   <Button variant="cyan" size="sm" onClick={() => openProject(proj)}>
                     Open Project

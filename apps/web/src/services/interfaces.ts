@@ -71,8 +71,8 @@ export function getIntegrationStatuses(supabaseConfigured: boolean): BackendInte
       configured: supabaseConfigured,
       phaseTarget: 'Phase 02 (Active Architecture)',
       notes: supabaseConfigured
-        ? 'Connected via public URL + publishable/anon key; private project ownership enforced via PostgreSQL RLS.'
-        : 'Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (or NEXT_PUBLIC_SUPABASE_*) in .env.local to connect live Supabase Auth and project storage.',
+        ? 'Connected via public URL + publishable/anon key; private project & file ownership enforced via PostgreSQL + Storage RLS.'
+        : 'Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in the root .env file to connect live Supabase Auth, Projects, and File Storage.',
     },
     {
       service: 'FastAPI Orchestrator',

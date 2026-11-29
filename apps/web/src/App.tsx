@@ -12,6 +12,7 @@ import { DashboardPage } from '@/pages/DashboardPage';
 import { ProjectsPage } from '@/pages/ProjectsPage';
 import { CreateProjectPage } from '@/pages/CreateProjectPage';
 import { ProjectOverviewPage } from '@/pages/ProjectOverviewPage';
+import { EngineeringFilesPage } from '@/pages/EngineeringFilesPage';
 import { UploadPage } from '@/pages/UploadPage';
 import { FirmwareWorkspacePage } from '@/pages/FirmwareWorkspacePage';
 import { McuLibraryPage } from '@/pages/McuLibraryPage';
@@ -65,7 +66,9 @@ export const AppRoutes: React.FC = () => (
               <Route path="/projects" element={<ProjectsPage />} />
               <Route path="/projects/new" element={<CreateProjectPage />} />
               <Route path="/projects/:projectId" element={<ProjectOverviewPage />} />
+              <Route path="/projects/:projectId/files" element={<EngineeringFilesPage />} />
               <Route path="/projects/:projectId/upload" element={<UploadPage />} />
+              <Route path="/workspace/files" element={<EngineeringFilesPage />} />
               <Route path="/mcu-library" element={<McuLibraryPage />} />
               <Route path="/workspace/firmware" element={<FirmwareWorkspacePage />} />
               <Route path="/workspace/connections" element={<ConnectionsPage />} />

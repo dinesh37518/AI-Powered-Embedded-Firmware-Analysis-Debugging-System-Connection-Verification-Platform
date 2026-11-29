@@ -52,7 +52,7 @@ export const SemiconLogo: React.FC<{ collapsed?: boolean }> = ({ collapsed }) =>
         <div className="flex items-center gap-1.5">
           <span className="text-sm font-bold tracking-tight text-txt-primary">SemiconAI</span>
           <span className="rounded border border-cyan-400/30 bg-cyan-500/12 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-accent-cyan">
-            Phase 02
+            Phase 03
           </span>
         </div>
         <p className="truncate text-[10px] text-txt-secondary">Firmware ↔ Hardware Verifier</p>
@@ -96,8 +96,8 @@ export const Sidebar: React.FC = () => {
       icon: PanelLeftClose,
     },
     {
-      to: activeProjId ? `/projects/${activeProjId}/upload` : '/projects/new',
-      label: 'Engineering Upload',
+      to: activeProjId ? `/projects/${activeProjId}/files` : '/workspace/files',
+      label: 'Engineering Files',
       icon: UploadCloud,
     },
     {

@@ -338,3 +338,52 @@ export interface AssistantMessage {
   evidenceRefs?: { id: string; label: string; targetRoute: string }[];
   isDemoResponse: boolean;
 }
+
+export type EngineeringFileCategory =
+  | 'firmware_source'
+  | 'firmware_build'
+  | 'schematic'
+  | 'pcb_design'
+  | 'hardware_image'
+  | 'datasheet_doc'
+  | 'config';
+
+export type EngineeringFileUploadStatus = 'UPLOADING' | 'UPLOADED' | 'FAILED';
+
+export interface EngineeringFileRecord {
+  id: string;
+  projectId: string;
+  ownerId: string;
+  originalFilename: string;
+  storagePath: string;
+  fileExtension: string;
+  mimeType: string;
+  fileSizeBytes: number;
+  category: EngineeringFileCategory;
+  checksumSha256: string;
+  uploadStatus: EngineeringFileUploadStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type UploadTransferStage =
+  | 'validating'
+  | 'uploading'
+  | 'recording'
+  | 'completed'
+  | 'failed';
+
+export interface UploadTransferItem {
+  localId: string;
+  fileName: string;
+  fileSizeBytes: number;
+  category: EngineeringFileCategory | null;
+  stage: UploadTransferStage;
+  progressPct: number | null;
+  loadedBytes: number;
+  errorMessage?: string;
+  record?: EngineeringFileRecord;
+}
+
+export type FilePreviewKind = 'monaco' | 'image' | 'pdf' | 'unsupported';
+

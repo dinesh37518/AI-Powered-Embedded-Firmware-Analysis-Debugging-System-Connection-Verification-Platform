@@ -14,18 +14,26 @@ export type AppErrorCode =
 export class AppServiceError extends Error {
   readonly code: AppErrorCode;
   readonly userMessage: string;
+  readonly technicalDetail?: string;
 
   constructor(code: AppErrorCode, userMessage: string, technicalDetail?: string) {
-    super(technicalDetail ?? userMessage);
+    super(userMessage);
     this.name = 'AppServiceError';
     this.code = code;
     this.userMessage = userMessage;
+    this.technicalDetail = technicalDetail;
   }
 }
 
 export function devLogError(context: string, err: unknown): void {
   if (import.meta.env.DEV) {
-    console.warn(`[SemiconAI:${context}]`, err instanceof Error ? err.message : String(err));
+    const msg =
+      err instanceof AppServiceError
+        ? (err.technicalDetail ?? err.userMessage)
+        : err instanceof Error
+          ? err.message
+          : String(err);
+    console.warn(`[SemiconAI:${context}]`, msg);
   }
 }
 
@@ -90,6 +98,84 @@ export function mapAuthError(err: unknown): AppServiceError {
   );
 }
 
+export function mapStorageError(
+  err: unknown,
+  fallbackAction = 'complete the file storage operation'
+): AppServiceError {
+  if (err instanceof AppServiceError) return err;
+
+  const obj =
+    typeof err === 'object' && err !== null
+      ? (err as { code?: string; statusCode?: string | number; status?: number; message?: string })
+      : {};
+  const status = Number(obj.statusCode ?? obj.status ?? 0);
+  const rawMsg = obj.message ?? String(err);
+  const lower = rawMsg.toLowerCase();
+
+  devLogError('Storage', err);
+
+  if (
+    status === 413 ||
+    lower.includes('payload too large') ||
+    lower.includes('maximum allowed size') ||
+    lower.includes('file_size_limit')
+  ) {
+    return new AppServiceError(
+      'VALIDATION_ERROR',
+      'File exceeds the configured Supabase Storage bucket upload limit (25 MB).',
+      rawMsg
+    );
+  }
+  if (
+    status === 401 ||
+    status === 403 ||
+    obj.code === '42501' ||
+    lower.includes('row-level security') ||
+    lower.includes('permission denied') ||
+    lower.includes('unauthorized')
+  ) {
+    return new AppServiceError(
+      'PERMISSION_DENIED',
+      'You do not have permission to access or modify files in this project.',
+      rawMsg
+    );
+  }
+  if (lower.includes('bucket not found')) {
+    return new AppServiceError(
+      'UNKNOWN',
+      'Storage bucket "semiconai-engineering-files" was not found. Apply infra/supabase/migrations/0002_phase_03_engineering_files.sql in your Supabase SQL Editor.',
+      rawMsg
+    );
+  }
+  if (status === 404 || lower.includes('not found') || lower.includes('object not found')) {
+    return new AppServiceError(
+      'NOT_FOUND',
+      'The requested file could not be found in private project storage.',
+      rawMsg
+    );
+  }
+  if (status === 409 || lower.includes('already exists') || obj.code === '23505') {
+    return new AppServiceError(
+      'VALIDATION_ERROR',
+      'A storage conflict occurred because an identical file path already exists.',
+      rawMsg
+    );
+  }
+  if (lower.includes('failed to fetch') || lower.includes('network')) {
+    return new AppServiceError(
+      'NETWORK_ERROR',
+      'Unable to reach Supabase Storage. Verify your connection and try again.',
+      rawMsg
+    );
+  }
+
+  return new AppServiceError(
+    'UNKNOWN',
+    `Unable to ${fallbackAction}. Please try again shortly.`,
+    rawMsg
+  );
+}
+
 export function mapDatabaseError(err: unknown, fallbackAction = 'complete the project operation'): AppServiceError {
   if (err instanceof AppServiceError) return err;
 
@@ -100,6 +186,13 @@ export function mapDatabaseError(err: unknown, fallbackAction = 'complete the pr
 
   devLogError('ProjectDB', err);
 
+  if (code === 'PGRST205' || code === '42P01') {
+    return new AppServiceError(
+      'UNKNOWN',
+      'Database table not found in Supabase schema cache. Apply the SQL migrations in infra/supabase/migrations/ via your Supabase SQL Editor.',
+      rawMsg
+    );
+  }
   if (code === '42501' || lower.includes('row-level security') || lower.includes('permission denied')) {
     return new AppServiceError(
       'PERMISSION_DENIED',

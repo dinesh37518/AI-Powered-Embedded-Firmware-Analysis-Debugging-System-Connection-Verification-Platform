@@ -9,13 +9,16 @@ const PLACEHOLDER_URLS = new Set([
   '',
   'https://your-project-ref.supabase.co',
   'https://example.supabase.co',
+  'your_actual_project_url',
 ]);
 
 const PLACEHOLDER_KEYS = new Set([
   '',
   'your-public-anon-key-placeholder',
   'your-publishable-key-placeholder',
+  'your-public-publishable-or-anon-key-placeholder',
   'your-anon-key',
+  'your_actual_publishable_key',
 ]);
 
 export function resolveSupabaseConfig(

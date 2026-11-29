@@ -290,6 +290,21 @@ export const projectService = {
     }
     const client = requireDatabaseClient();
     try {
+      // Remove associated private storage objects before project delete triggers cascade
+      const { data: filesData } = await client
+        .from('engineering_files')
+        .select('storage_path')
+        .eq('project_id', projectId)
+        .eq('owner_id', ownerId);
+
+      const storagePaths = ((filesData ?? []) as { storage_path: string }[])
+        .map((r) => r.storage_path)
+        .filter(Boolean);
+
+      if (storagePaths.length > 0) {
+        await client.storage.from('semiconai-engineering-files').remove(storagePaths);
+      }
+
       const { data, error } = await client
         .from('projects')
         .delete()

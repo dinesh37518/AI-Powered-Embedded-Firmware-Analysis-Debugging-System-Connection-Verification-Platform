@@ -9,6 +9,7 @@ import { APPROVED_MCU_PROFILES } from '@/data/mcuProfiles';
 import { validateArtifactFile } from '@/lib/utils';
 import { authService } from '@/auth/authService';
 import { projectService } from '@/services/projectService';
+import { engineeringFileService } from '@/services/engineeringFileService';
 import type { Project } from '@/types/semiconai';
 
 const MOCK_USER = {
@@ -68,6 +69,8 @@ describe('SemiconAI Phase 01 + 02 Integrated UI Suite', () => {
     vi.spyOn(authService, 'onAuthStateChange').mockReturnValue(() => {});
     vi.spyOn(projectService, 'listProjects').mockResolvedValue(SEED_PROJECTS);
     vi.spyOn(projectService, 'getProjectById').mockResolvedValue(SEED_PROJECTS[0]);
+    vi.spyOn(engineeringFileService, 'listFileCountsByProject').mockResolvedValue({});
+    vi.spyOn(engineeringFileService, 'listProjectFiles').mockResolvedValue([]);
   });
 
   it('renders authenticated Dashboard with user email, hero tagline, and demo preview assistant', async () => {
@@ -85,7 +88,9 @@ describe('SemiconAI Phase 01 + 02 Integrated UI Suite', () => {
       '/projects',
       '/projects/new',
       `/projects/${SAMPLE_PROJECT_ID}`,
+      `/projects/${SAMPLE_PROJECT_ID}/files`,
       `/projects/${SAMPLE_PROJECT_ID}/upload`,
+      '/workspace/files',
       '/workspace/firmware',
       '/mcu-library',
       '/workspace/connections',
@@ -171,20 +176,22 @@ describe('SemiconAI Phase 01 + 02 Integrated UI Suite', () => {
     });
   });
 
-  it('validates upload files locally without claiming backend analysis occurred', async () => {
+  it('validates upload files safely without claiming backend analysis occurred', async () => {
     expect(validateArtifactFile('main.c', 1200, 'firmware').valid).toBe(true);
     expect(validateArtifactFile('malware.exe', 1200, 'firmware').valid).toBe(false);
     expect(validateArtifactFile('board.kicad_sch', 2048, 'schematic').valid).toBe(true);
     expect(validateArtifactFile('empty.c', 0, 'firmware').valid).toBe(false);
 
-    renderAtRoute(`/projects/${SAMPLE_PROJECT_ID}/upload`);
+    renderAtRoute(`/projects/${SAMPLE_PROJECT_ID}/files`);
     await waitFor(() => {
-      expect(screen.getByText(/No Backend Analysis Claimed in Phase 01/i)).toBeInTheDocument();
+      expect(screen.getByText(/Phase 03 Private Storage & Format Integrity/i)).toBeInTheDocument();
     });
-    const fwInput = screen.getByLabelText(/Upload Firmware Source & Archives/i);
-    const badFile = new File(['bad'], 'payload.exe', { type: 'application/octet-stream' });
+    const fwInput = screen.getByLabelText(/Upload engineering files/i);
+    const badFile = new File(['MZbad'], 'payload.exe', { type: 'application/x-msdownload' });
     fireEvent.change(fwInput, { target: { files: [badFile] } });
-    expect(screen.getAllByText(/Unsupported firmware file format/i).length).toBeGreaterThan(0);
+    await waitFor(() => {
+      expect(screen.getAllByText(/Unsupported format/i).length).toBeGreaterThan(0);
+    });
   });
 
   it('supports Firmware Workspace file switching, severity filter, and Monaco preview', async () => {

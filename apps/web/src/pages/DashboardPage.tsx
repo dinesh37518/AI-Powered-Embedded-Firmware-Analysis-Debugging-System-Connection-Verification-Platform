@@ -124,10 +124,10 @@ export const DashboardPage: React.FC = () => {
                 size="md"
                 icon={<UploadCloud className="h-4 w-4" />}
                 onClick={() =>
-                  navigate(activeProject ? `/projects/${activeProject.id}/upload` : '/projects/new')
+                  navigate(activeProject ? `/projects/${activeProject.id}/files` : '/projects/new')
                 }
               >
-                Start New Analysis
+                Engineering Files
               </Button>
               <Button
                 variant="secondary"

@@ -27,7 +27,7 @@ export const ProjectOverviewPage: React.FC = () => {
     projects,
     setActiveProjectId,
     mcuProfiles,
-    stagedUploads,
+    fileCountsByProject,
   } = useSemiconStore();
 
   const [project, setProject] = useState<Project | null>(null);
@@ -106,7 +106,7 @@ export const ProjectOverviewPage: React.FC = () => {
   }
 
   const targetMcu = mcuProfiles.find((m) => m.id === project.mcuId) ?? mcuProfiles[0];
-  const projStaged = stagedUploads[project.id] ?? [];
+  const storedFilesCount = fileCountsByProject[project.id] ?? 0;
   const isArchived = Boolean(project.archivedAt || project.status === 'ARCHIVED');
 
   return (
@@ -161,9 +161,9 @@ export const ProjectOverviewPage: React.FC = () => {
             variant="primary"
             size="sm"
             icon={<ArrowRight className="h-3.5 w-3.5" />}
-            onClick={() => navigate(`/projects/${project.id}/upload`)}
+            onClick={() => navigate(`/projects/${project.id}/files`)}
           >
-            Upload Artifacts
+            Engineering Files
           </Button>
         </div>
       </div>
@@ -240,8 +240,8 @@ export const ProjectOverviewPage: React.FC = () => {
               <span className="text-txt-primary">{formatProjectTimestamp(project.updatedAt)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-txt-muted">Locally Staged Files</span>
-              <span className="font-mono text-accent-cyan">{projStaged.length}</span>
+              <span className="text-txt-muted">Stored Engineering Files</span>
+              <span className="font-mono text-accent-cyan">{storedFilesCount}</span>
             </div>
           </CardContent>
         </Card>
@@ -265,9 +265,9 @@ export const ProjectOverviewPage: React.FC = () => {
                 variant="secondary"
                 size="sm"
                 icon={<UploadCloud className="h-3.5 w-3.5" />}
-                onClick={() => navigate(`/projects/${project.id}/upload`)}
+                onClick={() => navigate(`/projects/${project.id}/files`)}
               >
-                Upload Files
+                Engineering Files
               </Button>
               <Button
                 variant="secondary"
@@ -298,8 +298,8 @@ export const ProjectOverviewPage: React.FC = () => {
       </div>
 
       <DemoNoticeBanner
-        title="Phase 02 Foundation Scope"
-        description="Project ownership, metadata, and lifecycle state are persisted in Supabase with Row Level Security. Automated Clang firmware analysis, schematic parsing, and live Gemini verification connect in subsequent phases."
+        title="Phase 03 Authenticated File Workspace Active"
+        description="Project ownership, metadata, and uploaded engineering files are persisted privately in Supabase PostgreSQL and private Storage with Row Level Security. Automated Clang firmware analysis, schematic parsing, and live Gemini verification connect in subsequent phases."
       />
 
       <RenameProjectModal project={renameOpen ? project : null} onClose={() => setRenameOpen(false)} />
