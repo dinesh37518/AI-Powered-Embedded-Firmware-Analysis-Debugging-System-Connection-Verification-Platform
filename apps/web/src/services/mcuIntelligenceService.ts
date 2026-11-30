@@ -275,28 +275,50 @@ export async function fetchCatalogSummaryList(filters?: McuCatalogFilters): Prom
           };
         });
 
-        const allowedIds = new Set(
-          filterLocalSummaries({ ...filters }).map((d) => d.id)
-        );
-        // Apply identical filter semantics on DB-loaded devices
         const q = (filters?.search || '').trim().toLowerCase();
         const filteredDb = mappedAll.filter((d) => {
-          if (allowedIds.has(d.id)) return true;
-          if (!q && !filters?.manufacturer && !filters?.family && !filters?.architecture && !filters?.peripheral && !filters?.package_name && !filters?.supported_status && typeof filters?.min_flash_kb !== 'number') {
-            return true;
+          if (
+            q &&
+            ![
+              d.id,
+              d.part_number,
+              d.manufacturer,
+              d.family,
+              d.architecture,
+              d.core_type,
+              d.completeness_note,
+              ...d.packages,
+              ...d.peripheral_ids,
+            ]
+              .join(' ')
+              .toLowerCase()
+              .includes(q)
+          ) {
+            return false;
           }
-          if (q && ![d.id, d.part_number, d.manufacturer, d.family, d.architecture].join(' ').toLowerCase().includes(q)) return false;
-          if (filters?.manufacturer && d.manufacturer !== filters.manufacturer) return false;
-          if (filters?.family && d.family !== filters.family) return false;
-          if (filters?.architecture && d.architecture !== filters.architecture) return false;
-          if (filters?.peripheral && !d.peripheral_ids.includes(filters.peripheral)) return false;
-          if (filters?.package_name && !d.packages.includes(filters.package_name)) return false;
+          if (filters?.manufacturer && d.manufacturer.toLowerCase() !== filters.manufacturer.toLowerCase()) return false;
+          if (filters?.family && d.family.toLowerCase() !== filters.family.toLowerCase()) return false;
+          if (filters?.architecture && d.architecture.toLowerCase() !== filters.architecture.toLowerCase()) return false;
+          if (filters?.peripheral && !d.peripheral_ids.some((pid) => pid.toLowerCase() === filters.peripheral!.toLowerCase())) return false;
+          if (filters?.package_name && !d.packages.some((pkg) => pkg.toLowerCase() === filters.package_name!.toLowerCase())) return false;
           if (filters?.supported_status && d.supported_status !== filters.supported_status) return false;
-          if (typeof filters?.min_flash_kb === 'number' && (d.flash_kb === null || d.flash_kb === undefined || d.flash_kb < filters.min_flash_kb)) return false;
+          if (typeof filters?.min_flash_kb === 'number' && !Number.isNaN(filters.min_flash_kb) && (d.flash_kb === null || d.flash_kb === undefined || d.flash_kb < filters.min_flash_kb)) {
+            return false;
+          }
           return true;
         });
 
-        return { mode: 'SUPABASE_DB', devices: filteredDb, facets: buildLocalFacets() };
+        const liveFacets: Record<string, string[]> = {
+          manufacturers: Array.from(new Set(mappedAll.map((d) => d.manufacturer))).sort(),
+          families: Array.from(new Set(mappedAll.map((d) => d.family))).sort(),
+          architectures: Array.from(new Set(mappedAll.map((d) => d.architecture))).sort(),
+          core_types: Array.from(new Set(mappedAll.map((d) => d.core_type))).sort(),
+          peripherals: Array.from(new Set(mappedAll.flatMap((d) => d.peripheral_ids))).sort(),
+          packages: Array.from(new Set(mappedAll.flatMap((d) => d.packages))).sort(),
+          statuses: Array.from(new Set(mappedAll.map((d) => d.supported_status))).sort(),
+        };
+
+        return { mode: 'SUPABASE_DB', devices: filteredDb, facets: liveFacets };
       }
     } catch {
       // Fall back cleanly to synchronized snapshot
@@ -535,9 +557,13 @@ export async function compareMcuDevices(deviceIds: string[]): Promise<{
     }
   }
 
-  const profiles = deviceIds
-    .map((id) => findLocalExactProfile(id))
+  const fetchedResults = await Promise.all(deviceIds.map((id) => fetchDeviceFull(id)));
+  const profiles = fetchedResults
+    .map((r) => r.profile)
     .filter((p): p is MCUProfileFull => p !== null);
+  const resolvedMode: McuDataSourceMode = fetchedResults.some((r) => r.mode === 'SUPABASE_DB')
+    ? 'SUPABASE_DB'
+    : 'LOCAL_SNAPSHOT';
 
   if (profiles.length < 2) {
     throw new Error('Selected device IDs could not be resolved cleanly.');
@@ -608,7 +634,7 @@ export async function compareMcuDevices(deviceIds: string[]): Promise<{
   }
 
   return {
-    mode: 'LOCAL_SNAPSHOT',
+    mode: resolvedMode,
     comparison: {
       devices: profiles.map(toDeviceSummary),
       matrix,
@@ -644,10 +670,11 @@ export async function analyzeUnsupportedMcu(params: {
     }
   }
 
-  const existing = findLocalExactProfile(part);
-  if (existing) {
+  const existingCheck = await fetchDeviceFull(part);
+  if (existingCheck.profile) {
+    const existing = existingCheck.profile;
     return {
-      mode: 'LOCAL_SNAPSHOT',
+      mode: existingCheck.mode,
       analysis: {
         requested_part_number: part,
         matched_verified_id: existing.id,
