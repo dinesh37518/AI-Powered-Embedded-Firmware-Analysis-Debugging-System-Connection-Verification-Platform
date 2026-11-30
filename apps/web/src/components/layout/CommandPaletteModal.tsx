@@ -46,7 +46,9 @@ export const CommandPaletteModal: React.FC = () => {
       { id: 'sc-3', group: 'Screens', title: 'Create Project Wizard', subtitle: '5-step guided setup', route: '/projects/new' },
       { id: 'sc-4', group: 'Screens', title: 'Engineering Files', subtitle: 'Firmware, schematics, photos & storage', route: projId ? `/projects/${projId}/files` : '/workspace/files' },
       { id: 'sc-5', group: 'Screens', title: 'Firmware Analysis Workspace', subtitle: 'Monaco IDE & Findings', route: '/workspace/firmware' },
-      { id: 'sc-6', group: 'Screens', title: 'MCU Device Library', subtitle: '6 approved MCU profiles', route: '/mcu-library' },
+      { id: 'sc-6', group: 'Screens', title: 'MCU Device Library', subtitle: '6 verified MCU profiles & pinouts', route: '/mcu-library' },
+      { id: 'sc-6b', group: 'Screens', title: 'Multi-MCU Comparison', subtitle: 'Side-by-side architecture & voltage diff', route: '/mcu-library/compare' },
+      { id: 'sc-6c', group: 'Screens', title: 'Unsupported MCU Onboarding', subtitle: 'Datasheet upload & candidate validation', route: '/mcu-library/unsupported' },
       { id: 'sc-7', group: 'Screens', title: 'System Connection Workspace', subtitle: 'Pin mapping & conflicts', route: '/workspace/connections' },
       { id: 'sc-8', group: 'Screens', title: 'Schematic Inspection', subtitle: 'Zoom & pan schematic view', route: '/workspace/schematics' },
       { id: 'sc-9', group: 'Screens', title: 'Visual Hardware Inspection', subtitle: 'Board photo annotations', route: '/workspace/visual' },
@@ -72,7 +74,7 @@ export const CommandPaletteModal: React.FC = () => {
       group: 'MCUs',
       title: m.partNumber,
       subtitle: `${m.manufacturer} • ${m.architecture}`,
-      route: '/mcu-library',
+      route: `/mcu-library/${m.id}`,
     }));
 
     const findingItems: SearchResult[] = findings.map((f) => ({

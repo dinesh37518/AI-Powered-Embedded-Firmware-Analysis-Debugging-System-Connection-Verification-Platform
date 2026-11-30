@@ -1,0 +1,232 @@
+{
+  "id": "stm32f407vg",
+  "part_number": "STM32F407VG",
+  "manufacturer_id": "stmicroelectronics",
+  "manufacturer": "STMicroelectronics",
+  "family_id": "stm32f4",
+  "family": "STM32F4 High-Performance",
+  "device_category": "BARE_MCU",
+  "architecture": "ARM Cortex-M4F (32-bit)",
+  "core_type": "ARM Cortex-M4F",
+  "core_count": 1,
+  "revision": "STM32F405xx / STM32F407xx Foundation Line",
+  "supported_status": "PARTIALLY_VERIFIED",
+  "profile_version": "2026.11.p4",
+  "completeness_note": "High-performance STM32F4 variant (168 MHz, 1024 KB Flash, 192 KB SRAM, LQFP100, Ethernet MAC, 2x CAN, FSMC, DCMI). Exposes Port D PD5/PD6 unavailable on LQFP48.",
+  "core_specs": {
+    "cpu_architecture": "ARMv7E-M (Cortex-M4 with FPU & DSP)",
+    "core_type": "ARM Cortex-M4F",
+    "core_count": 1,
+    "cpu_frequency_mhz": 168,
+    "flash_kb": 1024,
+    "flash_note": "1 Mbyte embedded Flash memory (STM32F407VG)",
+    "sram_kb": 192,
+    "eeprom_kb": null,
+    "rom_note": "System Bootloader ROM (see ST AN2606)",
+    "dma_capabilities": "2x DMA controllers (DMA1/DMA2, 16 streams total)",
+    "interrupt_controller": "ARM NVIC + EXTI",
+    "clock_architecture": "16 MHz HSI RC, 4–26 MHz HSE crystal, Main PLL up to 168 MHz + PLLI2S",
+    "operating_voltage_summary": "1.8V – 3.6V (3.3V typ.; FT inputs up to min(VDD+4V, 5.5V))",
+    "temperature_range_c": "-40 to +85 / +105 °C (suffix dependent)",
+    "special_features": [
+      "10/100 Ethernet MAC with MII/RMII",
+      "2x CAN 2.0B Active controllers",
+      "USB OTG Full-Speed and High-Speed (with ULPI)",
+      "FSMC Flexible Static Memory Controller + DCMI Camera"
+    ],
+    "strapping_pins": ["BOOT0 (LQFP100 Pin 94)", "PB2 / BOOT1 (LQFP100 Pin 37)", "PA13 SWDIO / PA14 SWCLK"]
+  },
+  "packages": [
+    {
+      "id": "stm32f407vg-lqfp100",
+      "package_name": "LQFP100",
+      "pin_count": 100,
+      "geometry_type": "LQFP",
+      "diagram_verified": false,
+      "package_notes": "100-pin LQFP (14x14 mm) breaking out Ports A–E (including PD5/PD6). Curated verified subset of key pins; full 100-pin matrix pending SVD ingestion.",
+      "pins": [
+        {
+          "id": "stm32f407vg-lqfp100-68",
+          "package_name": "LQFP100",
+          "physical_pin_number": "68",
+          "gpio_name": "PA9",
+          "port_name": "PORTA",
+          "pin_type": "I/O (FT)",
+          "input_capable": true,
+          "output_capable": true,
+          "analog_capable": false,
+          "five_volt_tolerant": true,
+          "max_current_ma": 25.0,
+          "reset_state": "Hi-Z",
+          "alternate_functions": ["USART1_TX (AF7)", "TIM1_CH2 (AF1)", "OTG_FS_VBUS"],
+          "peripheral_mappings": [
+            {"peripheral_id": "usart", "instance_name": "USART1", "signal_name": "USART1_TX", "alternate_function": "AF7", "direction": "OUT", "datasheet_ref": "ST DS8626"},
+            {"peripheral_id": "usb", "instance_name": "OTG_FS", "signal_name": "OTG_FS_VBUS", "alternate_function": "VBUS", "direction": "IN", "datasheet_ref": "ST DS8626"}
+          ],
+          "restrictions": "FT 5V-tolerant up to min(VDD + 4V, 5.5V).",
+          "datasheet_ref": "ST DS8626 — LQFP100 Pinout Table",
+          "verification_status": "VERIFIED"
+        },
+        {
+          "id": "stm32f407vg-lqfp100-69",
+          "package_name": "LQFP100",
+          "physical_pin_number": "69",
+          "gpio_name": "PA10",
+          "port_name": "PORTA",
+          "pin_type": "I/O (FT)",
+          "input_capable": true,
+          "output_capable": true,
+          "analog_capable": false,
+          "five_volt_tolerant": true,
+          "max_current_ma": 25.0,
+          "reset_state": "Hi-Z",
+          "alternate_functions": ["USART1_RX (AF7)", "TIM1_CH3 (AF1)", "OTG_FS_ID (AF10)"],
+          "peripheral_mappings": [
+            {"peripheral_id": "usart", "instance_name": "USART1", "signal_name": "USART1_RX", "alternate_function": "AF7", "direction": "IN", "datasheet_ref": "ST DS8626"}
+          ],
+          "restrictions": "FT 5V-tolerant.",
+          "datasheet_ref": "ST DS8626 — LQFP100 Pinout Table",
+          "verification_status": "VERIFIED"
+        },
+        {
+          "id": "stm32f407vg-lqfp100-86",
+          "package_name": "LQFP100",
+          "physical_pin_number": "86",
+          "gpio_name": "PD5",
+          "port_name": "PORTD",
+          "pin_type": "I/O (FT)",
+          "input_capable": true,
+          "output_capable": true,
+          "analog_capable": false,
+          "five_volt_tolerant": true,
+          "max_current_ma": 25.0,
+          "reset_state": "Hi-Z",
+          "alternate_functions": ["USART2_TX (AF7)", "FSMC_NWE (AF12)"],
+          "peripheral_mappings": [
+            {"peripheral_id": "usart", "instance_name": "USART2", "signal_name": "USART2_TX", "alternate_function": "AF7", "direction": "OUT", "datasheet_ref": "ST DS8626"}
+          ],
+          "restrictions": "Available on LQFP100; absent on smaller LQFP48 packages.",
+          "datasheet_ref": "ST DS8626 — LQFP100 Pinout Table",
+          "verification_status": "VERIFIED"
+        },
+        {
+          "id": "stm32f407vg-lqfp100-87",
+          "package_name": "LQFP100",
+          "physical_pin_number": "87",
+          "gpio_name": "PD6",
+          "port_name": "PORTD",
+          "pin_type": "I/O (FT)",
+          "input_capable": true,
+          "output_capable": true,
+          "analog_capable": false,
+          "five_volt_tolerant": true,
+          "max_current_ma": 25.0,
+          "reset_state": "Hi-Z",
+          "alternate_functions": ["USART2_RX (AF7)", "FSMC_NWAIT (AF12)"],
+          "peripheral_mappings": [
+            {"peripheral_id": "usart", "instance_name": "USART2", "signal_name": "USART2_RX", "alternate_function": "AF7", "direction": "IN", "datasheet_ref": "ST DS8626"}
+          ],
+          "restrictions": "Available on LQFP100.",
+          "datasheet_ref": "ST DS8626 — LQFP100 Pinout Table",
+          "verification_status": "VERIFIED"
+        },
+        {
+          "id": "stm32f407vg-lqfp100-92",
+          "package_name": "LQFP100",
+          "physical_pin_number": "92",
+          "gpio_name": "PB6",
+          "port_name": "PORTB",
+          "pin_type": "I/O (FT)",
+          "input_capable": true,
+          "output_capable": true,
+          "analog_capable": false,
+          "five_volt_tolerant": true,
+          "max_current_ma": 25.0,
+          "reset_state": "Hi-Z",
+          "alternate_functions": ["I2C1_SCL (AF4)", "CAN2_TX (AF9)", "TIM4_CH1 (AF2)"],
+          "peripheral_mappings": [
+            {"peripheral_id": "i2c", "instance_name": "I2C1", "signal_name": "I2C1_SCL", "alternate_function": "AF4", "direction": "BIDIR", "datasheet_ref": "ST DS8626"},
+            {"peripheral_id": "can", "instance_name": "CAN2", "signal_name": "CAN2_TX", "alternate_function": "AF9", "direction": "OUT", "datasheet_ref": "ST DS8626"}
+          ],
+          "restrictions": "Requires external pull-up & open-drain mode for I2C1.",
+          "datasheet_ref": "ST DS8626 — LQFP100 Pinout Table",
+          "verification_status": "VERIFIED"
+        },
+        {
+          "id": "stm32f407vg-lqfp100-93",
+          "package_name": "LQFP100",
+          "physical_pin_number": "93",
+          "gpio_name": "PB7",
+          "port_name": "PORTB",
+          "pin_type": "I/O (FT)",
+          "input_capable": true,
+          "output_capable": true,
+          "analog_capable": false,
+          "five_volt_tolerant": true,
+          "max_current_ma": 25.0,
+          "reset_state": "Hi-Z",
+          "alternate_functions": ["I2C1_SDA (AF4)", "TIM4_CH2 (AF2)"],
+          "peripheral_mappings": [
+            {"peripheral_id": "i2c", "instance_name": "I2C1", "signal_name": "I2C1_SDA", "alternate_function": "AF4", "direction": "BIDIR", "datasheet_ref": "ST DS8626"}
+          ],
+          "restrictions": "Requires external pull-up & open-drain mode for I2C1.",
+          "datasheet_ref": "ST DS8626 — LQFP100 Pinout Table",
+          "verification_status": "VERIFIED"
+        },
+        {
+          "id": "stm32f407vg-lqfp100-94",
+          "package_name": "LQFP100",
+          "physical_pin_number": "94",
+          "gpio_name": "BOOT0",
+          "port_name": "BOOT",
+          "pin_type": "Input (B)",
+          "input_capable": true,
+          "output_capable": false,
+          "analog_capable": false,
+          "five_volt_tolerant": true,
+          "reset_state": "Dedicated Boot Input",
+          "alternate_functions": ["Boot Mode Selection"],
+          "peripheral_mappings": [],
+          "restrictions": "Dedicated boot input; tie LOW for normal Flash boot.",
+          "datasheet_ref": "ST DS8626 — LQFP100 Pinout Table",
+          "verification_status": "VERIFIED"
+        }
+      ]
+    }
+  ],
+  "peripherals": [
+    {"peripheral_id": "gpio", "name": "GPIO Ports A–E", "instance_count": "Up to 82 I/Os (LQFP100)", "notes": "AF0–AF15 matrix", "verification_status": "VERIFIED"},
+    {"peripheral_id": "usart", "name": "USART1–3 & UART4–5 & USART6", "instance_count": "6 (4 USART + 2 UART)", "max_clock_or_rate": "Up to 10.5 Mbit/s", "notes": "High-channel serial connectivity", "verification_status": "VERIFIED"},
+    {"peripheral_id": "i2c", "name": "I2C1 / I2C2 / I2C3", "instance_count": "3", "notes": "SMBus/PMBus", "verification_status": "VERIFIED"},
+    {"peripheral_id": "spi", "name": "SPI1 / SPI2 / SPI3", "instance_count": "3", "max_clock_or_rate": "Up to 42 Mbit/s", "notes": "2 with full-duplex I2S", "verification_status": "VERIFIED"},
+    {"peripheral_id": "can", "name": "Dual CAN 2.0B (CAN1/CAN2)", "instance_count": "2", "notes": "Automotive & industrial bus support", "verification_status": "VERIFIED"},
+    {"peripheral_id": "ethernet", "name": "10/100 Ethernet MAC", "instance_count": "1", "notes": "MII / RMII PHY interface", "verification_status": "VERIFIED"},
+    {"peripheral_id": "usb", "name": "USB OTG FS + OTG HS", "instance_count": "2", "notes": "HS uses ULPI or embedded FS PHY", "verification_status": "VERIFIED"},
+    {"peripheral_id": "adc", "name": "Triple 12-bit ADC", "instance_count": "3", "notes": "Up to 24 channels on larger packages; non-5V tolerant", "verification_status": "VERIFIED"},
+    {"peripheral_id": "dac", "name": "Dual 12-bit DAC", "instance_count": "2 channels", "notes": "Unmapped in curated pin subset", "verification_status": "PARTIALLY_VERIFIED"},
+    {"peripheral_id": "dma", "name": "DMA1 / DMA2", "instance_count": "2 controllers (16 streams)", "notes": "Dual-port AHB DMA", "verification_status": "VERIFIED"}
+  ],
+  "electrical_specs": [
+    {"id": "f407vg-vdd-op", "category": "RECOMMENDED_OPERATING", "parameter_name": "Standard Operating Voltage (VDD / VDDA)", "symbol": "VDD", "min_value": 1.8, "typical_value": 3.3, "max_value": 3.6, "unit": "V", "conditions": "Standard operating conditions", "datasheet_ref": "ST DS8626", "verification_status": "VERIFIED"},
+    {"id": "f407vg-vdd-abs", "category": "ABSOLUTE_MAXIMUM", "parameter_name": "Absolute Maximum Supply Voltage (VDD - VSS)", "symbol": "VDD - VSS", "min_value": -0.3, "max_value": 4.0, "unit": "V", "conditions": "Do not confuse with 1.8–3.6V operating condition", "datasheet_ref": "ST DS8626", "verification_status": "VERIFIED"},
+    {"id": "f407vg-vin-ft", "category": "ABSOLUTE_MAXIMUM", "parameter_name": "Input Voltage on 5V-Tolerant (FT) Pin", "symbol": "VIN (FT)", "min_value": -0.3, "max_value": 5.5, "unit": "V", "conditions": "VSS - 0.3V to min(VDD + 4V, 5.5V)", "datasheet_ref": "ST DS8626", "verification_status": "VERIFIED"},
+    {"id": "f407vg-vin-std", "category": "ABSOLUTE_MAXIMUM", "parameter_name": "Input Voltage on Standard Non-FT Pin", "symbol": "VIN", "min_value": -0.3, "max_value": 4.0, "unit": "V", "conditions": "Analog / non-FT pads", "datasheet_ref": "ST DS8626", "verification_status": "VERIFIED"},
+    {"id": "f407vg-iio-max", "category": "ABSOLUTE_MAXIMUM", "parameter_name": "Output Current Sunk/Sourced per I/O Pin", "symbol": "IIO", "min_value": -25.0, "max_value": 25.0, "unit": "mA", "conditions": "Per I/O pin absolute ceiling", "datasheet_ref": "ST DS8626", "verification_status": "VERIFIED"},
+    {"id": "f407vg-ivdd-sum", "category": "ABSOLUTE_MAXIMUM", "parameter_name": "Total Current Across All VDD Lines", "symbol": "Sum IVDD", "max_value": 240.0, "unit": "mA", "conditions": "Combined package VDD limit", "datasheet_ref": "ST DS8626", "verification_status": "VERIFIED"}
+  ],
+  "datasheet_sources": [
+    {
+      "id": "src-stm32f407vg-ds8626",
+      "manufacturer": "STMicroelectronics",
+      "document_title": "STM32F405xx / STM32F407xx High-performance ARM Cortex-M4 32-bit MCU Datasheet",
+      "document_id": "DS8626",
+      "document_revision": "STM32F405xx/07xx Production DS",
+      "official_url": "https://www.st.com/resource/en/datasheet/stm32f407vg.pdf",
+      "page_number": "Not indexed by raw PDF page in Phase 04 (LQFP100 Pinout & Electrical Characteristics sections)",
+      "section_ref": "Pinouts and pin description / Electrical characteristics",
+      "supported_scope": "LQFP100 pin subset (including Port D), CAN/Ethernet/USB capabilities, VDD & FT limits",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "last_reviewed_date": "2026-11-30"
+    }
+  ]
+}

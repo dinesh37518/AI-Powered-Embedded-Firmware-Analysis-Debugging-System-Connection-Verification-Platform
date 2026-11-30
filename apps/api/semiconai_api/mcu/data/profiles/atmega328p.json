@@ -1,0 +1,109 @@
+{
+  "id": "atmega328p",
+  "part_number": "ATmega328P",
+  "manufacturer_id": "microchip",
+  "manufacturer": "Microchip Technology",
+  "family_id": "megaavr",
+  "family": "megaAVR 8-bit",
+  "device_category": "BARE_MCU",
+  "architecture": "AVR 8-bit RISC",
+  "core_type": "AVR Enhanced RISC",
+  "core_count": 1,
+  "revision": "ATmega328P (picoPower)",
+  "supported_status": "PARTIALLY_VERIFIED",
+  "profile_version": "2026.11.p4",
+  "completeness_note": "Multi-package profile verifying distinct pin mappings across DIP-28 and TQFP-32 (including ADC6/ADC7 exclusive to 32-pin TQFP/QFN packages and absent on DIP-28). Max clock scales with supply voltage.",
+  "core_specs": {
+    "cpu_architecture": "AVR 8-bit Harvard RISC",
+    "core_type": "AVR Enhanced RISC",
+    "core_count": 1,
+    "cpu_frequency_mhz": 20,
+    "flash_kb": 32,
+    "flash_note": "32 KB In-System Programmable Flash",
+    "sram_kb": 2,
+    "eeprom_kb": 1,
+    "rom_note": "No masked ROM; optional Flash bootloader section",
+    "dma_capabilities": "No hardware DMA controller",
+    "interrupt_controller": "AVR Vectored Interrupts + PCINT pin-change interrupts",
+    "clock_architecture": "8 MHz calibrated internal RC oscillator; external crystal up to 20 MHz (4.5V–5.5V required for 20 MHz; <=10 MHz @ 2.7V; <=4 MHz @ 1.8V)",
+    "operating_voltage_summary": "1.8V – 5.5V (speed grade dependent; 5.0V typ. for 16–20 MHz)",
+    "temperature_range_c": "-40 to +85 / +105 °C (grade dependent)",
+    "special_features": [
+      "Speed-voltage derating: 4.5–5.5V required for 20 MHz; max 10 MHz @ 2.7V; max 4 MHz @ 1.8V",
+      "DIP-28 omits ADC6 & ADC7 analog channels; TQFP-32 exposes ADC6 (Pin 19) & ADC7 (Pin 22)",
+      "Active-low RESET (PC6) configurable via RSTDISBL fuse",
+      "5V native I/O domain requires voltage translation when interfacing 3.3V MCUs"
+    ],
+    "strapping_pins": ["PC6 / RESET (DIP-28 Pin 1 / TQFP-32 Pin 29)"]
+  },
+  "packages": [
+    {
+      "id": "atmega328p-dip28",
+      "package_name": "DIP-28",
+      "pin_count": 28,
+      "geometry_type": "DIP",
+      "diagram_verified": false,
+      "package_notes": "28-pin PDIP (ATmega328P-PU). Exposes 6 ADC inputs (ADC0–ADC5); ADC6 and ADC7 are NOT present on DIP-28.",
+      "pins": [
+        {"id": "atmega-dip28-1", "package_name": "DIP-28", "physical_pin_number": "1", "gpio_name": "PC6", "port_name": "PORTC", "pin_type": "I/O / RESET", "input_capable": true, "output_capable": true, "five_volt_tolerant": true, "reset_state": "Active-Low RESET", "alternate_functions": ["RESET", "PCINT14"], "peripheral_mappings": [], "restrictions": "Requires external ~10kOhm pull-up to VCC when used as RESET.", "datasheet_ref": "Microchip DS40002061B — DIP-28 Pinout", "verification_status": "VERIFIED"},
+        {"id": "atmega-dip28-2", "package_name": "DIP-28", "physical_pin_number": "2", "gpio_name": "PD0", "port_name": "PORTD", "pin_type": "I/O", "input_capable": true, "output_capable": true, "five_volt_tolerant": true, "max_current_ma": 20.0, "reset_state": "Input Hi-Z", "alternate_functions": ["RXD (USART0)", "PCINT16"], "peripheral_mappings": [{"peripheral_id": "usart", "instance_name": "USART0", "signal_name": "RXD", "direction": "IN", "datasheet_ref": "DS40002061B"}], "restrictions": "Max 20 mA recommended DC (40 mA abs max).", "datasheet_ref": "Microchip DS40002061B — DIP-28 Pinout", "verification_status": "VERIFIED"},
+        {"id": "atmega-dip28-3", "package_name": "DIP-28", "physical_pin_number": "3", "gpio_name": "PD1", "port_name": "PORTD", "pin_type": "I/O", "input_capable": true, "output_capable": true, "five_volt_tolerant": true, "max_current_ma": 20.0, "reset_state": "Input Hi-Z", "alternate_functions": ["TXD (USART0)", "PCINT17"], "peripheral_mappings": [{"peripheral_id": "usart", "instance_name": "USART0", "signal_name": "TXD", "direction": "OUT", "datasheet_ref": "DS40002061B"}], "datasheet_ref": "Microchip DS40002061B — DIP-28 Pinout", "verification_status": "VERIFIED"},
+        {"id": "atmega-dip28-16", "package_name": "DIP-28", "physical_pin_number": "16", "gpio_name": "PB2", "port_name": "PORTB", "pin_type": "I/O", "input_capable": true, "output_capable": true, "five_volt_tolerant": true, "max_current_ma": 20.0, "reset_state": "Input Hi-Z", "alternate_functions": ["SS (SPI0)", "OC1B (PWM)", "PCINT2"], "peripheral_mappings": [{"peripheral_id": "spi", "instance_name": "SPI0", "signal_name": "SS", "direction": "BIDIR", "datasheet_ref": "DS40002061B"}, {"peripheral_id": "pwm_timer", "instance_name": "TIMER1", "signal_name": "OC1B", "direction": "OUT", "datasheet_ref": "DS40002061B"}], "datasheet_ref": "Microchip DS40002061B — DIP-28 Pinout", "verification_status": "VERIFIED"},
+        {"id": "atmega-dip28-17", "package_name": "DIP-28", "physical_pin_number": "17", "gpio_name": "PB3", "port_name": "PORTB", "pin_type": "I/O", "input_capable": true, "output_capable": true, "five_volt_tolerant": true, "max_current_ma": 20.0, "reset_state": "Input Hi-Z", "alternate_functions": ["MOSI (SPI0)", "OC2A (PWM)", "PCINT3"], "peripheral_mappings": [{"peripheral_id": "spi", "instance_name": "SPI0", "signal_name": "MOSI", "direction": "BIDIR", "datasheet_ref": "DS40002061B"}, {"peripheral_id": "pwm_timer", "instance_name": "TIMER2", "signal_name": "OC2A", "direction": "OUT", "datasheet_ref": "DS40002061B"}], "datasheet_ref": "Microchip DS40002061B — DIP-28 Pinout", "verification_status": "VERIFIED"},
+        {"id": "atmega-dip28-18", "package_name": "DIP-28", "physical_pin_number": "18", "gpio_name": "PB4", "port_name": "PORTB", "pin_type": "I/O", "input_capable": true, "output_capable": true, "five_volt_tolerant": true, "max_current_ma": 20.0, "reset_state": "Input Hi-Z", "alternate_functions": ["MISO (SPI0)", "PCINT4"], "peripheral_mappings": [{"peripheral_id": "spi", "instance_name": "SPI0", "signal_name": "MISO", "direction": "BIDIR", "datasheet_ref": "DS40002061B"}], "datasheet_ref": "Microchip DS40002061B — DIP-28 Pinout", "verification_status": "VERIFIED"},
+        {"id": "atmega-dip28-19", "package_name": "DIP-28", "physical_pin_number": "19", "gpio_name": "PB5", "port_name": "PORTB", "pin_type": "I/O", "input_capable": true, "output_capable": true, "five_volt_tolerant": true, "max_current_ma": 20.0, "reset_state": "Input Hi-Z", "alternate_functions": ["SCK (SPI0)", "PCINT5"], "peripheral_mappings": [{"peripheral_id": "spi", "instance_name": "SPI0", "signal_name": "SCK", "direction": "BIDIR", "datasheet_ref": "DS40002061B"}], "datasheet_ref": "Microchip DS40002061B — DIP-28 Pinout", "verification_status": "VERIFIED"},
+        {"id": "atmega-dip28-27", "package_name": "DIP-28", "physical_pin_number": "27", "gpio_name": "PC4", "port_name": "PORTC", "pin_type": "I/O / Analog", "input_capable": true, "output_capable": true, "analog_capable": true, "adc_channel": "ADC4", "five_volt_tolerant": true, "max_current_ma": 20.0, "reset_state": "Input Hi-Z", "alternate_functions": ["SDA (TWI/I2C)", "ADC4", "PCINT12"], "peripheral_mappings": [{"peripheral_id": "i2c", "instance_name": "TWI0", "signal_name": "SDA", "direction": "BIDIR", "datasheet_ref": "DS40002061B"}, {"peripheral_id": "adc", "instance_name": "ADC", "signal_name": "ADC4", "direction": "IN", "datasheet_ref": "DS40002061B"}], "datasheet_ref": "Microchip DS40002061B — DIP-28 Pinout", "verification_status": "VERIFIED"},
+        {"id": "atmega-dip28-28", "package_name": "DIP-28", "physical_pin_number": "28", "gpio_name": "PC5", "port_name": "PORTC", "pin_type": "I/O / Analog", "input_capable": true, "output_capable": true, "analog_capable": true, "adc_channel": "ADC5", "five_volt_tolerant": true, "max_current_ma": 20.0, "reset_state": "Input Hi-Z", "alternate_functions": ["SCL (TWI/I2C)", "ADC5", "PCINT13"], "peripheral_mappings": [{"peripheral_id": "i2c", "instance_name": "TWI0", "signal_name": "SCL", "direction": "BIDIR", "datasheet_ref": "DS40002061B"}, {"peripheral_id": "adc", "instance_name": "ADC", "signal_name": "ADC5", "direction": "IN", "datasheet_ref": "DS40002061B"}], "datasheet_ref": "Microchip DS40002061B — DIP-28 Pinout", "verification_status": "VERIFIED"}
+      ]
+    },
+    {
+      "id": "atmega328p-tqfp32",
+      "package_name": "TQFP-32",
+      "pin_count": 32,
+      "geometry_type": "LQFP",
+      "diagram_verified": false,
+      "package_notes": "32-pin TQFP (ATmega328P-AU). Reassigns physical pin numbers and breaks out two extra analog-only channels ADC6 (#19) & ADC7 (#22) absent from DIP-28.",
+      "pins": [
+        {"id": "atmega-tqfp32-14", "package_name": "TQFP-32", "physical_pin_number": "14", "gpio_name": "PB2", "port_name": "PORTB", "pin_type": "I/O", "input_capable": true, "output_capable": true, "five_volt_tolerant": true, "max_current_ma": 20.0, "reset_state": "Input Hi-Z", "alternate_functions": ["SS (SPI0)", "OC1B"], "peripheral_mappings": [{"peripheral_id": "spi", "instance_name": "SPI0", "signal_name": "SS", "direction": "BIDIR", "datasheet_ref": "DS40002061B"}], "datasheet_ref": "Microchip DS40002061B — TQFP-32 Pinout", "verification_status": "VERIFIED"},
+        {"id": "atmega-tqfp32-15", "package_name": "TQFP-32", "physical_pin_number": "15", "gpio_name": "PB3", "port_name": "PORTB", "pin_type": "I/O", "input_capable": true, "output_capable": true, "five_volt_tolerant": true, "max_current_ma": 20.0, "reset_state": "Input Hi-Z", "alternate_functions": ["MOSI (SPI0)", "OC2A"], "peripheral_mappings": [{"peripheral_id": "spi", "instance_name": "SPI0", "signal_name": "MOSI", "direction": "BIDIR", "datasheet_ref": "DS40002061B"}], "datasheet_ref": "Microchip DS40002061B — TQFP-32 Pinout", "verification_status": "VERIFIED"},
+        {"id": "atmega-tqfp32-16", "package_name": "TQFP-32", "physical_pin_number": "16", "gpio_name": "PB4", "port_name": "PORTB", "pin_type": "I/O", "input_capable": true, "output_capable": true, "five_volt_tolerant": true, "max_current_ma": 20.0, "reset_state": "Input Hi-Z", "alternate_functions": ["MISO (SPI0)"], "peripheral_mappings": [{"peripheral_id": "spi", "instance_name": "SPI0", "signal_name": "MISO", "direction": "BIDIR", "datasheet_ref": "DS40002061B"}], "datasheet_ref": "Microchip DS40002061B — TQFP-32 Pinout", "verification_status": "VERIFIED"},
+        {"id": "atmega-tqfp32-17", "package_name": "TQFP-32", "physical_pin_number": "17", "gpio_name": "PB5", "port_name": "PORTB", "pin_type": "I/O", "input_capable": true, "output_capable": true, "five_volt_tolerant": true, "max_current_ma": 20.0, "reset_state": "Input Hi-Z", "alternate_functions": ["SCK (SPI0)"], "peripheral_mappings": [{"peripheral_id": "spi", "instance_name": "SPI0", "signal_name": "SCK", "direction": "BIDIR", "datasheet_ref": "DS40002061B"}], "datasheet_ref": "Microchip DS40002061B — TQFP-32 Pinout", "verification_status": "VERIFIED"},
+        {"id": "atmega-tqfp32-19", "package_name": "TQFP-32", "physical_pin_number": "19", "gpio_name": "ADC6", "port_name": "ANALOG_ONLY", "pin_type": "Analog Input Only", "input_capable": true, "output_capable": false, "analog_capable": true, "adc_channel": "ADC6", "five_volt_tolerant": true, "reset_state": "Analog Input", "alternate_functions": ["ADC6 (TQFP/QFN only)"], "peripheral_mappings": [{"peripheral_id": "adc", "instance_name": "ADC", "signal_name": "ADC6", "direction": "IN", "datasheet_ref": "DS40002061B"}], "restrictions": "ANALOG INPUT ONLY (not digital GPIO) and absent on DIP-28.", "datasheet_ref": "Microchip DS40002061B — TQFP-32 Pinout", "verification_status": "VERIFIED"},
+        {"id": "atmega-tqfp32-22", "package_name": "TQFP-32", "physical_pin_number": "22", "gpio_name": "ADC7", "port_name": "ANALOG_ONLY", "pin_type": "Analog Input Only", "input_capable": true, "output_capable": false, "analog_capable": true, "adc_channel": "ADC7", "five_volt_tolerant": true, "reset_state": "Analog Input", "alternate_functions": ["ADC7 (TQFP/QFN only)"], "peripheral_mappings": [{"peripheral_id": "adc", "instance_name": "ADC", "signal_name": "ADC7", "direction": "IN", "datasheet_ref": "DS40002061B"}], "restrictions": "ANALOG INPUT ONLY (not digital GPIO) and absent on DIP-28.", "datasheet_ref": "Microchip DS40002061B — TQFP-32 Pinout", "verification_status": "VERIFIED"},
+        {"id": "atmega-tqfp32-27", "package_name": "TQFP-32", "physical_pin_number": "27", "gpio_name": "PC4", "port_name": "PORTC", "pin_type": "I/O / Analog", "input_capable": true, "output_capable": true, "analog_capable": true, "adc_channel": "ADC4", "five_volt_tolerant": true, "max_current_ma": 20.0, "reset_state": "Input Hi-Z", "alternate_functions": ["SDA (TWI/I2C)", "ADC4"], "peripheral_mappings": [{"peripheral_id": "i2c", "instance_name": "TWI0", "signal_name": "SDA", "direction": "BIDIR", "datasheet_ref": "DS40002061B"}], "datasheet_ref": "Microchip DS40002061B — TQFP-32 Pinout", "verification_status": "VERIFIED"},
+        {"id": "atmega-tqfp32-28", "package_name": "TQFP-32", "physical_pin_number": "28", "gpio_name": "PC5", "port_name": "PORTC", "pin_type": "I/O / Analog", "input_capable": true, "output_capable": true, "analog_capable": true, "adc_channel": "ADC5", "five_volt_tolerant": true, "max_current_ma": 20.0, "reset_state": "Input Hi-Z", "alternate_functions": ["SCL (TWI/I2C)", "ADC5"], "peripheral_mappings": [{"peripheral_id": "i2c", "instance_name": "TWI0", "signal_name": "SCL", "direction": "BIDIR", "datasheet_ref": "DS40002061B"}], "datasheet_ref": "Microchip DS40002061B — TQFP-32 Pinout", "verification_status": "VERIFIED"},
+        {"id": "atmega-tqfp32-29", "package_name": "TQFP-32", "physical_pin_number": "29", "gpio_name": "PC6", "port_name": "PORTC", "pin_type": "I/O / RESET", "input_capable": true, "output_capable": true, "five_volt_tolerant": true, "reset_state": "Active-Low RESET", "alternate_functions": ["RESET", "PCINT14"], "peripheral_mappings": [], "datasheet_ref": "Microchip DS40002061B — TQFP-32 Pinout", "verification_status": "VERIFIED"},
+        {"id": "atmega-tqfp32-30", "package_name": "TQFP-32", "physical_pin_number": "30", "gpio_name": "PD0", "port_name": "PORTD", "pin_type": "I/O", "input_capable": true, "output_capable": true, "five_volt_tolerant": true, "max_current_ma": 20.0, "reset_state": "Input Hi-Z", "alternate_functions": ["RXD (USART0)", "PCINT16"], "peripheral_mappings": [{"peripheral_id": "usart", "instance_name": "USART0", "signal_name": "RXD", "direction": "IN", "datasheet_ref": "DS40002061B"}], "datasheet_ref": "Microchip DS40002061B — TQFP-32 Pinout", "verification_status": "VERIFIED"},
+        {"id": "atmega-tqfp32-31", "package_name": "TQFP-32", "physical_pin_number": "31", "gpio_name": "PD1", "port_name": "PORTD", "pin_type": "I/O", "input_capable": true, "output_capable": true, "five_volt_tolerant": true, "max_current_ma": 20.0, "reset_state": "Input Hi-Z", "alternate_functions": ["TXD (USART0)", "PCINT17"], "peripheral_mappings": [{"peripheral_id": "usart", "instance_name": "USART0", "signal_name": "TXD", "direction": "OUT", "datasheet_ref": "DS40002061B"}], "datasheet_ref": "Microchip DS40002061B — TQFP-32 Pinout", "verification_status": "VERIFIED"}
+      ]
+    }
+  ],
+  "peripherals": [
+    {"peripheral_id": "usart", "name": "USART0", "instance_count": "1", "notes": "Fixed on PD0 (RXD) and PD1 (TXD)", "verification_status": "VERIFIED"},
+    {"peripheral_id": "i2c", "name": "TWI (I2C Compatible)", "instance_count": "1", "notes": "Fixed on PC4 (SDA) and PC5 (SCL)", "verification_status": "VERIFIED"},
+    {"peripheral_id": "spi", "name": "SPI0", "instance_count": "1", "notes": "Fixed on PB2–PB5", "verification_status": "VERIFIED"},
+    {"peripheral_id": "adc", "name": "10-bit SAR ADC", "instance_count": "6 ch (DIP-28) / 8 ch (TQFP-32)", "notes": "Package-dependent channel count; scaled to AVCC/AREF", "verification_status": "VERIFIED"},
+    {"peripheral_id": "pwm_timer", "name": "Timer0 / Timer1 / Timer2", "instance_count": "3 timers (6 PWM ch)", "notes": "8-bit (Timer0/2) + 16-bit (Timer1)", "verification_status": "VERIFIED"}
+  ],
+  "electrical_specs": [
+    {"id": "atmega-vcc-op", "category": "RECOMMENDED_OPERATING", "parameter_name": "Operating Voltage Range (VCC)", "symbol": "VCC", "min_value": 1.8, "typical_value": 5.0, "max_value": 5.5, "unit": "V", "conditions": "4.5–5.5V required for 20 MHz; 2.7–5.5V up to 10 MHz; 1.8–5.5V up to 4 MHz", "datasheet_ref": "Microchip DS40002061B", "verification_status": "VERIFIED"},
+    {"id": "atmega-iio-rec", "category": "RECOMMENDED_OPERATING", "parameter_name": "Recommended Operating Current per I/O Pin", "symbol": "IOH / IOL", "max_value": 20.0, "unit": "mA", "conditions": "DC test specification at VCC = 5V", "datasheet_ref": "Microchip DS40002061B", "verification_status": "VERIFIED"},
+    {"id": "atmega-iio-abs", "category": "ABSOLUTE_MAXIMUM", "parameter_name": "Absolute Maximum DC Current per I/O Pin", "symbol": "IIO (Abs Max)", "max_value": 40.0, "unit": "mA", "conditions": "Stress rating only — do not exceed continuously", "datasheet_ref": "Microchip DS40002061B", "verification_status": "VERIFIED"},
+    {"id": "atmega-ivcc-abs", "category": "ABSOLUTE_MAXIMUM", "parameter_name": "Absolute Maximum Total VCC/GND Current", "symbol": "ICC Total (Abs Max)", "max_value": 200.0, "unit": "mA", "conditions": "Combined across all port pins", "datasheet_ref": "Microchip DS40002061B", "verification_status": "VERIFIED"}
+  ],
+  "datasheet_sources": [
+    {
+      "id": "src-atmega328p-ds40002061b",
+      "manufacturer": "Microchip Technology",
+      "document_title": "ATmega48A/PA/88A/PA/168A/PA/328/P Datasheet",
+      "document_id": "DS40002061B",
+      "document_revision": "Rev B",
+      "official_url": "https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf",
+      "page_number": "Not indexed by raw PDF page in Phase 04 (Pin Configurations & Electrical Characteristics)",
+      "section_ref": "Pin Configurations / Speed Grades / DC Characteristics",
+      "supported_scope": "DIP-28 vs TQFP-32 package pinout separation, speed-voltage derating, ADC6/7 exclusivity, I/O current caps",
+      "verification_status": "VERIFIED",
+      "last_reviewed_date": "2026-11-30"
+    }
+  ]
+}

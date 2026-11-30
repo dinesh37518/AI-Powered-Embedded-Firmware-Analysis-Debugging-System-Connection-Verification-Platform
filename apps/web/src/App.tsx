@@ -16,6 +16,9 @@ import { EngineeringFilesPage } from '@/pages/EngineeringFilesPage';
 import { UploadPage } from '@/pages/UploadPage';
 import { FirmwareWorkspacePage } from '@/pages/FirmwareWorkspacePage';
 import { McuLibraryPage } from '@/pages/McuLibraryPage';
+import { McuDetailPage } from '@/pages/McuDetailPage';
+import { McuComparePage } from '@/pages/McuComparePage';
+import { McuUnsupportedPage } from '@/pages/McuUnsupportedPage';
 import { ConnectionsPage } from '@/pages/ConnectionsPage';
 import { SchematicsPage } from '@/pages/SchematicsPage';
 import { VisualInspectionPage } from '@/pages/VisualInspectionPage';
@@ -70,6 +73,9 @@ export const AppRoutes: React.FC = () => (
               <Route path="/projects/:projectId/upload" element={<UploadPage />} />
               <Route path="/workspace/files" element={<EngineeringFilesPage />} />
               <Route path="/mcu-library" element={<McuLibraryPage />} />
+              <Route path="/mcu-library/compare" element={<McuComparePage />} />
+              <Route path="/mcu-library/unsupported" element={<McuUnsupportedPage />} />
+              <Route path="/mcu-library/:deviceId" element={<McuDetailPage />} />
               <Route path="/workspace/firmware" element={<FirmwareWorkspacePage />} />
               <Route path="/workspace/connections" element={<ConnectionsPage />} />
               <Route path="/workspace/schematics" element={<SchematicsPage />} />

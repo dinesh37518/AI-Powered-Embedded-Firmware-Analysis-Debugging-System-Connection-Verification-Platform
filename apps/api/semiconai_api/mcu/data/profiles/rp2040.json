@@ -1,0 +1,88 @@
+{
+  "id": "rp2040",
+  "part_number": "RP2040",
+  "manufacturer_id": "raspberrypi",
+  "manufacturer": "Raspberry Pi",
+  "family_id": "rp2040-series",
+  "family": "Raspberry Pi Silicon",
+  "device_category": "BARE_MCU",
+  "architecture": "Dual ARM Cortex-M0+ (32-bit)",
+  "core_type": "ARM Cortex-M0+",
+  "core_count": 2,
+  "revision": "RP2040 (QFN-56)",
+  "supported_status": "PARTIALLY_VERIFIED",
+  "profile_version": "2026.11.p4",
+  "completeness_note": "Dual Cortex-M0+ with 2x PIO programmable state-machine blocks and external QSPI Flash (0 KB internal flash). Verified subset of QFN-56 pins including IOVDD, GPIO0/1/4/5, ADC GPIO26–29, and center GND #57.",
+  "core_specs": {
+    "cpu_architecture": "ARMv6-M Dual Cortex-M0+",
+    "core_type": "ARM Cortex-M0+",
+    "core_count": 2,
+    "cpu_frequency_mhz": 133,
+    "flash_kb": 0,
+    "flash_note": "0 KB on-die Flash; requires external QSPI NOR Flash (up to 16 MB via XIP)",
+    "sram_kb": 264,
+    "eeprom_kb": null,
+    "rom_note": "On-chip USB/UF2 BootROM (Read-Only)",
+    "dma_capabilities": "12-channel DMA controller",
+    "interrupt_controller": "ARM NVIC (per core)",
+    "clock_architecture": "Ring oscillator / 12 MHz XOSC crystal + System/USB PLLs",
+    "operating_voltage_summary": "1.8V – 3.3V nominal IOVDD (1.62V – 3.63V operating ceiling; ADC pins GPIO26–29 strictly IOVDD + 0.3V max)",
+    "temperature_range_c": "-20 to +85 °C (nominal operating; check DS chapter 5)",
+    "special_features": [
+      "2x Programmable I/O (PIO) blocks with 8 total State Machines across GPIO0–GPIO29",
+      "Standard GPIOs (GPIO0–25) tolerate 3.63V even when unpowered; ADC GPIOs (GPIO26–29) have ESD diode to IOVDD",
+      "VOLTAGE_SELECT pad threshold switching for 1.8V vs 2.5V–3.3V IOVDD"
+    ],
+    "strapping_pins": ["QSPI_SS (Boot Select)", "SWCLK", "SWDIO"]
+  },
+  "packages": [
+    {
+      "id": "rp2040-qfn56",
+      "package_name": "QFN-56",
+      "pin_count": 56,
+      "geometry_type": "QFN",
+      "diagram_verified": false,
+      "package_notes": "7x7 mm QFN-56 perimeter pins plus center exposed GND thermal pad (#57). Verified subset of 10 critical power/GPIO/ADC/PIO pins.",
+      "pins": [
+        {"id": "rp2040-qfn56-1", "package_name": "QFN-56", "physical_pin_number": "1", "gpio_name": "IOVDD_1", "port_name": "PWR", "pin_type": "Digital IO Supply", "input_capable": false, "output_capable": false, "five_volt_tolerant": false, "reset_state": "IOVDD", "alternate_functions": ["Digital IO Supply (Pins 1,10,22,33,42,49)"], "peripheral_mappings": [], "datasheet_ref": "Raspberry Pi RP-008371-DS", "verification_status": "VERIFIED"},
+        {"id": "rp2040-qfn56-2", "package_name": "QFN-56", "physical_pin_number": "2", "gpio_name": "GPIO0", "port_name": "GPIO", "pin_type": "I/O", "input_capable": true, "output_capable": true, "five_volt_tolerant": false, "max_current_ma": 12.0, "reset_state": "Hi-Z (Pull-Down)", "alternate_functions": ["SPI0_RX (F1)", "UART0_TX (F2)", "I2C0_SDA (F3)", "PWM0_A (F4)", "SIO (F5)", "PIO0 (F6)", "PIO1 (F7)"], "peripheral_mappings": [{"peripheral_id": "uart", "instance_name": "UART0", "signal_name": "UART0_TX", "alternate_function": "F2", "direction": "OUT", "datasheet_ref": "RP-008371-DS"}, {"peripheral_id": "i2c", "instance_name": "I2C0", "signal_name": "I2C0_SDA", "alternate_function": "F3", "direction": "BIDIR", "datasheet_ref": "RP-008371-DS"}, {"peripheral_id": "spi", "instance_name": "SPI0", "signal_name": "SPI0_RX", "alternate_function": "F1", "direction": "IN", "datasheet_ref": "RP-008371-DS"}, {"peripheral_id": "pio", "instance_name": "PIO0/PIO1", "signal_name": "PIO_IO0", "alternate_function": "F6/F7", "direction": "BIDIR", "datasheet_ref": "RP-008371-DS"}], "datasheet_ref": "Raspberry Pi RP-008371-DS", "verification_status": "VERIFIED"},
+        {"id": "rp2040-qfn56-3", "package_name": "QFN-56", "physical_pin_number": "3", "gpio_name": "GPIO1", "port_name": "GPIO", "pin_type": "I/O", "input_capable": true, "output_capable": true, "five_volt_tolerant": false, "max_current_ma": 12.0, "reset_state": "Hi-Z (Pull-Down)", "alternate_functions": ["SPI0_CSn (F1)", "UART0_RX (F2)", "I2C0_SCL (F3)", "PWM0_B (F4)", "PIO0/PIO1 (F6/F7)"], "peripheral_mappings": [{"peripheral_id": "uart", "instance_name": "UART0", "signal_name": "UART0_RX", "alternate_function": "F2", "direction": "IN", "datasheet_ref": "RP-008371-DS"}, {"peripheral_id": "i2c", "instance_name": "I2C0", "signal_name": "I2C0_SCL", "alternate_function": "F3", "direction": "BIDIR", "datasheet_ref": "RP-008371-DS"}, {"peripheral_id": "pio", "instance_name": "PIO0/PIO1", "signal_name": "PIO_IO1", "alternate_function": "F6/F7", "direction": "BIDIR", "datasheet_ref": "RP-008371-DS"}], "datasheet_ref": "Raspberry Pi RP-008371-DS", "verification_status": "VERIFIED"},
+        {"id": "rp2040-qfn56-6", "package_name": "QFN-56", "physical_pin_number": "6", "gpio_name": "GPIO4", "port_name": "GPIO", "pin_type": "I/O", "input_capable": true, "output_capable": true, "five_volt_tolerant": false, "max_current_ma": 12.0, "reset_state": "Hi-Z (Pull-Down)", "alternate_functions": ["SPI0_RX (F1)", "UART1_TX (F2)", "I2C0_SDA (F3)", "PWM2_A (F4)", "PIO0/PIO1"], "peripheral_mappings": [{"peripheral_id": "i2c", "instance_name": "I2C0", "signal_name": "I2C0_SDA", "alternate_function": "F3", "direction": "BIDIR", "datasheet_ref": "RP-008371-DS"}, {"peripheral_id": "uart", "instance_name": "UART1", "signal_name": "UART1_TX", "alternate_function": "F2", "direction": "OUT", "datasheet_ref": "RP-008371-DS"}, {"peripheral_id": "pio", "instance_name": "PIO0/PIO1", "signal_name": "PIO_IO4", "alternate_function": "F6/F7", "direction": "BIDIR", "datasheet_ref": "RP-008371-DS"}], "datasheet_ref": "Raspberry Pi RP-008371-DS", "verification_status": "VERIFIED"},
+        {"id": "rp2040-qfn56-7", "package_name": "QFN-56", "physical_pin_number": "7", "gpio_name": "GPIO5", "port_name": "GPIO", "pin_type": "I/O", "input_capable": true, "output_capable": true, "five_volt_tolerant": false, "max_current_ma": 12.0, "reset_state": "Hi-Z (Pull-Down)", "alternate_functions": ["SPI0_CSn (F1)", "UART1_RX (F2)", "I2C0_SCL (F3)", "PWM2_B (F4)", "PIO0/PIO1"], "peripheral_mappings": [{"peripheral_id": "i2c", "instance_name": "I2C0", "signal_name": "I2C0_SCL", "alternate_function": "F3", "direction": "BIDIR", "datasheet_ref": "RP-008371-DS"}, {"peripheral_id": "uart", "instance_name": "UART1", "signal_name": "UART1_RX", "alternate_function": "F2", "direction": "IN", "datasheet_ref": "RP-008371-DS"}], "datasheet_ref": "Raspberry Pi RP-008371-DS", "verification_status": "VERIFIED"},
+        {"id": "rp2040-qfn56-38", "package_name": "QFN-56", "physical_pin_number": "38", "gpio_name": "GPIO26 / ADC0", "port_name": "GPIO_ADC", "pin_type": "I/O / Analog", "input_capable": true, "output_capable": true, "analog_capable": true, "adc_channel": "ADC0", "five_volt_tolerant": false, "max_current_ma": 12.0, "reset_state": "Hi-Z", "alternate_functions": ["ADC0", "SPI1_SCK (F1)", "UART1_CTS (F2)", "I2C1_SDA (F3)", "PWM5_A (F4)", "PIO0/PIO1"], "peripheral_mappings": [{"peripheral_id": "adc", "instance_name": "ADC", "signal_name": "ADC0", "direction": "IN", "datasheet_ref": "RP-008371-DS"}, {"peripheral_id": "i2c", "instance_name": "I2C1", "signal_name": "I2C1_SDA", "alternate_function": "F3", "direction": "BIDIR", "datasheet_ref": "RP-008371-DS"}, {"peripheral_id": "spi", "instance_name": "SPI1", "signal_name": "SPI1_SCK", "alternate_function": "F1", "direction": "BIDIR", "datasheet_ref": "RP-008371-DS"}], "restrictions": "Contains reverse ESD diode to IOVDD: input must NOT exceed IOVDD + 0.3V (even unpowered!).", "datasheet_ref": "Raspberry Pi RP-008371-DS", "verification_status": "VERIFIED"},
+        {"id": "rp2040-qfn56-39", "package_name": "QFN-56", "physical_pin_number": "39", "gpio_name": "GPIO27 / ADC1", "port_name": "GPIO_ADC", "pin_type": "I/O / Analog", "input_capable": true, "output_capable": true, "analog_capable": true, "adc_channel": "ADC1", "five_volt_tolerant": false, "max_current_ma": 12.0, "reset_state": "Hi-Z", "alternate_functions": ["ADC1", "SPI1_TX (F1)", "UART1_RTS (F2)", "I2C1_SCL (F3)", "PWM5_B (F4)"], "peripheral_mappings": [{"peripheral_id": "adc", "instance_name": "ADC", "signal_name": "ADC1", "direction": "IN", "datasheet_ref": "RP-008371-DS"}], "restrictions": "ESD diode to IOVDD (max IOVDD + 0.3V).", "datasheet_ref": "Raspberry Pi RP-008371-DS", "verification_status": "VERIFIED"},
+        {"id": "rp2040-qfn56-40", "package_name": "QFN-56", "physical_pin_number": "40", "gpio_name": "GPIO28 / ADC2", "port_name": "GPIO_ADC", "pin_type": "I/O / Analog", "input_capable": true, "output_capable": true, "analog_capable": true, "adc_channel": "ADC2", "five_volt_tolerant": false, "max_current_ma": 12.0, "reset_state": "Hi-Z", "alternate_functions": ["ADC2", "SPI1_RX (F1)", "UART0_TX (F2)", "I2C0_SDA (F3)", "PWM6_A (F4)"], "peripheral_mappings": [{"peripheral_id": "adc", "instance_name": "ADC", "signal_name": "ADC2", "direction": "IN", "datasheet_ref": "RP-008371-DS"}], "restrictions": "ESD diode to IOVDD (max IOVDD + 0.3V).", "datasheet_ref": "Raspberry Pi RP-008371-DS", "verification_status": "VERIFIED"},
+        {"id": "rp2040-qfn56-41", "package_name": "QFN-56", "physical_pin_number": "41", "gpio_name": "GPIO29 / ADC3", "port_name": "GPIO_ADC", "pin_type": "I/O / Analog", "input_capable": true, "output_capable": true, "analog_capable": true, "adc_channel": "ADC3", "five_volt_tolerant": false, "max_current_ma": 12.0, "reset_state": "Hi-Z", "alternate_functions": ["ADC3", "SPI1_CSn (F1)", "UART0_RX (F2)", "I2C0_SCL (F3)", "PWM6_B (F4)"], "peripheral_mappings": [{"peripheral_id": "adc", "instance_name": "ADC", "signal_name": "ADC3", "direction": "IN", "datasheet_ref": "RP-008371-DS"}], "restrictions": "ESD diode to IOVDD (max IOVDD + 0.3V).", "datasheet_ref": "Raspberry Pi RP-008371-DS", "verification_status": "VERIFIED"},
+        {"id": "rp2040-qfn56-42", "package_name": "QFN-56", "physical_pin_number": "42", "gpio_name": "IOVDD_5", "port_name": "PWR", "pin_type": "Digital IO Supply", "input_capable": false, "output_capable": false, "five_volt_tolerant": false, "reset_state": "IOVDD", "alternate_functions": ["Digital IO Supply"], "peripheral_mappings": [], "datasheet_ref": "Raspberry Pi RP-008371-DS", "verification_status": "VERIFIED"}
+      ]
+    }
+  ],
+  "peripherals": [
+    {"peripheral_id": "pio", "name": "Programmable I/O (PIO0 / PIO1)", "instance_count": "2 blocks (8 State Machines)", "notes": "Hardware deterministic bit-banging / custom protocols on GPIO0–GPIO29", "verification_status": "VERIFIED"},
+    {"peripheral_id": "gpio", "name": "30 Multi-Function GPIOs", "instance_count": "GPIO0–GPIO29", "notes": "Selectable pad drive strength (2/4/8/12 mA) & VOLTAGE_SELECT thresholds", "verification_status": "VERIFIED"},
+    {"peripheral_id": "uart", "name": "UART0 / UART1", "instance_count": "2", "notes": "Fixed mux banks across GPIO0–29", "verification_status": "VERIFIED"},
+    {"peripheral_id": "i2c", "name": "I2C0 / I2C1", "instance_count": "2", "notes": "Even GPIO = SDA, Odd GPIO = SCL", "verification_status": "VERIFIED"},
+    {"peripheral_id": "spi", "name": "SPI0 / SPI1", "instance_count": "2", "notes": "Fixed pin banks", "verification_status": "VERIFIED"},
+    {"peripheral_id": "adc", "name": "12-bit SAR ADC", "instance_count": "4 external ch (GPIO26–29) + temp", "notes": "ADC pins have ESD diode to IOVDD", "verification_status": "VERIFIED"},
+    {"peripheral_id": "pwm_timer", "name": "PWM Slices", "instance_count": "8 slices (16 channels)", "notes": "2 channels (A/B) per slice", "verification_status": "VERIFIED"}
+  ],
+  "electrical_specs": [
+    {"id": "rp2040-iovdd-op", "category": "RECOMMENDED_OPERATING", "parameter_name": "IOVDD Digital Supply Voltage", "symbol": "IOVDD", "min_value": 1.62, "typical_value": 3.3, "max_value": 3.63, "unit": "V", "conditions": "1.8V–3.3V nominal (±10%); set VOLTAGE_SELECT when running at 1.8V", "datasheet_ref": "Raspberry Pi RP-008371-DS", "verification_status": "VERIFIED"},
+    {"id": "rp2040-gpio-std", "category": "ABSOLUTE_MAXIMUM", "parameter_name": "Input Voltage Ceiling (Standard GPIO0–25)", "symbol": "VIN (GPIO0–25)", "min_value": -0.3, "max_value": 3.63, "unit": "V", "conditions": "No reverse ESD diode to IOVDD; NOT 5V-tolerant", "datasheet_ref": "Raspberry Pi RP-008371-DS", "verification_status": "VERIFIED"}
+  ],
+  "datasheet_sources": [
+    {
+      "id": "src-rp2040-ds",
+      "manufacturer": "Raspberry Pi",
+      "document_title": "RP2040 Datasheet — A microcontroller by Raspberry Pi",
+      "document_id": "RP-008371-DS",
+      "document_revision": "Official Release",
+      "official_url": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+      "page_number": "Not indexed by raw PDF page in Phase 04 (QFN-56 Pinout & Chapter 5 Electrical Specs)",
+      "section_ref": "Chapter 1 Pinout / Chapter 2 PIO / Chapter 5 Electrical Specifications",
+      "supported_scope": "QFN-56 key pin subset, PIO blocks, external QSPI architecture, IOVDD & ADC ESD constraints",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "last_reviewed_date": "2026-11-30"
+    }
+  ]
+}

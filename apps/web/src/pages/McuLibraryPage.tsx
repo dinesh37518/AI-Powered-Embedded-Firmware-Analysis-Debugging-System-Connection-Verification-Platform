@@ -1,311 +1,449 @@
-import React, { useMemo, useState } from 'react';
-import { Cpu, Info, Search, ShieldAlert, ShieldCheck } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Cpu,
+  Database,
+  Filter,
+  GitCompare,
+  Layers,
+  PlusCircle,
+  Search,
+  Server,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
-import { DataTable, type ColumnDef } from '@/components/ui/DataTable';
-import { EmptyState } from '@/components/ui/States';
-import { useSemiconStore } from '@/state/SemiconStore';
-import type { MCUPinSpec } from '@/types/semiconai';
+import { Button } from '@/components/ui/Button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { DeviceCategoryBadge, McuStatusBadge } from '@/components/mcu/McuStatusBadge';
+import { MCU_FULL_SEED_CATALOG } from '@/data/mcuSeedCatalog';
+import {
+  fetchCatalogSummaryList,
+  toDeviceSummary,
+} from '@/services/mcuIntelligenceService';
+import type { McuCatalogFilters, McuDataSourceMode, MCUDeviceSummary } from '@/types/mcu';
+
+const INITIAL_DEVICES: MCUDeviceSummary[] = Object.values(MCU_FULL_SEED_CATALOG).map(toDeviceSummary);
+const INITIAL_FACETS: Record<string, string[]> = {
+  manufacturers: Array.from(new Set(INITIAL_DEVICES.map((d) => d.manufacturer))).sort(),
+  families: Array.from(new Set(INITIAL_DEVICES.map((d) => d.family))).sort(),
+  architectures: Array.from(new Set(INITIAL_DEVICES.map((d) => d.architecture))).sort(),
+  peripherals: Array.from(new Set(INITIAL_DEVICES.flatMap((d) => d.peripheral_ids))).sort(),
+  packages: Array.from(new Set(INITIAL_DEVICES.flatMap((d) => d.packages))).sort(),
+  statuses: Array.from(new Set(INITIAL_DEVICES.map((d) => d.supported_status))).sort(),
+};
+
+const SOURCE_LABELS: Record<McuDataSourceMode, { label: string; tone: string }> = {
+  FASTAPI: {
+    label: 'Live FastAPI Engine (:8000)',
+    tone: 'border-emerald-500/35 bg-emerald-500/12 text-emerald-300',
+  },
+  SUPABASE_DB: {
+    label: 'Live Supabase Catalog DB',
+    tone: 'border-cyan-500/35 bg-cyan-500/12 text-accent-cyan',
+  },
+  LOCAL_SNAPSHOT: {
+    label: 'Synchronized Curated Catalog',
+    tone: 'border-border-subtle bg-surface-elevated text-txt-secondary',
+  },
+};
 
 export const McuLibraryPage: React.FC = () => {
-  const { mcuProfiles } = useSemiconStore();
-  const [search, setSearch] = useState('');
-  const [manufacturer, setManufacturer] = useState('ALL');
-  const [selectedId, setSelectedId] = useState(mcuProfiles[0].id);
+  const navigate = useNavigate();
+  const [devices, setDevices] = useState<MCUDeviceSummary[]>(INITIAL_DEVICES);
+  const [facets, setFacets] = useState<Record<string, string[]>>(INITIAL_FACETS);
+  const [sourceMode, setSourceMode] = useState<McuDataSourceMode>('LOCAL_SNAPSHOT');
+  const [loading, setLoading] = useState(false);
 
-  const manufacturers = useMemo(
-    () => Array.from(new Set(mcuProfiles.map((m) => m.manufacturer))),
-    [mcuProfiles]
+  const [filters, setFilters] = useState<McuCatalogFilters>({});
+  const [compareIds, setCompareIds] = useState<string[]>(['stm32f401re', 'esp32-wroom-32']);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    fetchCatalogSummaryList(filters)
+      .then((res) => {
+        if (cancelled) return;
+        setDevices(res.devices);
+        setFacets(res.facets);
+        setSourceMode(res.mode);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [filters]);
+
+  const toggleCompare = (deviceId: string) => {
+    setCompareIds((prev) => {
+      if (prev.includes(deviceId)) return prev.filter((x) => x !== deviceId);
+      if (prev.length >= 4) return [...prev.slice(1), deviceId];
+      return [...prev, deviceId];
+    });
+  };
+
+  const hasActiveFilters = Boolean(
+    filters.search ||
+      filters.manufacturer ||
+      filters.family ||
+      filters.architecture ||
+      filters.peripheral ||
+      filters.package_name ||
+      filters.supported_status ||
+      typeof filters.min_flash_kb === 'number'
   );
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return mcuProfiles.filter((m) => {
-      if (manufacturer !== 'ALL' && m.manufacturer !== manufacturer) return false;
-      if (!q) return true;
-      return (
-        m.partNumber.toLowerCase().includes(q) ||
-        m.architecture.toLowerCase().includes(q) ||
-        m.family.toLowerCase().includes(q) ||
-        m.manufacturer.toLowerCase().includes(q)
-      );
-    });
-  }, [mcuProfiles, search, manufacturer]);
-
-  const activeMcu =
-    filtered.find((m) => m.id === selectedId) ?? filtered[0] ?? mcuProfiles[0];
-
-  const pinColumns: ColumnDef<MCUPinSpec>[] = [
-    {
-      key: 'pin',
-      header: 'Pin / Pkg',
-      render: (p) => (
-        <div>
-          <span className="font-mono font-semibold text-accent-cyan">{p.pinName}</span>
-          <span className="ml-2 font-mono text-[11px] text-txt-muted">#{p.packagePin}</span>
-        </div>
-      ),
-    },
-    {
-      key: 'default',
-      header: 'Reset State',
-      render: (p) => <span className="text-xs text-txt-secondary">{p.defaultState}</span>,
-    },
-    {
-      key: 'af',
-      header: 'Verified Alternate Functions',
-      render: (p) => (
-        <div className="flex flex-wrap gap-1">
-          {p.alternateFunctions.map((af) => (
-            <span
-              key={af}
-              className="rounded border border-border-subtle bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-txt-primary"
-            >
-              {af}
-            </span>
-          ))}
-        </div>
-      ),
-    },
-    {
-      key: '5v',
-      header: '5V Tolerance',
-      render: (p) =>
-        p.fiveVoltTolerant ? (
-          <span className="inline-flex items-center gap-1 text-xs text-emerald-300">
-            <ShieldCheck className="h-3.5 w-3.5" /> 5V Tolerant
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1 text-xs text-amber-300">
-            <ShieldAlert className="h-3.5 w-3.5" /> 3.3V Max
-          </span>
-        ),
-    },
-    {
-      key: 'notes',
-      header: 'Datasheet Notes',
-      render: (p) => <span className="text-xs text-txt-secondary">{p.notes ?? '—'}</span>,
-    },
-  ];
-
-  const leftPins = activeMcu.verifiedPins.slice(0, Math.ceil(activeMcu.verifiedPins.length / 2));
-  const rightPins = activeMcu.verifiedPins.slice(Math.ceil(activeMcu.verifiedPins.length / 2));
+  const sourceBadge = SOURCE_LABELS[sourceMode];
 
   return (
-    <div className="space-y-5">
-      <Breadcrumbs items={[{ label: 'Dashboard', to: '/' }, { label: 'MCU Device Library' }]} />
-
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-txt-primary">MCU Device Library</h1>
-        <p className="mt-0.5 text-xs text-txt-secondary">
-          Approved Phase 00/01 silicon profiles with verified core pin subsets and electrical ratings
-        </p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border-subtle bg-surface p-3.5 shadow-panel">
-        <div className="relative min-w-[220px] flex-1 max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-accent-cyan" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search MCU part, Cortex-M4, Xtensa, RP2040..."
-            aria-label="Search MCU device library"
-            className="semicon-input pl-8"
-          />
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <Breadcrumbs items={[{ label: 'Dashboard', to: '/' }, { label: 'MCU Intelligence Engine' }]} />
+          <h1 className="mt-1.5 text-xl font-bold tracking-tight text-txt-primary flex items-center gap-2.5">
+            <Cpu className="h-5 w-5 text-accent-cyan" />
+            MCU Intelligence Catalog
+          </h1>
+          <p className="mt-1 max-w-3xl text-xs sm:text-sm text-txt-secondary">
+            Official datasheet-cited target specifications, package-aware pinouts, electrical boundaries, and
+            deterministic verification audits. Sibling family parts are never substituted.
+          </p>
         </div>
 
-        <select
-          aria-label="Filter by manufacturer"
-          value={manufacturer}
-          onChange={(e) => setManufacturer(e.target.value)}
-          className="semicon-select"
-        >
-          <option value="ALL">All Manufacturers</option>
-          {manufacturers.map((m) => (
-            <option key={m} value={m}>
-              {m}
-            </option>
-          ))}
-        </select>
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium ${sourceBadge.tone}`}
+          >
+            {sourceMode === 'FASTAPI' ? (
+              <Server className="h-3.5 w-3.5" />
+            ) : (
+              <Database className="h-3.5 w-3.5" />
+            )}
+            {sourceBadge.label}
+          </span>
+          <Link to={`/mcu-library/compare?ids=${compareIds.join(',')}`}>
+            <Button variant="secondary" size="sm" icon={<GitCompare className="h-3.5 w-3.5" />}>
+              Compare Selected ({compareIds.length})
+            </Button>
+          </Link>
+          <Link to="/mcu-library/unsupported">
+            <Button variant="cyan" size="sm" icon={<PlusCircle className="h-3.5 w-3.5" />}>
+              Unsupported MCU Workflow
+            </Button>
+          </Link>
+        </div>
       </div>
 
-      {filtered.length === 0 ? (
-        <EmptyState
-          title="No matching MCU profiles"
-          description="Clear search or manufacturer filter to inspect the 6 approved silicon targets."
-          actionLabel="Reset Filters"
-          onAction={() => {
-            setSearch('');
-            setManufacturer('ALL');
-          }}
-        />
+      {/* Filter & Search Bar */}
+      <Card>
+        <CardHeader className="py-3">
+          <CardTitle className="flex items-center gap-2 text-xs uppercase tracking-wider text-txt-secondary">
+            <Filter className="h-3.5 w-3.5 text-accent-cyan" />
+            Search & Engineering Facet Filters
+          </CardTitle>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={() => setFilters({})}
+              className="inline-flex items-center gap-1 text-xs text-accent-cyan hover:underline"
+            >
+              <X className="h-3.5 w-3.5" />
+              Reset filters
+            </button>
+          )}
+        </CardHeader>
+        <CardContent className="grid gap-3 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="sm:col-span-2">
+            <label htmlFor="mcu-catalog-search" className="mb-1 block text-[11px] font-medium text-txt-secondary">
+              Search Part Number, Architecture, or Peripheral
+            </label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-txt-muted" />
+              <input
+                id="mcu-catalog-search"
+                type="search"
+                value={filters.search || ''}
+                onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value || undefined }))}
+                placeholder="e.g. STM32F407VG, ESP32-WROOM-32, RP2040, CAN, PIO..."
+                className="h-9 w-full rounded-lg border border-border-subtle bg-canvas pl-9 pr-3 text-xs text-txt-primary placeholder:text-txt-muted focus:border-accent-cyan focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="filter-manufacturer" className="mb-1 block text-[11px] font-medium text-txt-secondary">
+              Manufacturer
+            </label>
+            <select
+              id="filter-manufacturer"
+              value={filters.manufacturer || ''}
+              onChange={(e) => setFilters((f) => ({ ...f, manufacturer: e.target.value || undefined }))}
+              className="h-9 w-full rounded-lg border border-border-subtle bg-canvas px-2.5 text-xs text-txt-primary focus:border-accent-cyan focus:outline-none"
+            >
+              <option value="">All Manufacturers</option>
+              {(facets.manufacturers || []).map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="filter-peripheral" className="mb-1 block text-[11px] font-medium text-txt-secondary">
+              Required Peripheral
+            </label>
+            <select
+              id="filter-peripheral"
+              value={filters.peripheral || ''}
+              onChange={(e) => setFilters((f) => ({ ...f, peripheral: e.target.value || undefined }))}
+              className="h-9 w-full rounded-lg border border-border-subtle bg-canvas px-2.5 text-xs text-txt-primary focus:border-accent-cyan focus:outline-none"
+            >
+              <option value="">Any Peripheral</option>
+              {(facets.peripherals || []).map((p) => (
+                <option key={p} value={p}>
+                  {p.toUpperCase()}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="filter-architecture" className="mb-1 block text-[11px] font-medium text-txt-secondary">
+              Architecture
+            </label>
+            <select
+              id="filter-architecture"
+              value={filters.architecture || ''}
+              onChange={(e) => setFilters((f) => ({ ...f, architecture: e.target.value || undefined }))}
+              className="h-9 w-full rounded-lg border border-border-subtle bg-canvas px-2.5 text-xs text-txt-primary focus:border-accent-cyan focus:outline-none"
+            >
+              <option value="">All Architectures</option>
+              {(facets.architectures || []).map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="filter-package" className="mb-1 block text-[11px] font-medium text-txt-secondary">
+              Package
+            </label>
+            <select
+              id="filter-package"
+              value={filters.package_name || ''}
+              onChange={(e) => setFilters((f) => ({ ...f, package_name: e.target.value || undefined }))}
+              className="h-9 w-full rounded-lg border border-border-subtle bg-canvas px-2.5 text-xs text-txt-primary focus:border-accent-cyan focus:outline-none"
+            >
+              <option value="">All Packages</option>
+              {(facets.packages || []).map((pkg) => (
+                <option key={pkg} value={pkg}>
+                  {pkg}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="filter-min-flash" className="mb-1 block text-[11px] font-medium text-txt-secondary">
+              Min Flash (KB)
+            </label>
+            <input
+              id="filter-min-flash"
+              type="number"
+              min={0}
+              value={filters.min_flash_kb ?? ''}
+              onChange={(e) =>
+                setFilters((f) => ({
+                  ...f,
+                  min_flash_kb: e.target.value === '' ? undefined : Number(e.target.value),
+                }))
+              }
+              placeholder="e.g. 64"
+              className="h-9 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-txt-primary placeholder:text-txt-muted focus:border-accent-cyan focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="filter-status" className="mb-1 block text-[11px] font-medium text-txt-secondary">
+              Verification Status
+            </label>
+            <select
+              id="filter-status"
+              value={filters.supported_status || ''}
+              onChange={(e) => setFilters((f) => ({ ...f, supported_status: e.target.value || undefined }))}
+              className="h-9 w-full rounded-lg border border-border-subtle bg-canvas px-2.5 text-xs text-txt-primary focus:border-accent-cyan focus:outline-none"
+            >
+              <option value="">All Statuses</option>
+              {(facets.statuses || []).map((st) => (
+                <option key={st} value={st}>
+                  {st}
+                </option>
+              ))}
+            </select>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Catalog Grid or Honest Unsupported Notice */}
+      {devices.length === 0 && !loading ? (
+        <Card className="border-amber-500/35 bg-amber-500/5">
+          <CardContent className="flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 text-amber-300 font-semibold text-sm">
+                <AlertTriangle className="h-4 w-4" />
+                No Verified Catalog Match {filters.search ? `for "${filters.search}"` : ''}
+              </div>
+              <p className="text-xs text-txt-secondary max-w-2xl">
+                SemiconAI never substitutes sibling family variants cleanly matching partial prefixes. If you need an
+                unsupported part, upload its official datasheet to extract UNVERIFIED candidate specs into your private
+                workspace.
+              </p>
+            </div>
+            <Button
+              variant="cyan"
+              icon={<PlusCircle className="h-4 w-4" />}
+              onClick={() =>
+                navigate(
+                  filters.search
+                    ? `/mcu-library/unsupported?part=${encodeURIComponent(filters.search)}`
+                    : '/mcu-library/unsupported'
+                )
+              }
+            >
+              Onboard Unsupported MCU
+            </Button>
+          </CardContent>
+        </Card>
       ) : (
-        <div className="grid gap-5 xl:grid-cols-12">
-          <div className="space-y-3 xl:col-span-4">
-            {filtered.map((m) => {
-              const selected = m.id === activeMcu.id;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setSelectedId(m.id)}
-                  className={`w-full rounded-xl border p-4 text-left transition-all duration-150 ${
-                    selected
-                      ? 'border-cyan-400/60 bg-accent-blue/16 shadow-accent'
-                      : 'border-border-subtle bg-surface hover:border-border-strong'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-sm font-bold text-txt-primary">
-                      {m.partNumber}
-                    </span>
-                    <span className="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-300">
-                      Core Subset
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-txt-secondary">
-                    {m.manufacturer} • {m.architecture}
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-2 font-mono text-[11px] text-txt-muted">
-                    <span>{m.packageType}</span>
-                    <span>•</span>
-                    <span>{m.coreClockMhz} MHz</span>
-                    <span>•</span>
-                    <span>{m.verifiedPins.length} verified pins shown</span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {devices.map((mcu) => {
+            const selected = compareIds.includes(mcu.id);
+            const flashLabel =
+              mcu.flash_kb === null || mcu.flash_kb === undefined
+                ? 'UNKNOWN'
+                : mcu.flash_kb === 0
+                  ? '0 KB (Ext QSPI)'
+                  : `${mcu.flash_kb} KB`;
 
-          <div className="space-y-5 xl:col-span-8">
-            <Card>
-              <CardHeader>
-                <div className="flex items-center gap-2.5">
-                  <Cpu className="h-5 w-5 text-accent-cyan" />
-                  <div>
-                    <CardTitle className="text-base font-mono">{activeMcu.partNumber}</CardTitle>
-                    <p className="text-xs text-txt-secondary">
-                      {activeMcu.manufacturer} • {activeMcu.family}
-                    </p>
-                  </div>
-                </div>
-                <span className="font-mono text-xs text-accent-cyan">{activeMcu.datasheetRef}</span>
-              </CardHeader>
-              <CardContent className="space-y-5">
-                <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs text-amber-200">
-                  <Info className="mt-0.5 h-4 w-4 shrink-0" />
-                  <p>{activeMcu.completenessNote}</p>
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-4 text-xs">
-                  <div className="rounded-xl border border-border-subtle bg-canvas/70 p-3">
-                    <span className="text-txt-muted">Architecture</span>
-                    <p className="mt-1 font-medium text-txt-primary">{activeMcu.architecture}</p>
-                  </div>
-                  <div className="rounded-xl border border-border-subtle bg-canvas/70 p-3">
-                    <span className="text-txt-muted">Package</span>
-                    <p className="mt-1 font-mono font-medium text-txt-primary">
-                      {activeMcu.packageType} ({activeMcu.pinCount} pins)
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-border-subtle bg-canvas/70 p-3">
-                    <span className="text-txt-muted">Memory</span>
-                    <p className="mt-1 font-mono font-medium text-txt-primary">
-                      {activeMcu.flashKb > 0 ? `${activeMcu.flashKb} KB Flash` : 'Ext QSPI'} / {activeMcu.ramKb} KB RAM
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-border-subtle bg-canvas/70 p-3">
-                    <span className="text-txt-muted">Nominal Supply</span>
-                    <p className="mt-1 font-medium text-accent-cyan">{activeMcu.nominalVoltageV}</p>
-                  </div>
-                </div>
-
-                {/* Package Pin Subset Diagram */}
-                <div className="bg-eda-grid rounded-xl border border-border-subtle bg-[#070D19] p-4">
-                  <div className="mb-2 flex items-center justify-between text-[10px] font-mono text-txt-muted">
-                    <span className="uppercase tracking-wider text-accent-cyan">
-                      Verified Pin Subset Package View ({activeMcu.packageType})
-                    </span>
-                    <span>Green = 5V Tolerant • Amber = 3.3V Max</span>
-                  </div>
-                  <svg viewBox="0 0 560 155" className="w-full" role="img" aria-label="Silicon pinout preview">
-                    <rect x="195" y="16" width="170" height="122" rx="10" fill="#101D32" stroke="#2E4B78" strokeWidth="1.6" />
-                    <circle cx="212" cy="32" r="4" fill="#00D5FF" />
-                    <text x="280" y="72" textAnchor="middle" fill="#F2F7FF" fontSize="12" fontWeight="bold" fontFamily="monospace">
-                      {activeMcu.partNumber}
-                    </text>
-                    <text x="280" y="90" textAnchor="middle" fill="#8FA8C5" fontSize="9.5" fontFamily="monospace">
-                      {activeMcu.coreClockMhz} MHz • {activeMcu.pinCount}-Pin
-                    </text>
-
-                    {leftPins.map((p, idx) => {
-                      const y = 30 + idx * 22;
-                      return (
-                        <g key={p.pinName}>
-                          <line x1="150" y1={y} x2="195" y2={y} stroke={p.fiveVoltTolerant ? '#10B981' : '#F59E0B'} strokeWidth="2" />
-                          <text x="142" y={y + 3} textAnchor="end" fill="#F2F7FF" fontSize="9.5" fontFamily="monospace">
-                            {p.pinName} (#{p.packagePin})
-                          </text>
-                        </g>
-                      );
-                    })}
-
-                    {rightPins.map((p, idx) => {
-                      const y = 30 + idx * 22;
-                      return (
-                        <g key={p.pinName}>
-                          <line x1="365" y1={y} x2="410" y2={y} stroke={p.fiveVoltTolerant ? '#10B981' : '#F59E0B'} strokeWidth="2" />
-                          <text x="418" y={y + 3} textAnchor="start" fill="#F2F7FF" fontSize="9.5" fontFamily="monospace">
-                            {p.pinName} (#{p.packagePin})
-                          </text>
-                        </g>
-                      );
-                    })}
-                  </svg>
-                </div>
-
-                <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-txt-secondary">
-                    Peripheral Overview &amp; Boot/Strapping Pins
-                  </h3>
-                  <div className="grid gap-2.5 sm:grid-cols-2">
-                    {activeMcu.peripherals.map((per) => (
-                      <div
-                        key={per.name}
-                        className="rounded-xl border border-border-subtle bg-canvas/55 p-3 text-xs"
-                      >
-                        <div className="flex justify-between font-semibold text-txt-primary">
-                          <span>{per.name}</span>
-                          <span className="font-mono text-accent-cyan">{per.count}</span>
-                        </div>
-                        <p className="mt-1 text-txt-secondary">{per.notes}</p>
+            return (
+              <Card
+                key={mcu.id}
+                className={`flex flex-col justify-between transition-all ${
+                  selected ? 'border-accent-cyan/70 shadow-glow' : 'hover:border-border-strong'
+                }`}
+              >
+                <CardContent className="space-y-3.5 p-5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-base font-bold tracking-tight text-txt-primary font-mono">
+                          {mcu.part_number}
+                        </h2>
+                        <DeviceCategoryBadge category={mcu.device_category} />
                       </div>
-                    ))}
+                      <p className="mt-0.5 text-xs text-txt-secondary">
+                        {mcu.manufacturer} • {mcu.family}
+                      </p>
+                    </div>
+                    <McuStatusBadge status={mcu.supported_status} />
                   </div>
-                  <p className="mt-2.5 text-xs text-txt-secondary">
-                    <strong className="text-txt-primary">Critical Strapping / Debug Pins:</strong>{' '}
-                    <span className="font-mono text-amber-300">
-                      {activeMcu.strappingPins.join(', ')}
-                    </span>
-                  </p>
-                </div>
 
-                <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-txt-secondary">
-                    Curated Pin Configuration Subset ({activeMcu.verifiedPins.length} of {activeMcu.pinCount} pins)
-                  </h3>
-                  <DataTable
-                    columns={pinColumns}
-                    data={activeMcu.verifiedPins}
-                    rowKey={(p) => p.pinName}
-                  />
+                  <div className="grid grid-cols-3 gap-2 rounded-lg border border-border-subtle bg-canvas/70 p-2.5 text-[11px]">
+                    <div>
+                      <span className="block text-[10px] uppercase text-txt-muted">Clock</span>
+                      <span className="font-mono font-semibold text-txt-primary">
+                        {mcu.cpu_frequency_mhz} MHz
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] uppercase text-txt-muted">Flash</span>
+                      <span className="font-mono font-semibold text-txt-primary">{flashLabel}</span>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] uppercase text-txt-muted">SRAM</span>
+                      <span className="font-mono font-semibold text-txt-primary">
+                        {mcu.sram_kb !== null && mcu.sram_kb !== undefined ? `${mcu.sram_kb} KB` : 'UNKNOWN'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5 text-xs">
+                    <div className="flex items-center justify-between text-txt-secondary">
+                      <span>Core</span>
+                      <span className="font-medium text-txt-primary">
+                        {mcu.core_count > 1 ? `${mcu.core_count}x ` : ''}
+                        {mcu.core_type}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-txt-secondary">
+                      <span>Packages</span>
+                      <span className="font-mono text-txt-primary">{mcu.packages.join(' / ')}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-txt-secondary">
+                      <span>Pin Coverage</span>
+                      <span className="font-mono text-accent-cyan">
+                        {mcu.mapped_pins_total}/{mcu.total_package_pins} mapped
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-txt-secondary">
+                      <span>Source Ref</span>
+                      <span className="font-mono text-[11px] text-txt-primary truncate max-w-[190px]" title={mcu.primary_datasheet}>
+                        {mcu.primary_datasheet}
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="text-[11px] leading-relaxed text-txt-muted border-t border-border-subtle/70 pt-2.5">
+                    {mcu.completeness_note}
+                  </p>
+                </CardContent>
+
+                <div className="flex items-center justify-between gap-2 border-t border-border-subtle bg-surface-elevated/35 px-5 py-3 rounded-b-xl">
+                  <label className="inline-flex items-center gap-2 text-xs text-txt-secondary cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={selected}
+                      onChange={() => toggleCompare(mcu.id)}
+                      className="h-3.5 w-3.5 rounded border-border-strong bg-canvas accent-accent-cyan"
+                    />
+                    Compare
+                  </label>
+                  <Link to={`/mcu-library/${mcu.id}`}>
+                    <Button variant="primary" size="sm" icon={<ArrowRight className="h-3.5 w-3.5" />}>
+                      Open Spec & Pinout
+                    </Button>
+                  </Link>
                 </div>
-              </CardContent>
-            </Card>
-          </div>
+              </Card>
+            );
+          })}
         </div>
       )}
+
+      {/* Honest Scope Banner */}
+      <Card className="border-border-subtle bg-surface-elevated/40">
+        <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3.5 px-5 text-xs text-txt-secondary">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-accent-cyan shrink-0" />
+            <span>
+              <strong>Evidence Honesty Policy:</strong> Verified pin subsets cite vendor datasheets directly; unparsed
+              full-matrix pins stay <code className="text-accent-cyan">PARTIALLY_VERIFIED</code> or{' '}
+              <code className="text-txt-primary">UNKNOWN</code> cleanly without synthetic confidence scores.
+            </span>
+          </div>
+          <Link to="/mcu-library/compare" className="inline-flex items-center gap-1 text-accent-cyan hover:underline">
+            <Layers className="h-3.5 w-3.5" />
+            Open Side-by-Side Comparison
+          </Link>
+        </CardContent>
+      </Card>
     </div>
   );
 };

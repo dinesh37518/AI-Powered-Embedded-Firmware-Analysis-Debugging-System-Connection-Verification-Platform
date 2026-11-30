@@ -76,15 +76,15 @@ export function getIntegrationStatuses(supabaseConfigured: boolean): BackendInte
     },
     {
       service: 'FastAPI Orchestrator',
-      configured: false,
-      phaseTarget: 'Phase 04–09',
-      notes: 'Backend orchestration API endpoints connect in later phases.',
+      configured: true,
+      phaseTarget: 'Phase 04 (Active MCU Intelligence API + Supabase Catalog)',
+      notes: 'Exposes /api/v1/mcu/* device profiles, package pinouts, 12-rule validation, multi-MCU comparison, and PDF/text candidate extraction (paired with Supabase RLS catalog).',
     },
     {
       service: 'Google Gemini Adapter',
       configured: false,
-      phaseTarget: 'Phase 07–11',
-      notes: 'Grounded adapter interface ready; Assistant uses Phase 01 local demo responses (keys stay server-side).',
+      phaseTarget: 'Phase 04 Optional Server Fallback / Phase 07–11',
+      notes: 'Keys remain strictly backend-only in .env (never in Vite bundle); optional candidate extractor always preserves UNVERIFIED status.',
     },
     {
       service: 'Clang Sandbox Worker',

@@ -11,9 +11,11 @@ import {
   FileSpreadsheet,
   FolderGit2,
   GitBranch,
+  GitCompare,
   LayoutDashboard,
   MessageSquareCode,
   PanelLeftClose,
+  PlusCircle,
   PlusSquare,
   Settings,
   ShieldCheck,
@@ -52,7 +54,7 @@ export const SemiconLogo: React.FC<{ collapsed?: boolean }> = ({ collapsed }) =>
         <div className="flex items-center gap-1.5">
           <span className="text-sm font-bold tracking-tight text-txt-primary">SemiconAI</span>
           <span className="rounded border border-cyan-400/30 bg-cyan-500/12 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-accent-cyan">
-            Phase 03
+            Phase 04
           </span>
         </div>
         <p className="truncate text-[10px] text-txt-secondary">Firmware ↔ Hardware Verifier</p>
@@ -87,6 +89,8 @@ export const Sidebar: React.FC = () => {
     { to: '/projects', label: 'My Projects', icon: FolderGit2 },
     { to: '/projects/new', label: 'Create Project', icon: PlusSquare },
     { to: '/mcu-library', label: 'MCU Device Library', icon: Cpu },
+    { to: '/mcu-library/compare', label: 'MCU Comparison', icon: GitCompare },
+    { to: '/mcu-library/unsupported', label: 'Unsupported MCU', icon: PlusCircle },
   ];
 
   const workspaceNav: NavEntry[] = [
@@ -135,6 +139,7 @@ export const Sidebar: React.FC = () => {
           <NavLink
             key={item.to}
             to={item.to}
+            end={item.to === '/' || item.to === '/mcu-library'}
             onClick={() => setMobileNavOpen(false)}
             title={sidebarCollapsed ? item.label : undefined}
             className={({ isActive }) => {

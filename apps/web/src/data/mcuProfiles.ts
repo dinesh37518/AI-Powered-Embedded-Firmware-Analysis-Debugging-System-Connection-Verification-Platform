@@ -21,7 +21,7 @@ export const APPROVED_MCU_PROFILES: MCUProfile[] = [
     completenessStatus: 'CORE_SUBSET',
     completenessNote:
       'Phase 01 curated core verification subset (10 key communication, ADC, and boot/debug pins). Full 64-pin SVD matrix loads in Phase 03.',
-    datasheetRef: 'ST DS9716 Rev 11 (STM32F401xD/xE)',
+    datasheetRef: 'ST DS10086 Rev 5 (STM32F401xD/xE)',
     strappingPins: ['BOOT0 (Pin 60)', 'PA13 (SWDIO)', 'PA14 (SWCLK)'],
     peripherals: [
       { name: 'USART', count: '3 (USART1/2/6)', notes: 'AF7/AF8 multiplexed' },
