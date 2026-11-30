@@ -122,7 +122,7 @@ export const VerificationCentrePage: React.FC = () => {
 
       {latestRun && (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="ws-grid-4 gap-4">
             <Card className="border-t-2 border-t-emerald-400">
               <CardContent className="p-4">
                 <p className="text-xs text-txt-secondary">Passed Checks (Demo)</p>

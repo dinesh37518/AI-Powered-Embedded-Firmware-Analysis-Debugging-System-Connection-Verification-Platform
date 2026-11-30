@@ -58,8 +58,8 @@ export const ClarificationPage: React.FC = () => {
 
       <DemoNoticeBanner description="Clarification items and confirmation transitions use Phase 01 demonstration content. Live Gemini question generation and re-evaluation connect in Phase 10." />
 
-      <div className="grid gap-5 xl:grid-cols-12">
-        <div className="space-y-3 xl:col-span-4">
+      <div className="ws-split-4-8 gap-5 items-start">
+        <div className="min-w-0 space-y-3">
           <Card>
             <CardHeader>
               <CardTitle>Question Queue &amp; History</CardTitle>
@@ -103,7 +103,7 @@ export const ClarificationPage: React.FC = () => {
           </Card>
         </div>
 
-        <div className="space-y-5 xl:col-span-8">
+        <div className="min-w-0 space-y-5">
           {activeQ && (
             <Card>
               <CardHeader>

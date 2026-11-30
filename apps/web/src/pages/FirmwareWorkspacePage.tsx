@@ -115,9 +115,9 @@ export const FirmwareWorkspacePage: React.FC = () => {
         }
       />
 
-      <div className="grid gap-4 xl:grid-cols-12">
+      <div className="ws-split-3-5-4 gap-4 items-start">
         {/* IDE File Explorer */}
-        <Card className="xl:col-span-3">
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle>Sample File Explorer</CardTitle>
             <span className="font-mono text-[10px] text-txt-muted">{projectFiles.length} files</span>
@@ -161,7 +161,7 @@ export const FirmwareWorkspacePage: React.FC = () => {
         </Card>
 
         {/* Monaco Code Viewer */}
-        <Card className="xl:col-span-5">
+        <Card className="min-w-0">
           <CardHeader>
             <div className="min-w-0">
               <CardTitle className="truncate font-mono">{activeFile.path}</CardTitle>
@@ -192,7 +192,7 @@ export const FirmwareWorkspacePage: React.FC = () => {
         </Card>
 
         {/* Diagnostics & Finding Details */}
-        <Card className="xl:col-span-4">
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle>Diagnostics &amp; Findings ({projectFindings.length})</CardTitle>
           </CardHeader>

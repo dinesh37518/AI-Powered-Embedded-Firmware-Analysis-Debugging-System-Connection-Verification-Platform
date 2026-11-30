@@ -139,8 +139,8 @@ export const VisualInspectionPage: React.FC = () => {
 
       <DemoNoticeBanner description="Bounding boxes below illustrate Phase 01 visual uncertainty handling. Automated OpenCV + VLM pipeline connects in Phase 08." />
 
-      <div className="grid gap-5 xl:grid-cols-12">
-        <Card className="xl:col-span-8">
+      <div className="ws-split-8-4 gap-5 items-start">
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-mono">
               <Camera className="h-4 w-4 text-accent-cyan" />
@@ -236,7 +236,7 @@ export const VisualInspectionPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <div className="space-y-5 xl:col-span-4">
+        <div className="min-w-0 space-y-5">
           <Card>
             <CardHeader>
               <CardTitle>Observation List ({currentImg.annotations.length})</CardTitle>

@@ -95,8 +95,8 @@ export const SchematicsPage: React.FC = () => {
         description="Displaying sample schematic fixture sensor_hub_revB.kicad_sch. Automated KiCad S-expression, PDF/SVG, and raster OCR schematic extraction pipelines connect in Phase 07."
       />
 
-      <div className="grid gap-5 xl:grid-cols-12">
-        <Card className="xl:col-span-8">
+      <div className="ws-split-8-4 gap-5 items-start">
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="font-mono">{activeSchematic.fileName}</CardTitle>
             <span className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle bg-canvas px-2 py-0.5 font-mono text-xs text-accent-cyan">
@@ -198,7 +198,7 @@ export const SchematicsPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <div className="space-y-5 xl:col-span-4">
+        <div className="min-w-0 space-y-5">
           <Card>
             <CardHeader>
               <CardTitle>Component &amp; Net Inspector</CardTitle>

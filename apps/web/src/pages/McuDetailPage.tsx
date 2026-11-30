@@ -200,7 +200,7 @@ export const McuDetailPage: React.FC = () => {
       </div>
 
       {/* Summary KPI strip */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="ws-grid-5 gap-3">
         <Card>
           <CardContent className="p-4">
             <span className="text-[10px] uppercase tracking-wider text-txt-muted">CPU Core & Clock</span>

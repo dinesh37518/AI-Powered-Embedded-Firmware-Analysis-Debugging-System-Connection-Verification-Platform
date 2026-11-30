@@ -49,8 +49,8 @@ export const CorrectionStudioPage: React.FC = () => {
         description="Approving or rejecting a proposal updates the Phase 01 demo review state only. Actual file patching and sandbox dry-run recompilation execute in Phase 11."
       />
 
-      <div className="grid gap-5 xl:grid-cols-12">
-        <div className="space-y-3 xl:col-span-4">
+      <div className="ws-split-4-8 gap-5 items-start">
+        <div className="min-w-0 space-y-3">
           <Card>
             <CardHeader>
               <CardTitle>Proposed Corrections ({displayItems.length})</CardTitle>
@@ -109,7 +109,7 @@ export const CorrectionStudioPage: React.FC = () => {
           </Card>
         </div>
 
-        <div className="space-y-5 xl:col-span-8">
+        <div className="min-w-0 space-y-5">
           {activePatch && (
             <Card>
               <CardHeader>

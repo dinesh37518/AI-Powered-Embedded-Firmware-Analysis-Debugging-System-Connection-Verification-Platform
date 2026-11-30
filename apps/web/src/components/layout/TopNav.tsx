@@ -90,7 +90,7 @@ export const TopNav: React.FC = () => {
         <button
           type="button"
           onClick={() => setCommandOpen(true)}
-          className="flex h-9 w-full max-w-[340px] items-center justify-between gap-3 rounded-lg border border-border-subtle bg-canvas/90 px-3 text-xs text-txt-secondary transition-colors hover:border-border-strong hover:text-txt-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+          className="flex h-9 w-full min-w-0 max-w-[260px] xl:max-w-[340px] items-center justify-between gap-2 rounded-lg border border-border-subtle bg-canvas/90 px-3 text-xs text-txt-secondary transition-colors hover:border-border-strong hover:text-txt-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
         >
           <span className="flex items-center gap-2 truncate">
             <Search className="h-3.5 w-3.5 shrink-0 text-accent-cyan" />

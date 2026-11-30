@@ -48,18 +48,17 @@ export const AiAssistantDrawer: React.FC = () => {
 
   if (!assistantOpen) {
     return (
-      <div className="hidden xl:flex shrink-0 flex-col items-center justify-between border-l border-border-subtle bg-surface px-1.5 py-3 no-print">
+      <div className="hidden xl:flex shrink-0 flex-col items-center border-l border-border-subtle bg-surface px-1 py-3 no-print">
         <button
           type="button"
           onClick={() => setAssistantOpen(true)}
           aria-label="Expand AI Engineering Assistant"
           title="Expand AI Engineering Assistant"
-          className="flex flex-col items-center gap-2 rounded-lg border border-border-subtle bg-surface-elevated px-1.5 py-2.5 text-txt-secondary transition-colors hover:border-cyan-400/45 hover:text-accent-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+          className="flex flex-col items-center gap-2 rounded-lg border border-border-subtle bg-surface-elevated px-1 py-2.5 text-txt-secondary transition-colors hover:border-cyan-400/45 hover:text-accent-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
         >
-          <PanelRightOpen className="h-4 w-4 text-accent-cyan" />
-          <Bot className="h-3.5 w-3.5" />
+          <PanelRightOpen className="h-3.5 w-3.5 text-accent-cyan" />
           <span
-            className="font-mono text-[10px] font-semibold uppercase tracking-wider text-txt-secondary"
+            className="font-mono text-[9px] font-semibold uppercase tracking-wider text-txt-secondary"
             style={{ writingMode: 'vertical-rl' }}
           >
             AI Assistant
@@ -86,7 +85,7 @@ export const AiAssistantDrawer: React.FC = () => {
       <aside
         aria-label="Persistent AI Engineering Assistant"
         style={{ ['--assistant-w' as string]: `${assistantWidth}px` }}
-        className="fixed inset-y-0 right-0 z-40 flex w-[340px] max-w-[92vw] shrink-0 flex-col border-l border-border-subtle bg-surface shadow-elevated xl:static xl:z-auto xl:w-[var(--assistant-w)] xl:shadow-none no-print"
+        className="fixed inset-y-0 right-0 z-40 flex w-[340px] max-w-[92vw] shrink-0 flex-col border-l border-border-subtle bg-surface shadow-elevated xl:relative xl:inset-auto xl:z-auto xl:h-full xl:w-[var(--assistant-w)] xl:shadow-none no-print"
       >
         {/* Desktop drag resize handle */}
         <div

@@ -113,7 +113,6 @@ export const EngineeringFilesPage: React.FC = () => {
     activeProject,
     setActiveProjectId,
     setProjectFileCount,
-    assistantOpen,
     editorFontSize,
     addToast,
   } = useSemiconStore();
@@ -472,11 +471,9 @@ export const EngineeringFilesPage: React.FC = () => {
     );
   }
 
-  const splitGridClass = assistantOpen
-    ? 'grid gap-5 2xl:grid-cols-12'
-    : 'grid gap-5 xl:grid-cols-12';
-  const leftSplitSpan = assistantOpen ? 'space-y-4 min-w-0 2xl:col-span-7' : 'space-y-4 min-w-0 xl:col-span-7';
-  const rightSplitSpan = assistantOpen ? 'min-w-0 2xl:col-span-5' : 'min-w-0 xl:col-span-5';
+  const splitGridClass = 'ws-split-7-5 gap-5 items-start';
+  const leftSplitSpan = 'space-y-4 min-w-0';
+  const rightSplitSpan = 'min-w-0';
 
   return (
     <div className="space-y-5">
@@ -602,7 +599,7 @@ export const EngineeringFilesPage: React.FC = () => {
           </div>
 
           {/* Balanced Two-Column Upload Configuration */}
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="ws-grid-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="upload-category-select"
@@ -653,7 +650,7 @@ export const EngineeringFilesPage: React.FC = () => {
           </div>
 
           {showSupportedFormats && (
-            <div className="grid gap-2.5 rounded-xl border border-border-subtle bg-canvas/65 p-3.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            <div className="ws-grid-3 gap-2.5 rounded-xl border border-border-subtle bg-canvas/65 p-3.5">
               {ENGINEERING_FILE_CATEGORIES.map((cat) => (
                 <div
                   key={cat.id}

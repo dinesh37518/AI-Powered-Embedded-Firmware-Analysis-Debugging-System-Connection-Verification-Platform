@@ -214,7 +214,7 @@ export const CreateProjectPage: React.FC = () => {
               <p className="text-xs text-txt-secondary">
                 Select one of the 6 currently supported initial target devices (extensible in later phases):
               </p>
-              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              <div className="ws-grid-3 gap-3">
                 {mcuProfiles.map((m) => {
                   const selected = m.id === mcuId;
                   return (

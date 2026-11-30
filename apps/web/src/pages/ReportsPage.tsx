@@ -127,7 +127,7 @@ export const ReportsPage: React.FC = () => {
         description="Every finding, connection row, and correction proposal in this report originates from Phase 01 demonstration fixtures."
       />
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="ws-grid-2 gap-5">
         <Card>
           <CardHeader>
             <CardTitle>Project &amp; Silicon Details</CardTitle>
@@ -191,7 +191,7 @@ export const ReportsPage: React.FC = () => {
         </CardContent>
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="ws-grid-2 gap-5">
         <Card>
           <CardHeader>
             <CardTitle>Connection Verification Summary ({projConns.length})</CardTitle>

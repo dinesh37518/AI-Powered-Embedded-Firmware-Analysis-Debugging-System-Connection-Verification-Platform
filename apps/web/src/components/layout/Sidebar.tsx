@@ -145,7 +145,7 @@ export const Sidebar: React.FC = () => {
             className={({ isActive }) => {
               const active = item.to === '/' ? isExact : isActive;
               return cn(
-                'group relative flex items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan',
+                'group relative flex items-center justify-between gap-2.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan',
                 active
                   ? 'bg-accent-blue/16 text-txt-primary shadow-[inset_2px_0_0_0_#00D5FF,inset_0_1px_0_0_rgba(242,247,255,0.05)]'
                   : 'text-txt-secondary hover:bg-surface-elevated/75 hover:text-txt-primary',
@@ -188,8 +188,8 @@ export const Sidebar: React.FC = () => {
   );
 
   const sidebarBody = (
-    <div className="flex h-full flex-col border-r border-border-subtle bg-surface">
-      <div className="flex h-14 items-center justify-between border-b border-border-subtle px-3.5">
+    <div className="flex h-full min-h-0 flex-col border-r border-border-subtle bg-surface">
+      <div className="flex h-14 shrink-0 items-center justify-between border-b border-border-subtle px-3.5">
         <SemiconLogo collapsed={sidebarCollapsed} />
         <button
           type="button"
@@ -209,33 +209,33 @@ export const Sidebar: React.FC = () => {
         </button>
       </div>
 
-      <nav aria-label="Primary Navigation" className="flex-1 space-y-2 overflow-y-auto px-2.5 py-3">
+      <nav aria-label="Primary Navigation" className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-2.5 py-2.5">
         {renderSection('Platform', primaryNav)}
         {renderSection('Engineering Workspace', workspaceNav)}
       </nav>
 
-      {!sidebarCollapsed && (
-        <div className="mx-2.5 mb-2 rounded-lg border border-border-subtle bg-canvas/70 px-3 py-2 text-[11px]">
-          <div className="flex items-center justify-between">
-            <span className="font-mono font-semibold text-accent-cyan">{activeMcu.partNumber}</span>
-            <span className="rounded bg-surface-elevated px-1.5 py-0.5 font-mono text-[10px] text-txt-secondary">
-              {activeProject?.nominalRailV ?? '3.3V'}
-            </span>
+      <div className="shrink-0 border-t border-border-subtle bg-surface p-2.5 space-y-2">
+        {!sidebarCollapsed && (
+          <div className="rounded-lg border border-border-subtle bg-canvas/75 px-3 py-2 text-[11px]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncate font-mono font-semibold text-accent-cyan">{activeMcu.partNumber}</span>
+              <span className="shrink-0 rounded bg-surface-elevated px-1.5 py-0.5 font-mono text-[10px] text-txt-secondary">
+                {activeProject?.nominalRailV ?? '3.3V'}
+              </span>
+            </div>
+            <p className="mt-0.5 truncate text-[10px] text-txt-muted">
+              {activeProject ? 'Authenticated Workspace' : 'No Active Project'}
+            </p>
           </div>
-          <p className="mt-1 truncate text-[10px] text-txt-muted">
-            {activeProject ? 'Authenticated Workspace' : 'No Active Project'}
-          </p>
-        </div>
-      )}
+        )}
 
-      <div className="border-t border-border-subtle p-2.5">
         <NavLink
           to="/settings"
           onClick={() => setMobileNavOpen(false)}
           title={sidebarCollapsed ? 'Settings' : undefined}
           className={({ isActive }) =>
             cn(
-              'flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors',
+              'flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
               isActive
                 ? 'bg-accent-blue/16 text-txt-primary shadow-[inset_2px_0_0_0_#00D5FF]'
                 : 'text-txt-secondary hover:bg-surface-elevated hover:text-txt-primary',
@@ -254,8 +254,8 @@ export const Sidebar: React.FC = () => {
     <>
       <aside
         className={cn(
-          'hidden lg:block shrink-0 transition-all duration-200 motion-reduce:transition-none no-print',
-          sidebarCollapsed ? 'w-[72px]' : 'w-[252px]'
+          'hidden lg:flex lg:flex-col h-full overflow-hidden shrink-0 transition-all duration-200 motion-reduce:transition-none no-print',
+          sidebarCollapsed ? 'w-[68px]' : 'w-[236px] xl:w-[248px]'
         )}
       >
         {sidebarBody}

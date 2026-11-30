@@ -202,8 +202,8 @@ export const EvidenceGraphPage: React.FC = () => {
 
       <DemoNoticeBanner description="Displaying labelled Phase 01 demonstration Evidence Graph nodes and relationships. Live graph persistence and rule propagation connect in Phase 06 & Phase 09." />
 
-      <div className="grid gap-5 xl:grid-cols-12">
-        <Card className="xl:col-span-8">
+      <div className="ws-split-8-4 gap-5 items-start">
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <GitBranch className="h-4 w-4 text-accent-cyan" />
@@ -242,7 +242,7 @@ export const EvidenceGraphPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <div className="space-y-5 xl:col-span-4">
+        <div className="min-w-0 space-y-5">
           <Card>
             <CardHeader>
               <CardTitle>Selected Node Details</CardTitle>

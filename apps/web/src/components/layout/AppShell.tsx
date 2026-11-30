@@ -12,8 +12,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <TopNav />
         <div className="relative flex min-h-0 flex-1 overflow-hidden">
-          <main className="min-w-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6 lg:px-8">
-            <div className="mx-auto w-full max-w-[1440px]">{children}</div>
+          <main className="min-w-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6 lg:px-7">
+            <div className="semicon-workspace mx-auto w-full max-w-[1440px]">{children}</div>
           </main>
           <AiAssistantDrawer />
           <ToastContainer />

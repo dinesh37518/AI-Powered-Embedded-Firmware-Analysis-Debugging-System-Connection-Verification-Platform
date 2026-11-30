@@ -157,8 +157,8 @@ export const ConnectionsPage: React.FC = () => {
         ]}
       />
 
-      <div className="grid gap-5 xl:grid-cols-12">
-        <div className="space-y-5 xl:col-span-8">
+      <div className="ws-split-8-4 gap-5 items-start">
+        <div className="min-w-0 space-y-5">
           <Card>
             <CardHeader>
               <CardTitle>Pin Mapping &amp; Connection Table ({projectConns.length})</CardTitle>
@@ -219,7 +219,7 @@ export const ConnectionsPage: React.FC = () => {
           </Card>
         </div>
 
-        <div className="space-y-5 xl:col-span-4">
+        <div className="min-w-0 space-y-5">
           <Card>
             <CardHeader>
               <CardTitle>Manual Connection Configuration</CardTitle>

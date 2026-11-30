@@ -52,6 +52,100 @@
   .semicon-textarea {
     @apply w-full rounded-lg border border-border-subtle bg-canvas/90 p-3 text-xs text-txt-primary placeholder:text-txt-muted transition-colors focus:border-accent-cyan focus:outline-none focus:ring-1 focus:ring-accent-cyan/40;
   }
+
+  /* Container-aware workspace layout system (responds to actual main workspace width, not just viewport) */
+  .semicon-workspace {
+    container-type: inline-size;
+    container-name: workspace;
+    min-width: 0;
+  }
+
+  .ws-grid-2,
+  .ws-grid-3,
+  .ws-grid-4,
+  .ws-grid-5,
+  .ws-hero-grid,
+  .ws-split-8-4,
+  .ws-split-7-5,
+  .ws-split-4-8,
+  .ws-split-3-5-4,
+  .ws-project-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .semicon-workspace > *,
+  .ws-grid-2 > *,
+  .ws-grid-3 > *,
+  .ws-grid-4 > *,
+  .ws-grid-5 > *,
+  .ws-hero-grid > *,
+  .ws-split-8-4 > *,
+  .ws-split-7-5 > *,
+  .ws-split-4-8 > *,
+  .ws-split-3-5-4 > *,
+  .ws-project-cards > * {
+    min-width: 0;
+  }
+
+  .ws-project-cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  }
+}
+
+@container workspace (min-width: 540px) {
+  .ws-grid-4,
+  .ws-grid-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container workspace (min-width: 580px) {
+  .ws-grid-2,
+  .ws-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container workspace (min-width: 840px) {
+  .ws-hero-grid {
+    grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+@container workspace (min-width: 900px) {
+  .ws-split-4-8 {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+}
+
+@container workspace (min-width: 940px) {
+  .ws-split-8-4 {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  }
+  .ws-split-7-5 {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+@container workspace (min-width: 960px) {
+  .ws-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ws-grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container workspace (min-width: 1040px) {
+  .ws-grid-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .ws-split-3-5-4 {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr);
+  }
 }
 
 /* Precision engineering scrollbars */

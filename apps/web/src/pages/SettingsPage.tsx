@@ -25,7 +25,7 @@ export const SettingsPage: React.FC = () => {
         </p>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="ws-grid-2 gap-5">
         <Card>
           <CardHeader>
             <CardTitle>Appearance &amp; Code Editor Preferences</CardTitle>

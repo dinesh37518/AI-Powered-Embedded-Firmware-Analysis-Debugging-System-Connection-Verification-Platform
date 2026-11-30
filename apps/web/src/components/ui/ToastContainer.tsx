@@ -8,7 +8,7 @@ export const ToastContainer: React.FC = () => {
 
   if (toasts.length === 0) return null;
 
-  const desktopRightOffset = assistantOpen ? assistantWidth + 20 : 56;
+  const desktopRightOffset = assistantOpen ? assistantWidth + 20 : 48;
 
   return (
     <div

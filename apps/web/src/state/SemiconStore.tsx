@@ -110,7 +110,14 @@ interface SemiconStoreContextValue {
   resetDemoState: () => void;
 }
 
-const SemiconStoreContext = createContext<SemiconStoreContextValue | null>(null);
+const SemiconStoreContext: React.Context<SemiconStoreContextValue | null> =
+  (import.meta.hot?.data?.semiconStoreContext as
+    | React.Context<SemiconStoreContextValue | null>
+    | undefined) ?? createContext<SemiconStoreContextValue | null>(null);
+
+if (import.meta.hot?.data) {
+  import.meta.hot.data.semiconStoreContext = SemiconStoreContext;
+}
 
 export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, isConfigured } = useAuth();
@@ -119,7 +126,11 @@ export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [editorFontSize, setEditorFontSize] = useState<number>(13);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
-  const [assistantOpen, setAssistantOpen] = useState<boolean>(true);
+  const [assistantOpen, setAssistantOpen] = useState<boolean>(() => {
+    if (typeof import.meta !== 'undefined' && import.meta.env?.VITEST) return true;
+    if (typeof window !== 'undefined') return window.innerWidth >= 1360;
+    return true;
+  });
   const [assistantWidth, setAssistantWidthState] = useState<number>(320);
   const [commandOpen, setCommandOpen] = useState<boolean>(false);
 

@@ -28,6 +28,7 @@ import {
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
 import { formatProjectTimestamp } from '@/services/projectService';
 import { useSemiconStore } from '@/state/SemiconStore';
+import type { EpistemicState } from '@/types/semiconai';
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
@@ -59,26 +60,58 @@ export const DashboardPage: React.FC = () => {
     user?.email ||
     'Architect';
 
+  const statusSummaryCards: Array<{
+    state: EpistemicState;
+    count: number;
+    countTone: string;
+    note: string;
+  }> = [
+    {
+      state: 'VERIFIED',
+      count: verifiedCount,
+      countTone: 'text-emerald-400',
+      note: 'Proven deterministically across artifacts (Demo)',
+    },
+    {
+      state: 'SUSPECTED',
+      count: suspectedCount,
+      countTone: 'text-amber-400',
+      note: 'Heuristic or visual flag awaiting review (Demo)',
+    },
+    {
+      state: 'USER_CONFIRMED',
+      count: confirmedCount,
+      countTone: 'text-blue-400',
+      note: 'Explicitly confirmed by engineer input (Demo)',
+    },
+    {
+      state: 'UNKNOWN',
+      count: unknownCount,
+      countTone: 'text-txt-secondary',
+      note: 'Physical continuity or missing artifact boundary',
+    },
+  ];
+
   return (
     <div className="space-y-6">
       {/* Authenticated Engineering Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            <p className="text-[11px] font-semibold uppercase tracking-[0.09em] text-accent-cyan">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
+            <p className="truncate text-[11px] font-semibold uppercase tracking-[0.09em] text-accent-cyan">
               SemiconAI Engineering Command Center
             </p>
           </div>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-txt-primary">
+          <h1 className="mt-1 truncate text-2xl font-bold tracking-tight text-txt-primary">
             Welcome, {userDisplay}
           </h1>
-          <p className="mt-0.5 text-xs text-txt-secondary">
+          <p className="mt-0.5 truncate text-xs text-txt-secondary">
             Authenticated Supabase Workspace ({user?.email}) • Firmware ↔ Hardware Verification
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
           <Button
             variant="secondary"
             icon={<FolderGit2 className="h-4 w-4" />}
@@ -96,16 +129,35 @@ export const DashboardPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Epistemic Verification Status Summary Cards */}
+      <section aria-label="Epistemic Verification Status Summary" className="ws-grid-4 gap-4">
+        {statusSummaryCards.map((item) => (
+          <Card key={item.state} className="flex h-full flex-col justify-between hover:border-border-strong">
+            <CardContent className="flex h-full flex-col justify-between gap-2.5 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <EpistemicBadge state={item.state} />
+                <span className={`font-mono text-xl font-bold tabular-nums ${item.countTone}`}>
+                  {item.count}
+                </span>
+              </div>
+              <p className="text-[11px] leading-relaxed text-txt-secondary">{item.note}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </section>
+
       {/* Semiconductor EDA Hero Banner */}
       <section
         aria-label="SemiconAI Platform Hero"
-        className="bg-eda-grid relative overflow-hidden rounded-2xl border border-border-strong bg-gradient-to-br from-[#0F1F3A] via-[#0B1528] to-[#080E1B] p-6 sm:p-8 shadow-elevated"
+        className="bg-eda-grid relative overflow-hidden rounded-2xl border border-border-strong bg-gradient-to-br from-[#0F1F3A] via-[#0B1528] to-[#080E1B] p-5 sm:p-7 shadow-elevated"
       >
-        <div className="grid gap-7 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-7 space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/35 bg-cyan-500/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-accent-cyan">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Evidence-Driven Firmware ↔ Hardware Verification Platform
+        <div className="ws-hero-grid gap-6">
+          <div className="min-w-0 space-y-4">
+            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-cyan-400/35 bg-cyan-500/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-accent-cyan">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">
+                Evidence-Driven Firmware ↔ Hardware Verification Platform
+              </span>
             </div>
 
             <h2 className="text-xl sm:text-2xl font-bold leading-snug tracking-tight text-txt-primary">
@@ -149,20 +201,20 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           {/* Precision Chip / Circuit Preview (Explicitly Labelled Illustrative Reference) */}
-          <div className="lg:col-span-5">
-            <div className="rounded-xl border border-border-strong bg-[#070D19]/90 p-4 shadow-panel">
-              <div className="mb-2.5 flex items-center justify-between text-[10px] font-mono">
-                <span className="uppercase tracking-wider text-accent-cyan">
+          <div className="min-w-0">
+            <div className="w-full overflow-hidden rounded-xl border border-border-strong bg-[#070D19]/90 p-4 shadow-panel">
+              <div className="mb-2.5 flex items-center justify-between gap-2 text-[10px] font-mono">
+                <span className="truncate uppercase tracking-wider text-accent-cyan">
                   Verification Model Preview (Demo)
                 </span>
-                <span className="text-txt-muted">
+                <span className="shrink-0 text-txt-muted">
                   {activeProject ? activeMcu.partNumber : 'STM32F401RE'}
                 </span>
               </div>
 
               <svg
                 viewBox="0 0 380 185"
-                className="w-full"
+                className="h-auto w-full max-w-full"
                 role="img"
                 aria-label="SemiconAI chip package and firmware-hardware cross-check schematic"
               >
@@ -227,22 +279,22 @@ export const DashboardPage: React.FC = () => {
                 </text>
               </svg>
 
-              <div className="mt-3 grid grid-cols-4 gap-1.5 border-t border-border-subtle pt-3 text-center">
-                <div className="rounded-lg bg-surface-elevated/70 py-1.5 px-1">
+              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-border-subtle pt-3 text-center sm:grid-cols-4">
+                <div className="rounded-lg bg-surface-elevated/70 px-2 py-1.5">
                   <p className="font-mono text-sm font-bold text-emerald-400">{verifiedCount}</p>
-                  <p className="text-[9px] font-medium uppercase text-txt-muted">Verified</p>
+                  <p className="text-[10px] font-medium uppercase text-txt-muted">Verified</p>
                 </div>
-                <div className="rounded-lg bg-surface-elevated/70 py-1.5 px-1">
+                <div className="rounded-lg bg-surface-elevated/70 px-2 py-1.5">
                   <p className="font-mono text-sm font-bold text-amber-400">{suspectedCount}</p>
-                  <p className="text-[9px] font-medium uppercase text-txt-muted">Suspected</p>
+                  <p className="text-[10px] font-medium uppercase text-txt-muted">Suspected</p>
                 </div>
-                <div className="rounded-lg bg-surface-elevated/70 py-1.5 px-1">
+                <div className="rounded-lg bg-surface-elevated/70 px-2 py-1.5">
                   <p className="font-mono text-sm font-bold text-blue-400">{confirmedCount}</p>
-                  <p className="text-[9px] font-medium uppercase text-txt-muted">Confirmed</p>
+                  <p className="text-[10px] font-medium uppercase text-txt-muted">Confirmed</p>
                 </div>
-                <div className="rounded-lg bg-surface-elevated/70 py-1.5 px-1">
+                <div className="rounded-lg bg-surface-elevated/70 px-2 py-1.5">
                   <p className="font-mono text-sm font-bold text-txt-secondary">{unknownCount}</p>
-                  <p className="text-[9px] font-medium uppercase text-txt-muted">Unknown</p>
+                  <p className="text-[10px] font-medium uppercase text-txt-muted">Unknown</p>
                 </div>
               </div>
             </div>
@@ -251,25 +303,25 @@ export const DashboardPage: React.FC = () => {
       </section>
 
       {/* Real User Workspace Analytics Strip */}
-      <section aria-label="Authenticated Workspace Metrics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="hover:border-border-strong">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between text-xs text-txt-secondary">
+      <section aria-label="Authenticated Workspace Metrics" className="ws-grid-4 gap-4">
+        <Card className="h-full hover:border-border-strong">
+          <CardContent className="flex h-full flex-col justify-between p-4">
+            <div className="flex items-center justify-between gap-2 text-xs text-txt-secondary">
               <span>Your Supabase Projects</span>
-              <FolderGit2 className="h-4 w-4 text-accent-cyan" />
+              <FolderGit2 className="h-4 w-4 shrink-0 text-accent-cyan" />
             </div>
             <p className="mt-2 font-mono text-2xl font-bold text-txt-primary tabular-nums">
               {projects.length}
             </p>
-            <p className="mt-1 text-[11px] text-txt-muted">Private to {user?.email}</p>
+            <p className="mt-1 truncate text-[11px] text-txt-muted">Private to {user?.email}</p>
           </CardContent>
         </Card>
 
-        <Card className="hover:border-border-strong">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between text-xs text-txt-secondary">
+        <Card className="h-full hover:border-border-strong">
+          <CardContent className="flex h-full flex-col justify-between p-4">
+            <div className="flex items-center justify-between gap-2 text-xs text-txt-secondary">
               <span>Active Workspaces</span>
-              <Activity className="h-4 w-4 text-emerald-400" />
+              <Activity className="h-4 w-4 shrink-0 text-emerald-400" />
             </div>
             <p className="mt-2 font-mono text-2xl font-bold text-emerald-400 tabular-nums">
               {activeProjects.length}
@@ -278,11 +330,11 @@ export const DashboardPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className="hover:border-border-strong">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between text-xs text-txt-secondary">
+        <Card className="h-full hover:border-border-strong">
+          <CardContent className="flex h-full flex-col justify-between p-4">
+            <div className="flex items-center justify-between gap-2 text-xs text-txt-secondary">
               <span>Archived Projects</span>
-              <Archive className="h-4 w-4 text-txt-secondary" />
+              <Archive className="h-4 w-4 shrink-0 text-txt-secondary" />
             </div>
             <p className="mt-2 font-mono text-2xl font-bold text-txt-secondary tabular-nums">
               {archivedProjects.length}
@@ -291,28 +343,28 @@ export const DashboardPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className="hover:border-border-strong">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between text-xs text-txt-secondary">
+        <Card className="h-full hover:border-border-strong">
+          <CardContent className="flex h-full flex-col justify-between p-4">
+            <div className="flex items-center justify-between gap-2 text-xs text-txt-secondary">
               <span>Active Target Silicon</span>
-              <Layers className="h-4 w-4 text-blue-400" />
+              <Layers className="h-4 w-4 shrink-0 text-blue-400" />
             </div>
-            <p className="mt-2 font-mono text-xl font-bold text-accent-cyan">
+            <p className="mt-2 truncate font-mono text-xl font-bold text-accent-cyan">
               {activeProject ? activeMcu.partNumber : 'None Selected'}
             </p>
-            <p className="mt-1 text-[11px] text-txt-muted">
+            <p className="mt-1 truncate text-[11px] text-txt-muted">
               {activeProject ? `${activeMcu.architecture}` : 'Create a project to select MCU'}
             </p>
           </CardContent>
         </Card>
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-12">
+      <div className="ws-split-8-4 gap-6 items-start">
         {/* Left Main Column: Real Authenticated Projects + Clearly Separated Demo Preview */}
-        <div className="space-y-6 xl:col-span-8">
+        <div className="min-w-0 space-y-6">
           <Card>
             <CardHeader>
-              <div>
+              <div className="min-w-0">
                 <CardTitle>Your Engineering Projects (Supabase)</CardTitle>
                 <p className="text-[11px] text-txt-secondary">
                   Row Level Security isolated projects belonging to your authenticated account
@@ -339,7 +391,7 @@ export const DashboardPage: React.FC = () => {
                   onAction={() => navigate('/projects/new')}
                 />
               ) : (
-                <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="ws-project-cards gap-3.5">
                   {activeProjects.slice(0, 6).map((proj) => {
                     const isSelected = proj.id === activeProject?.id;
                     return (
@@ -352,7 +404,7 @@ export const DashboardPage: React.FC = () => {
                         }`}
                       >
                         <div>
-                          <div className="flex items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="rounded border border-blue-400/30 bg-accent-blue/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-blue-300">
                               {proj.mcuId.toUpperCase()}
                             </span>
@@ -366,8 +418,8 @@ export const DashboardPage: React.FC = () => {
                           </p>
                         </div>
 
-                        <div className="mt-4 flex items-center justify-between border-t border-border-subtle/80 pt-3 text-[11px]">
-                          <span className="text-txt-muted">
+                        <div className="mt-4 flex items-center justify-between gap-2 border-t border-border-subtle/80 pt-3 text-[11px]">
+                          <span className="truncate text-txt-muted">
                             {formatProjectTimestamp(proj.updatedAt)}
                           </span>
                           <button
@@ -376,7 +428,7 @@ export const DashboardPage: React.FC = () => {
                               setActiveProjectId(proj.id);
                               navigate(`/projects/${proj.id}`);
                             }}
-                            className="font-semibold text-accent-cyan hover:underline"
+                            className="shrink-0 font-semibold text-accent-cyan hover:underline"
                           >
                             Open →
                           </button>
@@ -391,7 +443,7 @@ export const DashboardPage: React.FC = () => {
 
           <Card>
             <CardHeader>
-              <div>
+              <div className="min-w-0">
                 <CardTitle>Illustrative Findings Preview (Phase 01 Demo Model)</CardTitle>
                 <p className="text-[11px] text-txt-secondary">
                   Reference verification fixtures demonstrating future cross-domain analysis output
@@ -411,7 +463,7 @@ export const DashboardPage: React.FC = () => {
                   key={f.id}
                   className="flex flex-col gap-3 rounded-xl border border-border-subtle bg-surface-elevated/55 p-3.5 transition-colors hover:border-border-strong sm:flex-row sm:items-start sm:justify-between"
                 >
-                  <div className="space-y-1.5">
+                  <div className="min-w-0 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs font-bold text-accent-cyan">{f.id}</span>
                       <SeverityBadge severity={f.severity} />
@@ -423,6 +475,7 @@ export const DashboardPage: React.FC = () => {
                   <Button
                     variant="secondary"
                     size="sm"
+                    className="shrink-0"
                     onClick={() =>
                       navigate(
                         f.category === 'VISUAL_AMBIGUITY'
@@ -440,11 +493,11 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* Right Column: AI Assistant Entry, Guided Shortcuts & Activity Overview */}
-        <div className="space-y-6 xl:col-span-4">
+        <div className="min-w-0 space-y-6">
           <Card className="border-cyan-500/30 bg-gradient-to-br from-surface-elevated to-surface">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Bot className="h-4 w-4 text-accent-cyan" />
+                <Bot className="h-4 w-4 shrink-0 text-accent-cyan" />
                 AI Engineering Assistant (Demo)
               </CardTitle>
               <span className="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-300">
@@ -520,14 +573,14 @@ export const DashboardPage: React.FC = () => {
                     onClick={() => navigate(shortcut.to)}
                     className="group flex w-full items-center gap-3 rounded-xl border border-border-subtle bg-canvas/55 p-3 text-left transition-all duration-150 hover:border-cyan-400/45 hover:bg-surface-elevated"
                   >
-                    <div className="rounded-lg border border-border-subtle bg-surface-elevated p-2 text-accent-cyan transition-colors group-hover:border-cyan-400/40">
+                    <div className="shrink-0 rounded-lg border border-border-subtle bg-surface-elevated p-2 text-accent-cyan transition-colors group-hover:border-cyan-400/40">
                       <Icon className="h-4 w-4" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-txt-primary">{shortcut.label}</p>
+                      <p className="truncate text-xs font-semibold text-txt-primary">{shortcut.label}</p>
                       <p className="truncate text-[11px] text-txt-secondary">{shortcut.sub}</p>
                     </div>
-                    <ArrowRight className="h-3.5 w-3.5 text-txt-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent-cyan" />
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-txt-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent-cyan" />
                   </button>
                 );
               })}
@@ -541,11 +594,11 @@ export const DashboardPage: React.FC = () => {
             <CardContent className="space-y-3">
               {activities.slice(0, 4).map((act) => (
                 <div key={act.id} className="border-l-2 border-accent-blue/65 pl-3 text-xs">
-                  <div className="flex items-center justify-between text-[11px] text-txt-muted">
-                    <span className="font-semibold text-accent-cyan">{act.actor}</span>
-                    <span>{act.timestamp}</span>
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-txt-muted">
+                    <span className="truncate font-semibold text-accent-cyan">{act.actor}</span>
+                    <span className="shrink-0">{act.timestamp}</span>
                   </div>
-                  <p className="mt-0.5 font-medium text-txt-primary">{act.projectName}</p>
+                  <p className="mt-0.5 truncate font-medium text-txt-primary">{act.projectName}</p>
                   <p className="mt-0.5 leading-relaxed text-txt-secondary">{act.summary}</p>
                 </div>
               ))}

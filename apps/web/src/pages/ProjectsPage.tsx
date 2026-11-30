@@ -258,7 +258,7 @@ export const ProjectsPage: React.FC = () => {
       ) : viewMode === 'list' ? (
         <DataTable columns={columns} data={filtered} rowKey={(p) => p.id} />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="ws-grid-3 gap-4">
           {filtered.map((proj) => (
             <Card
               key={proj.id}

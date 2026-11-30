@@ -322,7 +322,7 @@ export const McuLibraryPage: React.FC = () => {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="ws-grid-3 gap-4">
           {devices.map((mcu) => {
             const selected = compareIds.includes(mcu.id);
             const flashLabel =

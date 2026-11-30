@@ -178,7 +178,7 @@ export const ProjectOverviewPage: React.FC = () => {
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="ws-grid-3 gap-5">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
