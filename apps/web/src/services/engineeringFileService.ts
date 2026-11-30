@@ -1,5 +1,5 @@
 import { getSupabaseClient, resolveSupabaseConfig } from '@/lib/supabaseClient';
-import { AppServiceError, mapDatabaseError, mapStorageError } from '@/auth/authErrors';
+import { AppServiceError, mapAuthError, mapDatabaseError, mapStorageError } from '@/auth/authErrors';
 import { isValidUuid } from '@/services/projectService';
 import {
   computeFileSha256,
@@ -129,12 +129,25 @@ async function uploadObjectWithGenuineProgress(
   storagePath: string,
   file: File,
   mimeType: string,
+  expectedOwnerId: string,
   onProgress?: (progress: UploadProgressEvent) => void
 ): Promise<void> {
   const client = requireClient();
   const { url, publicKey } = resolveSupabaseConfig();
-  const { data: sessionData } = await client.auth.getSession();
-  const accessToken = sessionData.session?.access_token;
+  const { data: sessionData, error: sessionErr } = await client.auth.getSession();
+  if (sessionErr) {
+    throw mapAuthError(sessionErr);
+  }
+  const session = sessionData.session;
+  if (session?.user?.id && session.user.id !== expectedOwnerId) {
+    throw new AppServiceError(
+      'SESSION_EXPIRED',
+      'Your active sign-in session changed and no longer matches this project owner. Refresh and sign in again.',
+      'Authenticated auth.uid() did not match upload ownerId.',
+      { category: 'authentication', diagnosticCode: 'AUTH_UID_MISMATCH' }
+    );
+  }
+  const accessToken = session?.access_token;
 
   // Use authenticated XHR in browser runtimes so progressPct tracks real HTTP upload bytes
   if (
@@ -167,15 +180,28 @@ async function uploadObjectWithGenuineProgress(
           return;
         }
         let msg = `Storage upload failed with HTTP ${xhr.status}`;
+        let errCode: string | undefined;
         try {
-          const parsed = JSON.parse(xhr.responseText) as { message?: string; error?: string };
+          const parsed = JSON.parse(xhr.responseText) as {
+            message?: string;
+            error?: string;
+            statusCode?: string | number;
+          };
           if (parsed.message || parsed.error) {
             msg = parsed.message ?? parsed.error ?? msg;
+          }
+          if (parsed.statusCode) {
+            errCode = String(parsed.statusCode);
           }
         } catch {
           // Ignore non-JSON error body
         }
-        reject(mapStorageError({ statusCode: xhr.status, message: msg }, 'upload file to storage'));
+        reject(
+          mapStorageError(
+            { statusCode: xhr.status, code: errCode, message: msg },
+            'upload file to storage'
+          )
+        );
       };
 
       xhr.onerror = () => {
@@ -188,12 +214,26 @@ async function uploadObjectWithGenuineProgress(
       };
 
       xhr.onabort = () => {
-        reject(new AppServiceError('UNKNOWN', 'File upload was cancelled before completion.'));
+        reject(
+          new AppServiceError('UNKNOWN', 'File upload was cancelled before completion.', undefined, {
+            category: 'unknown',
+            diagnosticCode: 'UPLOAD_ABORTED',
+          })
+        );
       };
 
       xhr.send(file);
     });
     return;
+  }
+
+  if (typeof window !== 'undefined' && !import.meta.env?.VITEST && url && publicKey && !accessToken) {
+    throw new AppServiceError(
+      'SESSION_EXPIRED',
+      'Authentication session expired or missing before storage upload. Please sign in again.',
+      'No active Supabase access token found when preparing private Storage upload.',
+      { category: 'authentication', diagnosticCode: 'MISSING_ACCESS_TOKEN' }
+    );
   }
 
   // Fallback for Node / test runtimes lacking XHR upload streams
@@ -282,7 +322,7 @@ export const engineeringFileService = {
     // Verify authenticated user owns target project before uploading bytes
     const { data: ownedProject, error: projectErr } = await client
       .from('projects')
-      .select('id')
+      .select('id, owner_id')
       .eq('id', projectId)
       .eq('owner_id', ownerId)
       .maybeSingle();
@@ -290,10 +330,12 @@ export const engineeringFileService = {
     if (projectErr) {
       throw mapDatabaseError(projectErr, 'verify project ownership');
     }
-    if (!ownedProject) {
+    if (!ownedProject || (ownedProject.owner_id && ownedProject.owner_id !== ownerId)) {
       throw new AppServiceError(
         'PERMISSION_DENIED',
-        'Project not found or you do not have permission to upload files to it.'
+        'Project ownership check failed: this project does not exist or belongs to another account.',
+        'public.projects query returned no matching owned row for the target projectId.',
+        { category: 'ownership', diagnosticCode: 'PROJECT_OWNERSHIP_DENIED' }
       );
     }
 
@@ -308,7 +350,9 @@ export const engineeringFileService = {
     if (dupResult.action === 'skip') {
       throw new AppServiceError(
         'VALIDATION_ERROR',
-        dupResult.message ?? 'Duplicate file skipped.'
+        dupResult.message ?? 'Duplicate file skipped.',
+        'Duplicate policy set to skip existing file.',
+        { category: 'validation', diagnosticCode: 'DUPLICATE_SKIPPED' }
       );
     }
 
@@ -320,6 +364,7 @@ export const engineeringFileService = {
       storagePath,
       file,
       validation.mimeType,
+      ownerId,
       onProgress
     );
 

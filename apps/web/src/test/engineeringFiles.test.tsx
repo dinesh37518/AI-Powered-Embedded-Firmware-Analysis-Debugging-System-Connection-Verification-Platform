@@ -5,7 +5,7 @@ import type { Session, User } from '@supabase/supabase-js';
 import { AuthProvider } from '@/auth/AuthProvider';
 import { SemiconProvider } from '@/state/SemiconStore';
 import { AppRoutes } from '@/App';
-import { AppServiceError } from '@/auth/authErrors';
+import { AppServiceError, mapDatabaseError, mapStorageError } from '@/auth/authErrors';
 import * as supabaseMod from '@/lib/supabaseClient';
 import { authService } from '@/auth/authService';
 import { projectService } from '@/services/projectService';
@@ -389,5 +389,99 @@ describe('Phase 03 Engineering Files Workspace UI & Access Isolation', () => {
 
     expect(uploadMock).toHaveBeenCalledTimes(1);
     expect(removeMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('distinguishes authentication, storage RLS policy, ownership, and session-mismatch errors cleanly', async () => {
+    const authErr = mapStorageError({ statusCode: 401, message: 'Invalid JWT' }, 'upload');
+    expect(authErr.code).toBe('SESSION_EXPIRED');
+    expect(authErr.errorCategory).toBe('authentication');
+
+    const storageRlsErr = mapStorageError(
+      { statusCode: 403, message: 'new row violates row-level security policy' },
+      'upload'
+    );
+    expect(storageRlsErr.code).toBe('PERMISSION_DENIED');
+    expect(storageRlsErr.errorCategory).toBe('storage_policy');
+
+    const ownershipErr = mapDatabaseError(
+      { code: '42501', message: 'permission denied for table projects' },
+      'verify ownership'
+    );
+    expect(ownershipErr.code).toBe('PERMISSION_DENIED');
+    expect(ownershipErr.errorCategory).toBe('ownership');
+
+    const uploadStorageSpy = vi.fn();
+    const mismatchedClient = {
+      auth: {
+        getSession: vi.fn().mockResolvedValue({
+          data: {
+            session: {
+              access_token: 'tok-other',
+              user: { id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' },
+            },
+          },
+          error: null,
+        }),
+      },
+      from: vi.fn().mockReturnValue({
+        select: () => ({
+          eq: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({
+                data: { id: PROJECT_ID, owner_id: OWNER_ID },
+                error: null,
+              }),
+            }),
+          }),
+        }),
+      }),
+      storage: { from: vi.fn().mockReturnValue({ upload: uploadStorageSpy }) },
+    };
+
+    vi.spyOn(supabaseMod, 'getSupabaseClient').mockReturnValue(mismatchedClient as never);
+    const file = new File(['int main(void) { return 0; }'], 'database-test.c', {
+      type: 'text/plain',
+    });
+
+    await expect(
+      engineeringFileService.uploadEngineeringFile({
+        projectId: PROJECT_ID,
+        ownerId: OWNER_ID,
+        file,
+      })
+    ).rejects.toMatchObject({
+      code: 'SESSION_EXPIRED',
+      errorCategory: 'authentication',
+    });
+    expect(uploadStorageSpy).not.toHaveBeenCalled();
+  });
+
+  it('renders categorized upload diagnostic banner in EngineeringFilesPage when storage policy blocks upload', async () => {
+    vi.spyOn(engineeringFileService, 'listProjectFiles').mockResolvedValue([]);
+    vi.spyOn(engineeringFileService, 'uploadEngineeringFile').mockRejectedValueOnce(
+      new AppServiceError(
+        'PERMISSION_DENIED',
+        'Supabase Storage RLS policy rejected this file operation.',
+        'Bucket policy check rejected path in "semiconai-engineering-files".',
+        { category: 'storage_policy', diagnosticCode: 'HTTP 403 / STORAGE_RLS' }
+      )
+    );
+
+    mountRoute(`/projects/${PROJECT_ID}/files`);
+    await waitFor(() => {
+      expect(screen.getByText(/Secure Artifact Ingestion/i)).toBeInTheDocument();
+    });
+
+    const input = screen.getByLabelText(/Upload engineering files/i);
+    const testC = new File(['int main(void) { return 0; }'], 'database-test.c', {
+      type: 'text/plain',
+    });
+    fireEvent.change(input, { target: { files: [testC] } });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('upload-diagnostic-banner')).toBeInTheDocument();
+      expect(screen.getAllByText(/Storage Policy Error/i).length).toBeGreaterThan(0);
+      expect(screen.getByText(/HTTP 403 \/ STORAGE_RLS/i)).toBeInTheDocument();
+    });
   });
 });

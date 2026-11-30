@@ -56,6 +56,8 @@ interface SemiconStoreContextValue {
   setMobileNavOpen: (v: boolean) => void;
   assistantOpen: boolean;
   setAssistantOpen: (v: boolean) => void;
+  assistantWidth: number;
+  setAssistantWidth: (w: number) => void;
   commandOpen: boolean;
   setCommandOpen: (v: boolean) => void;
 
@@ -118,7 +120,13 @@ export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
   const [assistantOpen, setAssistantOpen] = useState<boolean>(true);
+  const [assistantWidth, setAssistantWidthState] = useState<number>(320);
   const [commandOpen, setCommandOpen] = useState<boolean>(false);
+
+  const setAssistantWidth = useCallback((w: number) => {
+    const clamped = Math.max(280, Math.min(460, Math.round(w)));
+    setAssistantWidthState(clamped);
+  }, []);
 
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectsLoading, setProjectsLoading] = useState<boolean>(false);
@@ -560,6 +568,8 @@ export const SemiconProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setMobileNavOpen,
     assistantOpen,
     setAssistantOpen,
+    assistantWidth,
+    setAssistantWidth,
     commandOpen,
     setCommandOpen,
     projects,

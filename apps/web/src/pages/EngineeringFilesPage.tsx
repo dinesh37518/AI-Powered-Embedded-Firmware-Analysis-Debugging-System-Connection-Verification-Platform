@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -15,13 +16,14 @@ import {
   Info,
   RefreshCw,
   Search,
+  ShieldAlert,
   ShieldCheck,
   Trash2,
   UploadCloud,
   X,
 } from 'lucide-react';
 import { useAuth } from '@/auth/useAuth';
-import { AppServiceError } from '@/auth/authErrors';
+import { AppServiceError, type AppErrorCategory } from '@/auth/authErrors';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { DemoNoticeBanner } from '@/components/ui/Badges';
@@ -56,6 +58,52 @@ import type {
 
 type FileSortOrder = 'newest' | 'oldest' | 'name' | 'size_desc' | 'category';
 
+interface UploadDiagnosticBanner {
+  fileName: string;
+  category: AppErrorCategory;
+  message: string;
+  diagnosticCode?: string;
+  technicalDetail?: string;
+}
+
+const ERROR_CATEGORY_META: Record<
+  AppErrorCategory,
+  { label: string; toneClass: string }
+> = {
+  authentication: {
+    label: 'Authentication Error',
+    toneClass: 'border-amber-500/40 bg-amber-500/12 text-amber-200',
+  },
+  ownership: {
+    label: 'Project Ownership Error',
+    toneClass: 'border-red-500/40 bg-red-500/12 text-red-200',
+  },
+  storage_policy: {
+    label: 'Storage Policy Error',
+    toneClass: 'border-red-500/45 bg-red-500/12 text-red-200',
+  },
+  validation: {
+    label: 'File Validation Error',
+    toneClass: 'border-amber-500/40 bg-amber-500/12 text-amber-200',
+  },
+  network: {
+    label: 'Network Error',
+    toneClass: 'border-red-500/40 bg-red-500/10 text-red-200',
+  },
+  database: {
+    label: 'Database Error',
+    toneClass: 'border-red-500/40 bg-red-500/10 text-red-200',
+  },
+  not_found: {
+    label: 'Resource Not Found',
+    toneClass: 'border-amber-500/40 bg-amber-500/10 text-amber-200',
+  },
+  unknown: {
+    label: 'Upload Error',
+    toneClass: 'border-red-500/40 bg-red-500/10 text-red-200',
+  },
+};
+
 export const EngineeringFilesPage: React.FC = () => {
   const { projectId: routeProjectId } = useParams<{ projectId?: string }>();
   const navigate = useNavigate();
@@ -65,6 +113,7 @@ export const EngineeringFilesPage: React.FC = () => {
     activeProject,
     setActiveProjectId,
     setProjectFileCount,
+    assistantOpen,
     editorFontSize,
     addToast,
   } = useSemiconStore();
@@ -91,6 +140,7 @@ export const EngineeringFilesPage: React.FC = () => {
   const [showSupportedFormats, setShowSupportedFormats] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [transfers, setTransfers] = useState<UploadTransferItem[]>([]);
+  const [lastUploadDiagnostic, setLastUploadDiagnostic] = useState<UploadDiagnosticBanner | null>(null);
   const [copiedChecksum, setCopiedChecksum] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -161,6 +211,7 @@ export const EngineeringFilesPage: React.FC = () => {
     setVerifiedProject(null);
     setSelectedFileId('');
     setTransfers([]);
+    setLastUploadDiagnostic(null);
     void loadWorkspaceAndFiles();
   }, [targetProjectId, user?.id]);
 
@@ -202,6 +253,7 @@ export const EngineeringFilesPage: React.FC = () => {
     const incoming = Array.from(fileList);
     if (incoming.length === 0) return;
 
+    setLastUploadDiagnostic(null);
     const currentSnapshot = [...latestFilesRef.current];
 
     for (const rawFile of incoming) {
@@ -268,12 +320,20 @@ export const EngineeringFilesPage: React.FC = () => {
           variant: 'success',
         });
       } catch (err) {
+        const appErr = err instanceof AppServiceError ? err : null;
         const message =
-          err instanceof AppServiceError
-            ? err.userMessage
-            : err instanceof Error
-              ? err.message
-              : 'Upload failed.';
+          appErr?.userMessage ?? (err instanceof Error ? err.message : 'Upload failed.');
+        const errCategory: AppErrorCategory = appErr?.errorCategory ?? 'unknown';
+        const diagnosticMeta = ERROR_CATEGORY_META[errCategory];
+
+        setLastUploadDiagnostic({
+          fileName: rawFile.name,
+          category: errCategory,
+          message,
+          diagnosticCode: appErr?.diagnosticCode,
+          technicalDetail: appErr?.technicalDetail,
+        });
+
         setTransfers((prev) =>
           prev.map((item) =>
             item.localId === localId
@@ -282,7 +342,7 @@ export const EngineeringFilesPage: React.FC = () => {
           )
         );
         addToast({
-          title: 'Upload Rejected or Failed',
+          title: diagnosticMeta.label,
           description: `${rawFile.name}: ${message}`,
           variant: 'error',
         });
@@ -412,6 +472,12 @@ export const EngineeringFilesPage: React.FC = () => {
     );
   }
 
+  const splitGridClass = assistantOpen
+    ? 'grid gap-5 2xl:grid-cols-12'
+    : 'grid gap-5 xl:grid-cols-12';
+  const leftSplitSpan = assistantOpen ? 'space-y-4 min-w-0 2xl:col-span-7' : 'space-y-4 min-w-0 xl:col-span-7';
+  const rightSplitSpan = assistantOpen ? 'min-w-0 2xl:col-span-5' : 'min-w-0 xl:col-span-5';
+
   return (
     <div className="space-y-5">
       <Breadcrumbs
@@ -426,26 +492,30 @@ export const EngineeringFilesPage: React.FC = () => {
       <ProjectWorkflowBar />
 
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+      <div className="flex flex-col gap-3 rounded-xl border border-border-subtle bg-surface/65 p-4 shadow-panel sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-txt-primary">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-txt-primary">
               Engineering Files Workspace
             </h1>
             <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
-              <ShieldCheck className="h-3 w-3" />
+              <ShieldCheck className="h-3 w-3 shrink-0" />
               PRIVATE RLS BUCKET
             </span>
           </div>
-          <p className="mt-1 text-xs text-txt-secondary">
-            Managing private artifacts for{' '}
-            <span className="font-semibold text-accent-cyan">{verifiedProject.name}</span> (
-            {verifiedProject.mcuId.toUpperCase()} • {files.length} file{files.length === 1 ? '' : 's'} •{' '}
-            {formatBytes(totalBytes)})
+          <p className="mt-1 truncate text-xs text-txt-secondary">
+            Project:{' '}
+            <span className="font-semibold text-accent-cyan">{verifiedProject.name}</span>
+            <span className="mx-1.5 text-txt-muted">•</span>
+            <span className="font-mono">{verifiedProject.mcuId.toUpperCase()}</span>
+            <span className="mx-1.5 text-txt-muted">•</span>
+            <span className="font-mono">
+              {files.length} file{files.length === 1 ? '' : 's'} ({formatBytes(totalBytes)})
+            </span>
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Button
             variant="secondary"
             size="sm"
@@ -476,24 +546,23 @@ export const EngineeringFilesPage: React.FC = () => {
 
       <DemoNoticeBanner
         title="Phase 03 Private Storage & Format Integrity"
-        description="Files are validated against extension, MIME, and magic-byte rules, hashed with SHA-256, and stored privately under Supabase Storage RLS. Categorization prepares artifacts for future analysis without claiming parsing or firmware verification yet."
+        description="Files undergo client extension/MIME/magic-byte validation and SHA-256 hashing before upload to your private Supabase Storage bucket. No files are executed or analyzed as firmware in Phase 03."
       />
 
-      {/* Upload Dropzone & Controls */}
+      {/* Secure Artifact Ingestion */}
       <Card>
-        <CardHeader>
-          <div>
+        <CardHeader className="py-3">
+          <div className="min-w-0">
             <CardTitle className="flex items-center gap-2">
-              <UploadCloud className="h-4 w-4 text-accent-cyan" />
+              <UploadCloud className="h-4 w-4 shrink-0 text-accent-cyan" />
               Secure Artifact Ingestion
             </CardTitle>
             <p className="mt-0.5 text-[11px] text-txt-secondary">
-              Max {Math.round(maxUploadBytes / (1024 * 1024))} MB per file • Stored privately at{' '}
-              <span className="font-mono text-txt-muted">user_id/project_id/file_id/filename</span>
+              Max {Math.round(maxUploadBytes / (1024 * 1024))} MB per artifact • SHA-256 verified prior to persistence
             </p>
           </div>
           <Button
-            variant="ghost"
+            variant="secondary"
             size="sm"
             icon={
               showSupportedFormats ? (
@@ -508,12 +577,36 @@ export const EngineeringFilesPage: React.FC = () => {
           </Button>
         </CardHeader>
 
-        <CardContent className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <div>
+        <CardContent className="space-y-4 p-4 sm:p-5">
+          {/* Compact Bucket & Path Isolation Summary */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-border-subtle bg-canvas/80 px-3.5 py-2 text-[11px]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-txt-secondary">
+              <span className="inline-flex items-center gap-1.5">
+                <HardDrive className="h-3.5 w-3.5 shrink-0 text-accent-cyan" />
+                <span>Bucket:</span>
+                <span className="font-mono font-medium text-txt-primary">
+                  semiconai-engineering-files
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="text-txt-muted">Path:</span>
+                <span className="font-mono text-txt-secondary">
+                  user_id/project_id/file_id/filename
+                </span>
+              </span>
+            </div>
+            <span className="inline-flex items-center gap-1 rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
+              <ShieldCheck className="h-3 w-3" />
+              Private RLS • Zero Public URLs
+            </span>
+          </div>
+
+          {/* Balanced Two-Column Upload Configuration */}
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="upload-category-select"
-                className="mb-1 block text-[11px] font-semibold text-txt-secondary"
+                className="text-xs font-semibold text-txt-primary"
               >
                 Target File Category
               </label>
@@ -523,7 +616,7 @@ export const EngineeringFilesPage: React.FC = () => {
                 onChange={(e) =>
                   setPreferredCategory(e.target.value as EngineeringFileCategory | 'auto')
                 }
-                className="semicon-select w-full"
+                className="semicon-select h-9 w-full"
               >
                 <option value="auto">Auto-detect from file extension</option>
                 {ENGINEERING_FILE_CATEGORIES.map((cat) => (
@@ -532,12 +625,15 @@ export const EngineeringFilesPage: React.FC = () => {
                   </option>
                 ))}
               </select>
+              <p className="text-[11px] text-txt-muted">
+                Matches file extension and header bytes automatically or enforces chosen category.
+              </p>
             </div>
 
-            <div>
+            <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="duplicate-policy-select"
-                className="mb-1 block text-[11px] font-semibold text-txt-secondary"
+                className="text-xs font-semibold text-txt-primary"
               >
                 Duplicate Filename Handling
               </label>
@@ -545,31 +641,29 @@ export const EngineeringFilesPage: React.FC = () => {
                 id="duplicate-policy-select"
                 value={duplicatePolicy}
                 onChange={(e) => setDuplicatePolicy(e.target.value as DuplicatePolicy)}
-                className="semicon-select w-full"
+                className="semicon-select h-9 w-full"
               >
                 <option value="version">Keep Both (Save as Versioned Copy _v2)</option>
                 <option value="skip">Skip Duplicate Filename</option>
               </select>
-            </div>
-
-            <div className="flex items-end">
-              <div className="flex w-full items-center gap-2 rounded-lg border border-border-subtle bg-canvas/70 px-3 py-2 text-[11px] text-txt-secondary">
-                <HardDrive className="h-3.5 w-3.5 shrink-0 text-accent-cyan" />
-                <span>Bucket: semiconai-engineering-files</span>
-              </div>
+              <p className="text-[11px] text-txt-muted">
+                Automatically appends a version suffix or skips identical filenames on conflict.
+              </p>
             </div>
           </div>
 
           {showSupportedFormats && (
-            <div className="grid gap-2.5 rounded-xl border border-border-subtle bg-canvas/65 p-3.5 md:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-2.5 rounded-xl border border-border-subtle bg-canvas/65 p-3.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {ENGINEERING_FILE_CATEGORIES.map((cat) => (
                 <div
                   key={cat.id}
-                  className="rounded-lg border border-border-subtle bg-surface p-3 text-[11px]"
+                  className="flex flex-col justify-between rounded-lg border border-border-subtle bg-surface p-3 text-[11px]"
                 >
-                  <FileCategoryBadge category={cat.id} />
-                  <p className="mt-2 font-mono text-txt-primary">{cat.extensions.join(', ')}</p>
-                  <p className="mt-1 text-txt-muted leading-relaxed">{cat.parseStatusNote}</p>
+                  <div>
+                    <FileCategoryBadge category={cat.id} />
+                    <p className="mt-2 font-mono text-txt-primary">{cat.extensions.join(', ')}</p>
+                  </div>
+                  <p className="mt-1.5 leading-relaxed text-txt-muted">{cat.parseStatusNote}</p>
                 </div>
               ))}
             </div>
@@ -600,30 +694,96 @@ export const EngineeringFilesPage: React.FC = () => {
               void handleUploadFiles(e.dataTransfer.files);
             }}
             className={cn(
-              'flex flex-col items-center justify-center rounded-xl border border-dashed px-4 py-7 text-center transition-all duration-150',
+              'flex flex-col items-center justify-between gap-4 rounded-xl border border-dashed px-5 py-5 transition-all duration-150 sm:flex-row sm:text-left text-center',
               dragging
                 ? 'border-accent-cyan bg-cyan-500/10 shadow-accent'
                 : 'border-border-strong bg-canvas/55 hover:border-blue-400/55'
             )}
           >
-            <div className="rounded-xl border border-cyan-500/25 bg-surface-elevated p-2.5 text-accent-cyan">
-              <UploadCloud className="h-5 w-5" />
+            <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-500/25 bg-surface-elevated text-accent-cyan">
+                <UploadCloud className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-txt-primary">
+                  Drag and drop multiple engineering files here, or{' '}
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="font-semibold text-accent-cyan hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan rounded"
+                  >
+                    browse files
+                  </button>
+                </p>
+                <p className="mt-1 text-[11px] leading-relaxed text-txt-muted">
+                  Firmware (.c/.h/.cpp/.hpp/.ino/.elf/.hex/.bin/.map), Schematics (.sch/.kicad_sch/.pdf),
+                  PCB (.kicad_pcb/.brd), Photos, Datasheets &amp; Configs. Never executed.
+                </p>
+              </div>
             </div>
-            <p className="mt-2.5 text-xs text-txt-primary">
-              Drag and drop multiple engineering files here, or{' '}
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="font-semibold text-accent-cyan hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan rounded"
-              >
-                browse files
-              </button>
-            </p>
-            <p className="mt-1 text-[11px] text-txt-muted">
-              Supports Firmware (.c/.h/.cpp/.hpp/.ino/.elf/.hex/.bin/.map), Schematics (.sch/.kicad_sch/.pdf),
-              PCB (.kicad_pcb/.brd), Photos, Datasheets &amp; Configs. Files are never executed.
-            </p>
+
+            <Button
+              variant="cyan"
+              size="sm"
+              className="shrink-0"
+              icon={<UploadCloud className="h-3.5 w-3.5" />}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              Select Files
+            </Button>
           </div>
+
+          {/* Categorized Upload Diagnostic Alert */}
+          {lastUploadDiagnostic && (
+            <div
+              role="alert"
+              data-testid="upload-diagnostic-banner"
+              className="rounded-xl border border-red-500/40 bg-red-500/10 p-3.5 text-xs"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-start gap-2.5">
+                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-300" />
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={cn(
+                          'inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider',
+                          ERROR_CATEGORY_META[lastUploadDiagnostic.category].toneClass
+                        )}
+                      >
+                        <AlertTriangle className="h-3 w-3" />
+                        {ERROR_CATEGORY_META[lastUploadDiagnostic.category].label}
+                      </span>
+                      <span className="truncate font-mono text-[11px] font-semibold text-txt-primary">
+                        {lastUploadDiagnostic.fileName}
+                      </span>
+                      {lastUploadDiagnostic.diagnosticCode && (
+                        <span className="rounded border border-border-subtle bg-canvas/80 px-1.5 py-0.5 font-mono text-[10px] text-txt-muted">
+                          {lastUploadDiagnostic.diagnosticCode}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs leading-relaxed text-red-100">
+                      {lastUploadDiagnostic.message}
+                    </p>
+                    {lastUploadDiagnostic.technicalDetail && (
+                      <p className="font-mono text-[10px] text-txt-secondary">
+                        Diagnostic: {lastUploadDiagnostic.technicalDetail}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setLastUploadDiagnostic(null)}
+                  aria-label="Dismiss upload diagnostic"
+                  className="rounded-md p-1 text-txt-secondary hover:bg-surface-hover hover:text-txt-primary"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
 
           {transfers.length > 0 && (
             <div className="space-y-2" aria-label="Upload transfer queue">
@@ -706,50 +866,54 @@ export const EngineeringFilesPage: React.FC = () => {
         </CardContent>
       </Card>
 
-      {/* Main Split Workspace: Repository Table + Metadata/Preview Inspector */}
-      <div className="grid gap-5 xl:grid-cols-12">
+      {/* Main Split Workspace: Adaptive width based on assistant visibility */}
+      <div className={splitGridClass}>
         {/* Left: Search, Filter, Sort, File Table */}
-        <div className="space-y-4 xl:col-span-7">
-          <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-border-subtle bg-surface p-3 shadow-panel">
-            <div className="relative min-w-[200px] flex-1">
+        <div className={leftSplitSpan}>
+          <div className="grid gap-2.5 rounded-xl border border-border-subtle bg-surface p-3 shadow-panel sm:grid-cols-12">
+            <div className="relative sm:col-span-6">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-accent-cyan" />
               <input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search filename, extension, SHA-256..."
                 aria-label="Search engineering files"
-                className="semicon-input pl-8"
+                className="semicon-input h-9 pl-8"
               />
             </div>
 
-            <select
-              aria-label="Filter files by category"
-              value={categoryFilter}
-              onChange={(e) =>
-                setCategoryFilter(e.target.value as 'ALL' | EngineeringFileCategory)
-              }
-              className="semicon-select"
-            >
-              <option value="ALL">All Categories ({files.length})</option>
-              {ENGINEERING_FILE_CATEGORIES.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.shortLabel} ({categoryCounts[cat.id] ?? 0})
-                </option>
-              ))}
-            </select>
+            <div className="sm:col-span-3">
+              <select
+                aria-label="Filter files by category"
+                value={categoryFilter}
+                onChange={(e) =>
+                  setCategoryFilter(e.target.value as 'ALL' | EngineeringFileCategory)
+                }
+                className="semicon-select h-9 w-full"
+              >
+                <option value="ALL">All Categories ({files.length})</option>
+                {ENGINEERING_FILE_CATEGORIES.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.shortLabel} ({categoryCounts[cat.id] ?? 0})
+                  </option>
+                ))}
+              </select>
+            </div>
 
-            <select
-              aria-label="Sort engineering files"
-              value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value as FileSortOrder)}
-              className="semicon-select"
-            >
-              <option value="newest">Sort: Newest</option>
-              <option value="oldest">Sort: Oldest</option>
-              <option value="name">Sort: Name</option>
-              <option value="size_desc">Sort: Largest</option>
-              <option value="category">Sort: Category</option>
-            </select>
+            <div className="sm:col-span-3">
+              <select
+                aria-label="Sort engineering files"
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value as FileSortOrder)}
+                className="semicon-select h-9 w-full"
+              >
+                <option value="newest">Sort: Newest</option>
+                <option value="oldest">Sort: Oldest</option>
+                <option value="name">Sort: Name</option>
+                <option value="size_desc">Sort: Largest</option>
+                <option value="category">Sort: Category</option>
+              </select>
+            </div>
           </div>
 
           {filesLoading ? (
@@ -780,7 +944,7 @@ export const EngineeringFilesPage: React.FC = () => {
             />
           ) : (
             <div className="overflow-x-auto rounded-xl border border-border-subtle bg-surface shadow-panel">
-              <table className="w-full text-left text-xs">
+              <table className="w-full min-w-[640px] text-left text-xs">
                 <thead className="border-b border-border-subtle bg-surface-elevated/60 text-[11px] uppercase tracking-wider text-txt-muted">
                   <tr>
                     <th className="px-3.5 py-2.5">File</th>
@@ -806,7 +970,7 @@ export const EngineeringFilesPage: React.FC = () => {
                         )}
                       >
                         <td className="px-3.5 py-3">
-                          <div className="max-w-[200px]">
+                          <div className="max-w-[220px]">
                             <p className="truncate font-mono font-semibold text-txt-primary">
                               {file.originalFilename}
                             </p>
@@ -815,7 +979,7 @@ export const EngineeringFilesPage: React.FC = () => {
                             </p>
                           </div>
                         </td>
-                        <td className="px-3 py-3">
+                        <td className="px-3 py-3 whitespace-nowrap">
                           <FileCategoryBadge category={file.category} />
                         </td>
                         <td className="px-3 py-3 font-mono text-[11px] text-txt-secondary whitespace-nowrap">
@@ -824,7 +988,7 @@ export const EngineeringFilesPage: React.FC = () => {
                         <td className="px-3 py-3 text-[11px] text-txt-secondary whitespace-nowrap">
                           {formatProjectTimestamp(file.createdAt)}
                         </td>
-                        <td className="px-3 py-3">
+                        <td className="px-3 py-3 whitespace-nowrap">
                           <FileUploadStatusBadge status={file.uploadStatus} />
                         </td>
                         <td
@@ -871,14 +1035,14 @@ export const EngineeringFilesPage: React.FC = () => {
         </div>
 
         {/* Right: Metadata Details & Live Preview Inspector */}
-        <div className="xl:col-span-5">
+        <div className={rightSplitSpan}>
           <Card>
-            <CardHeader>
+            <CardHeader className="py-3">
               <div className="min-w-0">
                 <CardTitle className="truncate">
                   {selectedFile ? selectedFile.originalFilename : 'Artifact Details & Preview'}
                 </CardTitle>
-                <p className="mt-0.5 text-[11px] text-txt-secondary">
+                <p className="mt-0.5 truncate text-[11px] text-txt-secondary">
                   {selectedFile
                     ? `Project: ${verifiedProject.name}`
                     : 'Choose any file row to inspect metadata and preview'}
@@ -906,7 +1070,7 @@ export const EngineeringFilesPage: React.FC = () => {
               )}
             </CardHeader>
 
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 p-4 sm:p-5">
               {selectedFile && (
                 <>
                   <div className="flex flex-wrap items-center gap-2">
@@ -917,30 +1081,32 @@ export const EngineeringFilesPage: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-border-subtle bg-canvas/70 p-3 text-[11px]">
+                  <div className="grid grid-cols-1 gap-3 rounded-xl border border-border-subtle bg-canvas/70 p-3.5 text-[11px] sm:grid-cols-2">
                     <div>
                       <span className="text-txt-muted">File Size</span>
-                      <p className="font-mono font-semibold text-txt-primary">
+                      <p className="mt-0.5 font-mono font-semibold text-txt-primary">
                         {formatBytes(selectedFile.fileSizeBytes)}
                       </p>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-txt-muted">MIME Type</span>
-                      <p className="truncate font-mono text-txt-primary">{selectedFile.mimeType}</p>
+                      <p className="mt-0.5 truncate font-mono text-txt-primary">
+                        {selectedFile.mimeType}
+                      </p>
                     </div>
                     <div>
                       <span className="text-txt-muted">Uploaded At</span>
-                      <p className="text-txt-primary">
+                      <p className="mt-0.5 text-txt-primary">
                         {formatProjectTimestamp(selectedFile.createdAt)}
                       </p>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-txt-muted">Associated Project</span>
-                      <p className="truncate font-medium text-txt-primary">
+                      <p className="mt-0.5 truncate font-medium text-txt-primary">
                         {verifiedProject.name}
                       </p>
                     </div>
-                    <div className="col-span-2 border-t border-border-subtle/70 pt-2">
+                    <div className="sm:col-span-2 border-t border-border-subtle/70 pt-2.5">
                       <div className="flex items-center justify-between">
                         <span className="text-txt-muted">SHA-256 Checksum</span>
                         <button

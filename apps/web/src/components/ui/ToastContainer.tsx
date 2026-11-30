@@ -4,44 +4,48 @@ import { useSemiconStore } from '@/state/SemiconStore';
 import { cn } from '@/lib/utils';
 
 export const ToastContainer: React.FC = () => {
-  const { toasts, dismissToast } = useSemiconStore();
+  const { toasts, dismissToast, assistantOpen, assistantWidth } = useSemiconStore();
 
   if (toasts.length === 0) return null;
+
+  const desktopRightOffset = assistantOpen ? assistantWidth + 20 : 56;
 
   return (
     <div
       aria-live="polite"
-      className="fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0 no-print"
+      style={{ ['--toast-desktop-right' as string]: `${desktopRightOffset}px` }}
+      className="pointer-events-none fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex max-w-sm flex-col gap-2 xl:right-[var(--toast-desktop-right)] no-print"
     >
       {toasts.map((toast) => {
         const Icon =
           toast.variant === 'success'
             ? CheckCircle2
             : toast.variant === 'error' || toast.variant === 'warning'
-            ? AlertCircle
-            : Info;
+              ? AlertCircle
+              : Info;
         const borderTone =
           toast.variant === 'success'
             ? 'border-emerald-500/45'
             : toast.variant === 'error'
-            ? 'border-red-500/45'
-            : toast.variant === 'warning'
-            ? 'border-amber-500/45'
-            : 'border-cyan-500/40';
+              ? 'border-red-500/45'
+              : toast.variant === 'warning'
+                ? 'border-amber-500/45'
+                : 'border-cyan-500/40';
         const iconTone =
           toast.variant === 'success'
             ? 'text-emerald-400'
             : toast.variant === 'error'
-            ? 'text-red-400'
-            : toast.variant === 'warning'
-            ? 'text-amber-400'
-            : 'text-accent-cyan';
+              ? 'text-red-400'
+              : toast.variant === 'warning'
+                ? 'text-amber-400'
+                : 'text-accent-cyan';
 
         return (
           <div
             key={toast.id}
+            role={toast.variant === 'error' ? 'alert' : 'status'}
             className={cn(
-              'surface-glass flex items-start gap-3 rounded-xl border p-3.5 shadow-elevated',
+              'pointer-events-auto surface-glass flex items-start gap-3 rounded-xl border p-3 shadow-elevated',
               borderTone
             )}
           >
@@ -49,7 +53,7 @@ export const ToastContainer: React.FC = () => {
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-txt-primary">{toast.title}</p>
               {toast.description && (
-                <p className="mt-0.5 text-xs leading-relaxed text-txt-secondary">
+                <p className="mt-0.5 break-words text-[11px] leading-relaxed text-txt-secondary">
                   {toast.description}
                 </p>
               )}
@@ -58,7 +62,7 @@ export const ToastContainer: React.FC = () => {
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label="Dismiss notification"
-              className="rounded-md p-0.5 text-txt-secondary hover:bg-surface-hover hover:text-txt-primary"
+              className="rounded-md p-0.5 text-txt-secondary transition-colors hover:bg-surface-hover hover:text-txt-primary"
             >
               <X className="h-3.5 w-3.5" />
             </button>

@@ -11,17 +11,56 @@ export type AppErrorCode =
   | 'NETWORK_ERROR'
   | 'UNKNOWN';
 
+export type AppErrorCategory =
+  | 'authentication'
+  | 'ownership'
+  | 'storage_policy'
+  | 'validation'
+  | 'network'
+  | 'database'
+  | 'not_found'
+  | 'unknown';
+
+export interface AppServiceErrorMeta {
+  category?: AppErrorCategory;
+  diagnosticCode?: string;
+}
+
 export class AppServiceError extends Error {
   readonly code: AppErrorCode;
   readonly userMessage: string;
   readonly technicalDetail?: string;
+  readonly errorCategory: AppErrorCategory;
+  readonly diagnosticCode?: string;
 
-  constructor(code: AppErrorCode, userMessage: string, technicalDetail?: string) {
+  constructor(
+    code: AppErrorCode,
+    userMessage: string,
+    technicalDetail?: string,
+    meta?: AppServiceErrorMeta
+  ) {
     super(userMessage);
     this.name = 'AppServiceError';
     this.code = code;
     this.userMessage = userMessage;
     this.technicalDetail = technicalDetail;
+    this.errorCategory =
+      meta?.category ??
+      (code === 'INVALID_CREDENTIALS' ||
+      code === 'ACCOUNT_EXISTS' ||
+      code === 'EMAIL_NOT_CONFIRMED' ||
+      code === 'SESSION_EXPIRED'
+        ? 'authentication'
+        : code === 'PERMISSION_DENIED'
+          ? 'ownership'
+          : code === 'VALIDATION_ERROR' || code === 'INVALID_ID'
+            ? 'validation'
+            : code === 'NETWORK_ERROR'
+              ? 'network'
+              : code === 'NOT_FOUND'
+                ? 'not_found'
+                : 'unknown');
+    this.diagnosticCode = meta?.diagnosticCode;
   }
 }
 
@@ -123,56 +162,77 @@ export function mapStorageError(
     return new AppServiceError(
       'VALIDATION_ERROR',
       'File exceeds the configured Supabase Storage bucket upload limit (25 MB).',
-      rawMsg
+      rawMsg,
+      { category: 'validation', diagnosticCode: status ? `HTTP ${status} / SIZE_LIMIT` : 'STORAGE_SIZE_LIMIT' }
     );
   }
   if (
     status === 401 ||
+    lower.includes('jwt') ||
+    lower.includes('token') ||
+    lower.includes('not authenticated') ||
+    lower.includes('session')
+  ) {
+    return new AppServiceError(
+      'SESSION_EXPIRED',
+      'Your authentication session is missing or expired. Sign in again and retry the upload.',
+      'Authenticated Supabase session token was rejected or missing during Storage request.',
+      { category: 'authentication', diagnosticCode: status ? `HTTP ${status} / AUTH` : 'STORAGE_AUTH_401' }
+    );
+  }
+  if (
     status === 403 ||
     obj.code === '42501' ||
     lower.includes('row-level security') ||
     lower.includes('permission denied') ||
-    lower.includes('unauthorized')
+    lower.includes('unauthorized') ||
+    lower.includes('violates row-level security')
   ) {
     return new AppServiceError(
       'PERMISSION_DENIED',
-      'You do not have permission to access or modify files in this project.',
-      rawMsg
+      'Supabase Storage RLS policy rejected this file operation. Verify project ownership and object path isolation.',
+      `Bucket policy check rejected path in "semiconai-engineering-files" (${status ? `HTTP ${status}` : 'RLS 42501'}).`,
+      { category: 'storage_policy', diagnosticCode: status ? `HTTP ${status} / STORAGE_RLS` : 'STORAGE_RLS_403' }
     );
   }
   if (lower.includes('bucket not found')) {
     return new AppServiceError(
       'UNKNOWN',
-      'Storage bucket "semiconai-engineering-files" was not found. Apply infra/supabase/migrations/0002_phase_03_engineering_files.sql in your Supabase SQL Editor.',
-      rawMsg
+      'Storage bucket "semiconai-engineering-files" was not found. Apply the Phase 03 SQL migrations.',
+      rawMsg,
+      { category: 'database', diagnosticCode: 'BUCKET_NOT_FOUND' }
     );
   }
   if (status === 404 || lower.includes('not found') || lower.includes('object not found')) {
     return new AppServiceError(
       'NOT_FOUND',
       'The requested file could not be found in private project storage.',
-      rawMsg
+      rawMsg,
+      { category: 'not_found', diagnosticCode: 'HTTP 404 / OBJECT_NOT_FOUND' }
     );
   }
   if (status === 409 || lower.includes('already exists') || obj.code === '23505') {
     return new AppServiceError(
       'VALIDATION_ERROR',
       'A storage conflict occurred because an identical file path already exists.',
-      rawMsg
+      rawMsg,
+      { category: 'validation', diagnosticCode: 'HTTP 409 / DUPLICATE_OBJECT' }
     );
   }
   if (lower.includes('failed to fetch') || lower.includes('network')) {
     return new AppServiceError(
       'NETWORK_ERROR',
       'Unable to reach Supabase Storage. Verify your connection and try again.',
-      rawMsg
+      rawMsg,
+      { category: 'network', diagnosticCode: 'STORAGE_NETWORK' }
     );
   }
 
   return new AppServiceError(
     'UNKNOWN',
     `Unable to ${fallbackAction}. Please try again shortly.`,
-    rawMsg
+    rawMsg,
+    { category: 'unknown', diagnosticCode: status ? `HTTP ${status}` : 'STORAGE_UNKNOWN' }
   );
 }
 
@@ -197,7 +257,8 @@ export function mapDatabaseError(err: unknown, fallbackAction = 'complete the pr
     return new AppServiceError(
       'PERMISSION_DENIED',
       'You do not have permission to access or modify this project.',
-      rawMsg
+      'PostgreSQL Row Level Security rejected the query for the active authenticated user.',
+      { category: 'ownership', diagnosticCode: code || 'DB_RLS_42501' }
     );
   }
   if (code === 'PGRST116' || lower.includes('not found')) {

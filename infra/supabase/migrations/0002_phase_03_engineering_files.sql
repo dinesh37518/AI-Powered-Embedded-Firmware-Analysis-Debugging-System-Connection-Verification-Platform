@@ -184,14 +184,14 @@ BEGIN
       TO authenticated
       USING (
         bucket_id = 'semiconai-engineering-files'
-        AND array_length(storage.foldername(name), 1) = 3
-        AND (storage.foldername(name))[1] = (SELECT auth.uid())::text
-        AND (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-        AND (storage.foldername(name))[3] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        AND array_length(storage.foldername(storage.objects.name), 1) = 3
+        AND (storage.foldername(storage.objects.name))[1] = (SELECT auth.uid())::text
+        AND (storage.foldername(storage.objects.name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        AND (storage.foldername(storage.objects.name))[3] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
         AND EXISTS (
           SELECT 1
           FROM public.projects p
-          WHERE p.id = ((storage.foldername(name))[2])::uuid
+          WHERE p.id = ((storage.foldername(storage.objects.name))[2])::uuid
             AND p.owner_id = (SELECT auth.uid())
         )
       );
@@ -204,14 +204,14 @@ BEGIN
       TO authenticated
       WITH CHECK (
         bucket_id = 'semiconai-engineering-files'
-        AND array_length(storage.foldername(name), 1) = 3
-        AND (storage.foldername(name))[1] = (SELECT auth.uid())::text
-        AND (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-        AND (storage.foldername(name))[3] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        AND array_length(storage.foldername(storage.objects.name), 1) = 3
+        AND (storage.foldername(storage.objects.name))[1] = (SELECT auth.uid())::text
+        AND (storage.foldername(storage.objects.name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        AND (storage.foldername(storage.objects.name))[3] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
         AND EXISTS (
           SELECT 1
           FROM public.projects p
-          WHERE p.id = ((storage.foldername(name))[2])::uuid
+          WHERE p.id = ((storage.foldername(storage.objects.name))[2])::uuid
             AND p.owner_id = (SELECT auth.uid())
         )
       );
@@ -224,14 +224,14 @@ BEGIN
       TO authenticated
       USING (
         bucket_id = 'semiconai-engineering-files'
-        AND array_length(storage.foldername(name), 1) = 3
-        AND (storage.foldername(name))[1] = (SELECT auth.uid())::text
-        AND (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-        AND (storage.foldername(name))[3] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        AND array_length(storage.foldername(storage.objects.name), 1) = 3
+        AND (storage.foldername(storage.objects.name))[1] = (SELECT auth.uid())::text
+        AND (storage.foldername(storage.objects.name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        AND (storage.foldername(storage.objects.name))[3] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
         AND EXISTS (
           SELECT 1
           FROM public.projects p
-          WHERE p.id = ((storage.foldername(name))[2])::uuid
+          WHERE p.id = ((storage.foldername(storage.objects.name))[2])::uuid
             AND p.owner_id = (SELECT auth.uid())
         )
       );
